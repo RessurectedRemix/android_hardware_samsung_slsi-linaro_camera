@@ -2,11 +2,13 @@ soong_namespace {
     imports:[
         "hardware/samsung_slsi-linaro/exynos",
         "hardware/samsung_slsi-linaro/graphics",
+        "hardware/samsung",
     ],
 }
 
 cc_defaults {
     name: "exynos_camera_cflag_defaults",
+    defaults: ["samsung_camera3_defaults"],
 
     cflags: [
         "-Wno-error=date-time",
@@ -176,6 +178,7 @@ cc_defaults {
     ],
 
     header_libs: [
+        "libhardware_headers.camera3_samsung",
         "device_kernel_headers",
     ],
 }

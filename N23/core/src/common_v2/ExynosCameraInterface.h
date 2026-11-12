@@ -194,7 +194,6 @@ extern "C" {
         .open_legacy           = NULL,
         .set_torch_mode        = HAL_set_torch_mode,
         .init                  = HAL_init,
-        .reserved              = {0},
     };
 }
 
