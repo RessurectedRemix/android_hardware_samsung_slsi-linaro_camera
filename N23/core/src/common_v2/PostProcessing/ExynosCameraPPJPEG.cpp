@@ -122,7 +122,7 @@ status_t ExynosCameraPPJPEG::m_draw(ExynosCameraImage *srcImage,
 
     params->setExifChangedAttribute(&exifInfo, &srcImage[0].rect, &thumbnailRect, shot_ext);
 
-    if (m_jpegEnc.encode((int *)&dstImage[0].buf.size, &exifInfo, (char **)dstImage[0].buf.addr, params->getDebugAttribute())) {
+    if (m_jpegEnc.encode((int *)&dstImage[0].buf.size, &exifInfo, dstImage[0].buf.fd[0], (char **)dstImage[0].buf.addr, params->getDebugAttribute())) {
         CLOGE("m_jpegEnc.encode() fail");
         ret = INVALID_OPERATION;
         goto jpeg_encode_done;

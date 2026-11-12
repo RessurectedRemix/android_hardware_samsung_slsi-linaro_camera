@@ -245,7 +245,7 @@ status_t ExynosCameraPipeJpeg::m_run(void)
         goto jpeg_encode_done;
     }
 
-    if (m_jpegEnc.encode((int *)&jpegBuf.size, &exifInfo, (char **)jpegBuf.addr, m_parameters->getDebugAttribute())) {
+    if (m_jpegEnc.encode((int *)&jpegBuf.size, &exifInfo, jpegBuf.fd[0], (char **)jpegBuf.addr, m_parameters->getDebugAttribute())) {
         CLOGE("m_jpegEnc.encode() fail");
         ret = INVALID_OPERATION;
         goto jpeg_encode_done;
