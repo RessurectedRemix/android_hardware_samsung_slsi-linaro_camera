@@ -313,6 +313,8 @@
 #endif
 
 /* #define SUPPORT_PIP_LIMITTATION_FD */ /* Sub camera do not support FD in PIP mode */
+/* Torch strength levels 1-5 as the s2mpb02 driver takes them (torch steps) */
+#define TORCH_STRENGTH_VALUES { 1001, 1002, 1004, 1006, 1009 }
 
 /* #define SUPPORT_HFR_BATCH_MODE */
 /* #define USE_SERVICE_BATCH_MODE */

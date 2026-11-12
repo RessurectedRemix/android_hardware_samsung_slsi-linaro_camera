@@ -701,7 +701,7 @@ static int HAL_set_callbacks(const camera_module_callbacks_t *callbacks)
     return OK;
 }
 
-int control_torch_flash(enum CAMERA_TORCH_FLASH flash_type, bool enabled)
+int control_torch_flash(enum CAMERA_TORCH_FLASH flash_type, bool enabled, int strength = 0)
 {
     FILE *fp = NULL;
     int ret = 0;
@@ -790,6 +790,11 @@ int control_torch_flash(enum CAMERA_TORCH_FLASH flash_type, bool enabled)
         snprintf(flashVal, sizeof(flashVal), "1");
         flashValSize = 1;
 #endif
+#ifdef TORCH_STRENGTH_VALUES
+        static const int torchStrengthValues[] = TORCH_STRENGTH_VALUES;
+        if (strength >= 1 && strength <= (int)ARRAY_LENGTH(torchStrengthValues))
+            flashValSize = snprintf(flashVal, sizeof(flashVal), "%d", torchStrengthValues[strength - 1]);
+#endif
     } else {
 #ifdef FLASH_OFF_VAL
         snprintf(flashVal, sizeof(flashVal), FLASH_OFF_VAL);
@@ -813,7 +818,7 @@ func_err:
     return ret;
 }
 
-static int HAL_set_torch_mode(const char* serviceCameraId, bool enabled)
+static int HAL_set_torch_mode_with_strength(const char* serviceCameraId, bool enabled, int strength)
 {
     ExynosCameraAutoTimer autoTimer(__FUNCTION__);
 
@@ -855,17 +860,17 @@ static int HAL_set_torch_mode(const char* serviceCameraId, bool enabled)
     }
 
     if (isBackCamera(camIdInfo.cameraId[MAIN_CAM])) {
-        control_torch_flash(CAMERA_TORCH_FLASH_REAR, enabled);
+        control_torch_flash(CAMERA_TORCH_FLASH_REAR, enabled, strength);
 
 #if defined(BOARD_SUPPORT_MULTI_FLASH_2)
-        control_torch_flash(CAMERA_TORCH_FLASH_REAR2, enabled);
+        control_torch_flash(CAMERA_TORCH_FLASH_REAR2, enabled, strength);
 #endif
 
 #if defined(BOARD_SUPPORT_MULTI_FLASH_3)
-        control_torch_flash(CAMERA_TORCH_FLASH_REAR3, enabled);
+        control_torch_flash(CAMERA_TORCH_FLASH_REAR3, enabled, strength);
 #endif
     } else if (isFrontCamera(camIdInfo.cameraId[MAIN_CAM])) {
-        control_torch_flash(CAMERA_TORCH_FLASH_FRONT, enabled);
+        control_torch_flash(CAMERA_TORCH_FLASH_FRONT, enabled, strength);
     }
 
     if (enabled) {
@@ -881,6 +886,16 @@ static int HAL_set_torch_mode(const char* serviceCameraId, bool enabled)
     ALOGI("INFO(%s[%d]):out =====", __FUNCTION__, __LINE__);
 
     return NO_ERROR;
+}
+
+static int HAL_set_torch_mode(const char* serviceCameraId, bool enabled)
+{
+    return HAL_set_torch_mode_with_strength(serviceCameraId, enabled, 0);
+}
+
+static int HAL_set_torch_mode_strength(const char* serviceCameraId, bool enabled, int32_t strength)
+{
+    return HAL_set_torch_mode_with_strength(serviceCameraId, enabled, strength);
 }
 
 void waitForInitThread()

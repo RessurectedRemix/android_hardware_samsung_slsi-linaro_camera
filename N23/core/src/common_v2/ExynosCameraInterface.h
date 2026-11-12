@@ -147,6 +147,7 @@ static int HAL_getNumberOfCameras();
 static void HAL_get_vendor_tag_ops(vendor_tag_ops_t* ops);
 
 static int HAL_set_torch_mode(const char* camera_id, bool enabled);
+static int HAL_set_torch_mode_strength(const char* camera_id, bool enabled, int32_t strength);
 
 static int HAL_init(void);
 
@@ -194,6 +195,7 @@ extern "C" {
         .open_legacy           = NULL,
         .set_torch_mode        = HAL_set_torch_mode,
         .init                  = HAL_init,
+        .set_torch_mode_strength = HAL_set_torch_mode_strength,
     };
 }
 
