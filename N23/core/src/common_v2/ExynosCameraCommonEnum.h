@@ -87,6 +87,7 @@ typedef enum
     SENSOR_NAME_S5K2P7SQ         = 47,
     SENSOR_NAME_S5K2T7SX         = 48,
     SENSOR_NAME_S5K2PAS          = 49,
+    SENSOR_NAME_S5K3M5           = 50,
 
     SENSOR_NAME_S5K4EC           = 57,
     SENSOR_NAME_S5K2P6           = 58,

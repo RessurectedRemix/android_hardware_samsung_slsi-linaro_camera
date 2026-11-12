@@ -162,6 +162,7 @@ struct ExynosCameraSensorInfoBase *createExynosCameraSensorInfo(int cameraId, __
         snprintf(sensorInfo->name, sizeof(sensorInfo->name), "S5K2P8");
         break;
     case SENSOR_NAME_S5K3M3:
+    case SENSOR_NAME_S5K3M5: /* same modes as the 3M3 */
         sensorInfo = new ExynosCameraSensor3M3(sensorId);
         snprintf(sensorInfo->name, sizeof(sensorInfo->name), "S5K3M3");
         break;
