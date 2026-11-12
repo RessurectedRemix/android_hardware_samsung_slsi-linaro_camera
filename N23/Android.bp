@@ -33,10 +33,16 @@ cc_defaults {
         any @ flag_val: [ "-DMAIN_CAMERA_SENSOR_NAME=" + flag_val ],
         default: [ "-DMAIN_CAMERA_SENSOR_NAME=SENSOR_NAME_NOTHING" ],
     }) + select(soong_config_variable("exynos_camera", "back_1_camera_sensor"), {
-        any @ flag_val: [ "-DBACK_1_CAMERA_SENSOR_NAME=" + flag_val ],
+        any @ flag_val: [
+            "-DBACK_1_CAMERA_SENSOR_NAME=" + flag_val,
+            "-DCAMERA_OPEN_ID_REAR_2",
+        ],
         default: [ "-DBACK_1_CAMERA_SENSOR_NAME=SENSOR_NAME_NOTHING" ],
     }) + select(soong_config_variable("exynos_camera", "back_2_camera_sensor"), {
-        any @ flag_val: [ "-DBACK_2_CAMERA_SENSOR_NAME=" + flag_val ],
+        any @ flag_val: [
+            "-DBACK_2_CAMERA_SENSOR_NAME=" + flag_val,
+            "-DCAMERA_OPEN_ID_REAR_3",
+        ],
         default: [ "-DBACK_2_CAMERA_SENSOR_NAME=SENSOR_NAME_NOTHING" ],
     }) + select(soong_config_variable("exynos_camera", "back_3_camera_sensor"), {
         any @ flag_val: [ "-DBACK_3_CAMERA_SENSOR_NAME=" + flag_val ],

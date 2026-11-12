@@ -45,6 +45,22 @@
 #define CAMERA_OPEN_ID_REAR_0       0
 #define CAMERA_OPEN_ID_FRONT_1      1
 
+/*
+ * Service IDs must be in a sequence, even if some CAMERA_OPEN_ID_XXX
+ * is disabled. They are used for the camera service IDs.
+ */
+enum CAMERA_SERV_ID {
+    CAMERA_SERVICE_ID_BACK,
+    CAMERA_SERVICE_ID_FRONT,
+#ifdef CAMERA_OPEN_ID_REAR_2
+    CAMERA_SERVICE_ID_BACK_2,
+#endif
+#ifdef CAMERA_OPEN_ID_REAR_3
+    CAMERA_SERVICE_ID_BACK_3,
+#endif
+    CAMERA_SERVICE_ID_OPEN_MAX,
+};
+
 /******************************
  * Debugging Configurations *
  ******************************/
@@ -297,6 +313,8 @@
 /* flashlight control */
 #define TORCH_REAR_FILE_PATH "/sys/class/camera/flash/rear_flash"
 #define TORCH_FRONT_FILE_PATH "/sys/class/camera/flash/front_torch_flash"
+/* Torch strength levels 1-5 as the s2mpb02 driver takes them (torch steps) */
+#define TORCH_STRENGTH_VALUES { 1001, 1002, 1004, 1006, 1009 }
 
 #define USE_MCPIPE_SERIALIZATION_MODE
 #ifdef USE_MCPIPE_SERIALIZATION_MODE
@@ -313,8 +331,6 @@
 #endif
 
 /* #define SUPPORT_PIP_LIMITTATION_FD */ /* Sub camera do not support FD in PIP mode */
-/* Torch strength levels 1-5 as the s2mpb02 driver takes them (torch steps) */
-#define TORCH_STRENGTH_VALUES { 1001, 1002, 1004, 1006, 1009 }
 
 /* #define SUPPORT_HFR_BATCH_MODE */
 /* #define USE_SERVICE_BATCH_MODE */
