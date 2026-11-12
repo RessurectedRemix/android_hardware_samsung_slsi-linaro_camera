@@ -17,11 +17,36 @@
 
 /*#define LOG_NDEBUG 0 */
 #define LOG_TAG "ExynosCameraSensorInfo"
+#include <math.h>
 #include <log/log.h>
 
 #include "ExynosCameraSensorInfo.h"
 
 namespace android {
+
+/* Lens data as reported by the stock HAL of the Note10+ */
+static void setLensInfo(ExynosCameraSensorInfoBase *info, float fNumber, float focalLength,
+                        int focalLength35mm, float width, float height)
+{
+    info->aperture = fNumber;
+    info->fNumber = fNumber;
+    info->focalLength = focalLength;
+    info->focalLengthIn35mmLength = focalLength35mm;
+    info->sensorPhysicalSize[WIDTH] = width;
+    info->sensorPhysicalSize[HEIGHT] = height;
+
+    /* Ratios wider than 4:3 keep the full sensor width, the others crop it */
+    const struct { int ratio; float aspect; } ratios[] = {
+        { SIZE_RATIO_16_9, 16.0f / 9 }, { SIZE_RATIO_4_3, 4.0f / 3 }, { SIZE_RATIO_1_1, 1.0f },
+        { SIZE_RATIO_3_2, 3.0f / 2 }, { SIZE_RATIO_5_4, 5.0f / 4 }, { SIZE_RATIO_5_3, 5.0f / 3 },
+        { SIZE_RATIO_11_9, 11.0f / 9 }, { SIZE_RATIO_18P5_9, 18.5f / 9 }, { SIZE_RATIO_19_9, 19.0f / 9 },
+    };
+    for (const auto &r : ratios) {
+        float w = (r.aspect >= 4.0f / 3) ? width : height * r.aspect;
+        info->horizontalViewAngle[r.ratio] = 2 * atanf(w / 2 / focalLength) * 180 / M_PI;
+    }
+    info->verticalViewAngle = 2 * atanf(height / 2 / focalLength) * 180 / M_PI;
+}
 
 #ifdef USE_CONFLICTING_LISTS
 __unused static char *CONFLICTING_LIST_OPEN_ID_REAR_0[] =
@@ -323,6 +348,8 @@ ExynosCameraSensor2L4::ExynosCameraSensor2L4(int serviceCameraId, int sensorId) 
 ExynosCameraSensor3P9::ExynosCameraSensor3P9(int sensorId) : ExynosCameraSensor3P9Base(sensorId)
 {
     /* Use ExynosCameraSensor3P9Base Constructor */
+    /* ultra wide */
+    setLensInfo(this, 2.2f, 1.8f, 13, 4.608f, 3.456f);
 };
 
 ExynosCameraSensorIMX320_3H1::ExynosCameraSensorIMX320_3H1(int sensorId) : ExynosCameraSensorIMX320_3H1Base(sensorId)
@@ -354,11 +381,16 @@ ExynosCameraSensor3J1::ExynosCameraSensor3J1(int sensorId) : ExynosCameraSensor3
     /* Use ExynosCameraSensor3J1Base Constructor */
     supportedCapabilities |= (CAPABILITIES_BURST_CAPTURE | CAPABILITIES_PRIVATE_REPROCESSING);
     supportedHwLevel = ANDROID_INFO_SUPPORTED_HARDWARE_LEVEL_FULL;
+    setLensInfo(this, 2.2f, 3.25f, 25, 4.451f, 3.338f);
 };
 
 ExynosCameraSensor3M3::ExynosCameraSensor3M3(int sensorId) : ExynosCameraSensor3M3Base(sensorId)
 {
     /* Use ExynosCameraSensorS5K3M3Base Constructor */
+    if (sensorId == SENSOR_NAME_S5K3M5) {
+        /* telephoto */
+        setLensInfo(this, 2.1f, 6.0f, 52, 4.032f, 3.024f);
+    }
 };
 
 ExynosCameraSensorS5K5F1::ExynosCameraSensorS5K5F1(int sensorId) : ExynosCameraSensorS5K5F1Base(sensorId)
