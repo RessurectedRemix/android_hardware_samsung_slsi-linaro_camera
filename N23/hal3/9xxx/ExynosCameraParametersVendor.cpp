@@ -2007,6 +2007,7 @@ void ExynosCameraParameters::updateDisplayStatRoi(ExynosCameraFrameSP_sptr_t fra
     getDisplayStatRoi(dispCameraId, dispRect);
 #ifndef USE_CAMERA_EXYNOS850_META
 #ifndef USE_CAMERA_EXYNOS3830_META
+#ifndef USE_CAMERA_EXYNOS9820_META /* no displayRegion in the kernel's exynos9820 layout */
     if (checkValidateRect(dispRect) == false) {
         // Not updated. Use statsRoi by default.
         shot_ext->shot.uctl.displayRegion[0] = shot_ext->shot.uctl.statsRoi[0];
@@ -2020,6 +2021,7 @@ void ExynosCameraParameters::updateDisplayStatRoi(ExynosCameraFrameSP_sptr_t fra
         shot_ext->shot.uctl.displayRegion[2] = dispRect.w;
         shot_ext->shot.uctl.displayRegion[3] = dispRect.h;
     }
+#endif
 #endif
 #endif
 }

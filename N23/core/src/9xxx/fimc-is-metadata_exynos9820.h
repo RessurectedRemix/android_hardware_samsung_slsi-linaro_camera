@@ -35,6 +35,13 @@
 #ifndef FIMC_IS_METADATA_H_
 #define FIMC_IS_METADATA_H_
 
+/*
+ * The layout of the structures below is synced with the kernel
+ * (kernel/samsung/exynos9820 fimc-is2, ischain v7_0_0), so that
+ * struct camera2_shot_ext matches what the driver and the ISP firmware
+ * expect. HAL-only additions are marked as such.
+ */
+
 #ifndef _LINUX_TYPES_H
 typedef unsigned char uint8_t;
 typedef unsigned short uint16_t;
@@ -52,7 +59,8 @@ struct rational {
 #define CAMERA2_MAX_AVAILABLE_MODE          21
 #define CAMERA2_MAX_FACES                   16
 #define CAMERA2_MAX_VENDER_LENGTH           400
-#define CAMERA2_MAX_IPC_VENDER_LENGTH		1056
+#define CAMERA2_AWB_VENDER_LENGTH           415
+#define CAMERA2_MAX_IPC_VENDER_LENGTH       1086
 #define CAPTURE_NODE_MAX                    12
 
 #define CAMERA2_MAX_PDAF_MULTIROI_COLUMN    13
@@ -67,6 +75,12 @@ struct rational {
 #define DDK_VER_MAGIC_NUMBER_1  0xCA539ADF
 
 #define MAX_CALIBRATION_STRING 40
+
+/* Names the HAL uses that the kernel layout spells differently / lacks */
+#define AA_VIDEOMODE_ON AA_VIDEOMODE_ON_NORMAL
+#define AA_CAPTURE_INTENT_STILL_CAPTURE_SPORT_MOTIONLEVEL0 AA_CAPTURE_INTENT_STILL_CAPTURE_OIS_SINGLE
+#define AA_CAPTURE_INTENT_STILL_CAPTURE_SPORT_MOTIONLEVEL1 AA_CAPTURE_INTENT_STILL_CAPTURE_OIS_SINGLE
+#define AA_CAPTURE_INTENT_STILL_CAPTURE_SPORT_MOTIONLEVEL2 AA_CAPTURE_INTENT_STILL_CAPTURE_OIS_SINGLE
 
 #include "ExynosCameraConfig.h"
 
@@ -179,6 +193,8 @@ struct camera2_request_dm {
     uint32_t            id;
     enum metadata_mode  metadataMode;
     uint8_t             pipelineDepth;
+
+    /* vendor feature */
     uint32_t            vendor_frameCount;
 };
 
@@ -197,6 +213,12 @@ struct camera2_request_sm {
 };
 
 struct camera2_entry_ctl {
+    /** \brief
+      per-frame control for entry control
+      \remarks
+      low parameter is 0bit ~ 31bit flag
+      high parameter is 32bit ~ 63bit flag
+     */
     uint32_t    lowIndexParam;
     uint32_t    highIndexParam;
     uint32_t    parameter[2048];
@@ -228,7 +250,6 @@ enum lens_state {
     LENS_STATE_STATIONARY = 0,
     LENS_STATE_MOVING,
 };
-
 
 enum lens_focus_distance_calibration {
     LENS_INFO_FOCUS_DISTANCE_CALIBRATION_UNCALIBRATED = 0,
@@ -288,6 +309,7 @@ enum sensor_test_pattern_mode {
     SENSOR_TEST_PATTERN_MODE_COLOR_BARS,
     SENSOR_TEST_PATTERN_MODE_COLOR_BARS_FADE_TO_GRAY,
     SENSOR_TEST_PATTERN_MODE_PN9,
+    SENSOR_TEST_PATTERN_MODE_BLACK,
     SENSOR_TEST_PATTERN_MODE_CUSTOM1 = 257,
 };
 
@@ -384,12 +406,11 @@ struct camera2_sensor_sm {
 };
 
 
-
 /* android.flash */
 
 enum flash_mode {
     CAM2_FLASH_MODE_NONE = 0,
-    CAM2_FLASH_MODE_OFF = 1,
+    CAM2_FLASH_MODE_OFF,
     CAM2_FLASH_MODE_SINGLE,
     CAM2_FLASH_MODE_TORCH,
 
@@ -406,6 +427,7 @@ enum flash_state {
     FLASH_STATE_PARTIAL,
 };
 
+// TODO: [API32] not used
 enum capture_state {
     CAPTURE_STATE_NONE = 0,
     CAPTURE_STATE_FLASH = 1,
@@ -415,7 +437,7 @@ enum capture_state {
     CAPTURE_STATE_ZSL_LIKE = 20,
     CAPTURE_STATE_STREAM_ON_CAPTURE = 30,
     CAPTURE_STATE_RAW_CAPTURE = 100,
-}; /* firingStable state */
+};
 
 enum flash_info_available {
     FLASH_INFO_AVAILABLE_FALSE = 0,
@@ -448,7 +470,6 @@ struct camera2_flash_sm {
     uint8_t                     maxEnergy;
 };
 
-
 /* android.hotpixel */
 
 enum processing_mode {
@@ -462,7 +483,6 @@ enum processing_mode {
     PROCESSING_MODE_MANUAL = 100,
 };
 
-
 struct camera2_hotpixel_ctl {
     enum processing_mode    mode;
 };
@@ -474,8 +494,6 @@ struct camera2_hotpixel_dm {
 struct camera2_hotpixel_sm {
     uint8_t availableHotPixelModes[CAMERA2_MAX_AVAILABLE_MODE];
 };
-
-
 
 /* android.demosaic */
 
@@ -491,8 +509,6 @@ struct camera2_demosaic_ctl {
 struct camera2_demosaic_dm {
     enum demosaic_processing_mode	mode;
 };
-
-
 
 /* android.noiseReduction */
 
@@ -510,24 +526,21 @@ struct camera2_noisereduction_sm {
     uint8_t availableNoiseReductionModes[CAMERA2_MAX_AVAILABLE_MODE];
 };
 
-
-
 /* android.shading */
 
 struct camera2_shading_ctl {
     enum processing_mode    mode;
-    uint8_t                 strength; /* Range: 1 ~ 10 */ // TODO: [API32] not implemented yet
+    uint8_t         strength;
 };
 
 struct camera2_shading_dm {
     enum processing_mode    mode;
-    uint8_t                 strength; /* Range: 1 ~ 10 */ // TODO: [API32] not implemented yet
+    uint8_t         strength;
 };
 
 struct camera2_shading_sm {
     enum processing_mode    availableModes[CAMERA2_MAX_AVAILABLE_MODE];
 };
-
 
 /* android.colorCorrection */
 
@@ -536,7 +549,6 @@ enum colorcorrection_mode {
     COLORCORRECTION_MODE_FAST,
     COLORCORRECTION_MODE_HIGH_QUALITY,
 };
-
 
 struct camera2_colorcorrection_ctl {
     enum colorcorrection_mode   mode;
@@ -565,6 +577,7 @@ struct camera2_colorcorrection_dm {
 };
 
 struct camera2_colorcorrection_sm {
+    /*assuming 10 supported modes*/
     uint8_t     availableModes[CAMERA2_MAX_AVAILABLE_MODE];
     uint8_t     availableAberrationCorrectionModes[CAMERA2_MAX_AVAILABLE_MODE];
 
@@ -632,8 +645,6 @@ struct camera2_edge_sm {
     uint8_t     availableEdgeModes[CAMERA2_MAX_AVAILABLE_MODE];
 };
 
-
-
 /* android.scaler */
 
 struct camera2_scaler_ctl {
@@ -668,7 +679,7 @@ struct camera2_scaler_sm {
 struct camera2_jpeg_ctl {
     uint8_t     gpsLocation;
     double      gpsCoordinates[3];
-    uint8_t     gpsProcessingMethod[32];
+    uint8_t     gpsProcessingMethod[33];
     uint64_t    gpsTimestamp;
     uint32_t    orientation;
     uint8_t     quality;
@@ -679,7 +690,7 @@ struct camera2_jpeg_ctl {
 struct camera2_jpeg_dm {
     uint8_t     gpsLocation;
     double      gpsCoordinates[3];
-    uint8_t     gpsProcessingMethod[32];
+    uint8_t     gpsProcessingMethod[33];
     uint64_t    gpsTimestamp;
     uint32_t    orientation;
     uint8_t     quality;
@@ -691,6 +702,7 @@ struct camera2_jpeg_dm {
 struct camera2_jpeg_sm {
     uint32_t    availableThumbnailSizes[8][2];
     uint32_t    maxSize;
+    /*assuming supported size=8*/
 };
 
 /* android.statistics */
@@ -705,7 +717,6 @@ enum stats_mode {
     STATS_MODE_OFF = 1,
     STATS_MODE_ON
 };
-
 
 enum stats_scene_flicker {
     STATISTICS_SCENE_FLICKER_NONE = 1,
@@ -760,7 +771,6 @@ struct camera2_stats_ctl {
     enum stats_mode         lensShadingMapMode;
 };
 
-
 struct camera2_stats_dm {
     enum facedetect_mode        faceDetectMode;
     uint32_t                    faceIds[CAMERA2_MAX_FACES];
@@ -781,12 +791,11 @@ struct camera2_stats_dm {
     enum stats_mode             lensShadingMapMode;
 
     /* vendor feature */
-    enum stats_lowlightmode     vendor_LowLightMode;
     uint32_t                    vendor_lls_tuning_set_index;
     uint32_t                    vendor_lls_brightness_index;
     enum stats_wdrAutoState     vendor_wdrAutoState;
+    uint32_t            vendor_rgbAvgSamples[2][4];
 };
-
 
 struct camera2_stats_sm {
     uint8_t         availableFaceDetectModes[CAMERA2_MAX_AVAILABLE_MODE];
@@ -809,6 +818,7 @@ enum aa_capture_intent {
     AA_CAPTURE_INTENT_VIDEO_SNAPSHOT,
     AA_CAPTURE_INTENT_ZERO_SHUTTER_LAG,
     AA_CAPTURE_INTENT_MANUAL,
+    AA_CAPTURE_INTENT_MOTION_TRACKING,
 
     /* vendor feature */
     AA_CAPTURE_INTENT_STILL_CAPTURE_OIS_SINGLE = 100,
@@ -831,9 +841,11 @@ enum aa_capture_intent {
     AA_CAPTURE_INTENT_STILL_CAPTURE_LLHDR_VEHDR_DYNAMIC_SHOT,
     AA_CAPTURE_INTENT_STILL_CAPTURE_VENR_DYNAMIC_SHOT,
     AA_CAPTURE_INTENT_STILL_CAPTURE_LLS_FLASH,
-    AA_CAPTURE_INTENT_STILL_CAPTURE_SPORT_MOTIONLEVEL0,
-    AA_CAPTURE_INTENT_STILL_CAPTURE_SPORT_MOTIONLEVEL1,
-    AA_CAPTURE_INTENT_STILL_CAPTURE_SPORT_MOTIONLEVEL2,
+    AA_CAPTURE_INTENT_STILL_CAPTURE_SUPER_NIGHT_SHOT_HANDHELD_FAST  = 120,   // 1st frame for JPEG+Thumbnail
+    AA_CAPTURE_INTENT_STILL_CAPTURE_SUPER_NIGHT_SHOT_TRIPOD_FAST    = 121,   // 1st frame for JPEG+Thumbnail
+    AA_CAPTURE_INTENT_STILL_CAPTURE_SUPER_NIGHT_SHOT_TRIPOD_LE_FAST = 122,   // 1st frame for JPEG+Thumbnail
+    AA_CAPTURE_INTENT_STILL_CAPTURE_CROPPED_REMOSAIC_DYNAMIC_SHOT   = 123,
+    AA_CAPTURE_INTENT_STILL_CAPTURE_CROPPED_REMOSAIC_SINGLE         = 124,
 };
 
 enum aa_mode {
@@ -864,44 +876,50 @@ enum aa_scene_mode {
     AA_SCENE_MODE_HIGH_SPEED_VIDEO,
     AA_SCENE_MODE_HDR,
     AA_SCENE_MODE_FACE_PRIORITY_LOW_LIGHT,
-    AA_SCENE_MODE_MANUAL_MFHDR,
 
     /* vendor feature */
     AA_SCENE_MODE_NIGHT_CAPTURE = 100,
-    AA_SCENE_MODE_ANTISHAKE,
-    AA_SCENE_MODE_LLS,
-    AA_SCENE_MODE_FDAE,
-    AA_SCENE_MODE_DUAL,
-    AA_SCENE_MODE_DRAMA,
-    AA_SCENE_MODE_ANIMATED,
-    AA_SCENE_MODE_PANORAMA,
-    AA_SCENE_MODE_GOLF,
-    AA_SCENE_MODE_PREVIEW,
-    AA_SCENE_MODE_VIDEO,
-    AA_SCENE_MODE_SLOWMOTION_2,
-    AA_SCENE_MODE_SLOWMOTION_4_8,
-    AA_SCENE_MODE_DUAL_PREVIEW,
-    AA_SCENE_MODE_DUAL_VIDEO,
-    AA_SCENE_MODE_120_PREVIEW,
-    AA_SCENE_MODE_LIGHT_TRACE,
-    AA_SCENE_MODE_FOOD,
-    AA_SCENE_MODE_AQUA,
-    AA_SCENE_MODE_THERMAL,
-    AA_SCENE_MODE_VIDEO_COLLAGE,
-    AA_SCENE_MODE_PRO_MODE,
-    AA_SCENE_MODE_COLOR_IRIS,
-    AA_SCENE_MODE_FACE_LOCK,
-    AA_SCENE_MODE_LIVE_OUTFOCUS,
-    AA_SCENE_MODE_REMOSAIC,
-    AA_SCENE_MODE_SUPER_SLOWMOTION,
-    AA_SCENE_MODE_HYPERLAPSE,
-    AA_SCENE_MODE_FACTORY_LN2,
-    AA_SCENE_MODE_FACTORY_LN4,
-    AA_SCENE_MODE_LABS,
-    AA_SCENE_MODE_REMOSAIC_PURE_BAYER_ONLY,
-    AA_SCENE_MODE_REMOSAIC_MFHDR_PURE_BAYER_ONLY,
-    AA_SCENE_MODE_SELFI_FOCUS,
-    AA_SCENE_MODE_STICKER,
+    AA_SCENE_MODE_ANTISHAKE        = 101,
+    AA_SCENE_MODE_LLS              = 102,
+    AA_SCENE_MODE_FDAE             = 103,
+    AA_SCENE_MODE_DUAL             = 104,
+    AA_SCENE_MODE_DRAMA            = 105,
+    AA_SCENE_MODE_ANIMATED         = 106,
+    AA_SCENE_MODE_PANORAMA         = 107,
+    AA_SCENE_MODE_GOLF             = 108,
+    AA_SCENE_MODE_PREVIEW          = 109,
+    AA_SCENE_MODE_VIDEO            = 110,
+    AA_SCENE_MODE_SLOWMOTION_2     = 111,
+    AA_SCENE_MODE_SLOWMOTION_4_8   = 112,
+    AA_SCENE_MODE_DUAL_PREVIEW     = 113,
+    AA_SCENE_MODE_DUAL_VIDEO       = 114,
+    AA_SCENE_MODE_120_PREVIEW      = 115,
+    AA_SCENE_MODE_LIGHT_TRACE      = 116,
+    AA_SCENE_MODE_FOOD             = 117,
+    AA_SCENE_MODE_AQUA             = 118,
+    AA_SCENE_MODE_THERMAL          = 119,
+    AA_SCENE_MODE_VIDEO_COLLAGE    = 120,
+    AA_SCENE_MODE_PRO_MODE         = 121,
+    AA_SCENE_MODE_COLOR_IRIS       = 122,
+    AA_SCENE_MODE_FACE_LOCK        = 123,
+    AA_SCENE_MODE_LIVE_OUTFOCUS    = 124,
+    AA_SCENE_MODE_REMOSAIC         = 125,
+    AA_SCENE_MODE_SUPER_SLOWMOTION = 126,
+    AA_SCENE_MODE_HYPERLAPSE       = 127,
+    AA_SCENE_MODE_FACTORY_LN2      = 128,
+    AA_SCENE_MODE_FACTORY_LN4      = 129,
+    AA_SCENE_MODE_LABS             = 130,
+    AA_SCENE_MODE_REMOSAIC_PURE_BAYER_ONLY = 131,
+    AA_SCENE_MODE_REMOSAIC_MFHDR_PURE_BAYER_ONLY = 132,
+    AA_SCENE_MODE_SELFI_FOCUS      = 133,
+    AA_SCENE_MODE_STICKER          = 134,
+    AA_SCENE_MODE_INSTAGRAM        = 135,
+    AA_SCENE_MODE_FAST_AE          = 136,
+    AA_SCENE_MODE_ILLUMINANCE      = 137,
+    AA_SCENE_MODE_SUPER_NIGHT      = 138,
+    AA_SCENE_MODE_BOKEH_VIDEO      = 139,
+    AA_SCENE_MODE_SINGLE_TAKE      = 140,
+    AA_SCENE_MODE_DIRECTORS_VIEW   = 141,
 };
 
 enum aa_effect_mode {
@@ -927,7 +945,6 @@ enum aa_effect_mode {
     AA_EFFECT_COLD_VINTAGE,
     AA_EFFECT_WASHED,
     AA_EFFECT_BEAUTY_FACE,
-
 };
 
 enum aa_ae_lock {
@@ -941,6 +958,7 @@ enum aa_aemode {
     AA_AEMODE_ON_AUTO_FLASH,
     AA_AEMODE_ON_ALWAYS_FLASH,
     AA_AEMODE_ON_AUTO_FLASH_REDEYE,
+    AA_AEMODE_ON_EXTERNAL_FLASH,
 
     /* vendor feature */
     AA_AEMODE_CENTER = 100,
@@ -978,8 +996,8 @@ enum aa_ae_antibanding_mode {
     AA_AE_ANTIBANDING_AUTO,
 
     /* vendor feature */
-    AA_AE_ANTIBANDING_AUTO_50HZ = 100,  /* 50Hz + Auto */
-    AA_AE_ANTIBANDING_AUTO_60HZ         /* 60Hz + Auto */
+    AA_AE_ANTIBANDING_AUTO_50HZ = 100,   /*50Hz + Auto*/
+    AA_AE_ANTIBANDING_AUTO_60HZ /*60Hz + Auto*/
 };
 
 enum aa_awb_lock {
@@ -1028,8 +1046,11 @@ enum aa_afmode_option_bit {
 
 enum aa_afmode_ext {
     AA_AFMODE_EXT_OFF = 1,
+    /* Increase macro range for special app */
     AA_AFMODE_EXT_ADVANCED_MACRO_FOCUS = 2,
+    /* Set AF region for OCR */
     AA_AFMODE_EXT_FOCUS_LOCATION = 3,
+    /* Set fixed face */
     AA_AFMODE_EXT_FIXED_FACE = 4,
 };
 
@@ -1047,6 +1068,7 @@ enum aa_afstate {
     AA_AFSTATE_FOCUSED_LOCKED,
     AA_AFSTATE_NOT_FOCUSED_LOCKED,
     AA_AFSTATE_PASSIVE_UNFOCUSED,
+    AA_AFSTATE_FIXED_FOCUSED_INACTIVE = 102,
 };
 
 enum ae_state {
@@ -1071,6 +1093,8 @@ enum awb_state {
 enum aa_videostabilization_mode {
     VIDEO_STABILIZATION_MODE_OFF = 0,
     VIDEO_STABILIZATION_MODE_ON,
+    VIDEO_STABILIZATION_MODE_SWVDIS = 100,
+    VIDEO_STABILIZATION_MODE_SUPERSTEADY,
 };
 
 enum aa_isomode {
@@ -1083,8 +1107,8 @@ enum aa_cameraid {
     AA_CAMERAID_REAR,
 };
 
-enum aa_cameraMode{
-    AA_CAMERAMODE_BASE = 0,
+enum aa_cameraMode
+{
     AA_CAMERAMODE_SINGLE = 1,
     AA_CAMERAMODE_DUAL_SYNC = 2,
     AA_CAMERAMODE_DUAL_ASYNC = 3,
@@ -1092,7 +1116,8 @@ enum aa_cameraMode{
     AA_CAMERAMODE_DUAL_SYNC_SAME_TIME_CONTROL = 5,
 };
 
-enum aa_sensorPlace{
+enum aa_sensorPlace
+{
     AA_SENSORPLACE_REAR = 0,
     AA_SENSORPLACE_FRONT = 1,
     AA_SENSORPLACE_REAR2 = 2,
@@ -1104,7 +1129,8 @@ enum aa_sensorPlace{
     AA_SENSORPLACE_END,
 };
 
-enum aa_fallback{
+enum aa_fallback
+{
     AA_FALLBACK_INACTIVE = 0,
     AA_FALLBACK_ACTIVE = 1,
 };
@@ -1117,12 +1143,18 @@ enum aa_cameratype {
 
 enum aa_videomode {
     AA_VIDEOMODE_OFF = 0,
-    AA_VIDEOMODE_ON,
+    AA_VIDEOMODE_ON_NORMAL,
+    AA_VIDEOMODE_ON_HDR10,
 };
 
 enum aa_ae_facemode {
     AA_AE_FACEMODE_OFF = 0,
     AA_AE_FACEMODE_ON,
+};
+
+enum aa_supernightmode {
+    AA_SUPER_NIGHT_MODE_OFF = 0,
+    AA_SUPER_NIGHT_MODE_ON,
 };
 
 enum aa_ae_lockavailable {
@@ -1140,6 +1172,29 @@ enum aa_available_mode {
     AA_AUTO,
     /* AA_USE_SCENE_MODE,
      * AA_OFF_KEEP_STATE, */
+};
+
+enum aa_af_scene_change {
+    AA_AF_NOT_DETECTED = 0,
+    AA_AF_DETECTED,
+};
+
+enum aa_enable_dynamicshot {
+    AA_DYNAMICSHOT_SIMPLE = 0,
+    AA_DYNAMICSHOT_FULL,
+    AA_DYNAMICSHOT_HDR_ONLY,
+    AA_DYNAMICSHOT_LLS_ONLY,
+};
+
+enum aa_night_timelaps_mode {
+    AA_NIGHT_TIMELAPS_MODE_OFF = 0,
+    AA_NIGHT_TIMELAPS_MODE_ON_45X,
+    AA_NIGHT_TIMELAPS_MODE_ON_15X,
+};
+
+struct camera2_video_output_size {
+    uint16_t            width;
+    uint16_t            height;
 };
 
 struct camera2_aa_ctl {
@@ -1181,14 +1236,47 @@ struct camera2_aa_ctl {
     uint32_t                vendor_captureExposureTime;
     float                   vendor_objectDistanceCm;
     int32_t                 vendor_colorTempKelvin;
-    int32_t                 vendor_enableDynamicShotDm;
-
-#if (TARGET_PRODUCT == maestro9820)
-    uint32_t                vendor_reserved[7];
-#else
-    uint32_t                vendor_reserved[8];
-#endif
+    enum aa_enable_dynamicshot  vendor_enableDynamicShotDm;
+    float               vendor_expBracketing[15];
+    float               vendor_expBracketingCapture;
+    enum aa_supernightmode      vendor_superNightShotMode;
+    struct camera2_video_output_size    vendor_videoOutputSize;
+    enum aa_night_timelaps_mode vendor_nightTimelapsMode;
+    uint32_t            vendor_personalPresetIndex;
+    uint32_t            vendor_captureHint;
+    int32_t             vendor_captureEV;
+    uint32_t            vendor_ssrmHint;
+    uint32_t            vendor_reserved[10];
 };
+
+struct aa_apexInfo {
+    int32_t av;
+    int32_t sv;
+    int32_t tv;
+    int32_t ev;
+    int32_t bv;
+};
+
+struct sensorInfo {
+    uint32_t analogGain;
+    uint32_t digitalGain;
+    uint64_t longExposureTime;
+    uint64_t midExposureTime;
+    uint64_t shortExposureTime;
+    uint32_t longAnalogGain;
+    uint32_t midAnalogGain;
+    uint32_t shortAnalogGain;
+    uint32_t longDigitalGain;
+    uint32_t midDigitalGain;
+    uint32_t shortDigitalGain;
+};
+
+struct osdInfo {
+    struct sensorInfo sensorInfo;
+    /* awb,af TBD  */
+    uint32_t          reserved[10];
+};
+
 
 struct camera2_aa_dm {
     enum aa_ae_antibanding_mode     aeAntibandingMode;
@@ -1212,6 +1300,7 @@ struct camera2_aa_dm {
     enum aa_mode                    mode;
     enum aa_scene_mode              sceneMode;
     enum aa_videostabilization_mode videoStabilizationMode;
+    enum aa_af_scene_change         afSceneChange;
 
     /* vendor feature */
     float                   vendor_aeExpCompensationStep;
@@ -1232,21 +1321,31 @@ struct camera2_aa_dm {
     uint32_t                vendor_captureExposureTime;
     float                   vendor_objectDistanceCm;
     int32_t                 vendor_colorTempKelvin;
+    float               vendor_expBracketing[15];
+    float               vendor_expBracketingCapture;
+    int32_t             vendor_dynamicShotValue[3];
+    int32_t             vendor_lightConditionValue;
+    int32_t             vendor_dynamicShotExtraInfo;
+    struct aa_apexInfo      vendor_apexInfo;
+    struct osdInfo          vendor_osdInfo;
+    int32_t             vendor_drcRatio;
+    uint32_t            vendor_colorTempIndex; // cu
+    uint32_t            vendor_luxIndex;
+    uint32_t            vendor_luxStandard;
+    int32_t             vendor_aeStats4VO[8];
+    int32_t             vendor_multiFrameEv;
+    int32_t             vendor_faceToneWeight;
+    float               vendor_noiseIndex;
+    int32_t             vendor_dynamicShotCaptureDuration;
+    uint32_t            vendor_reserved[6];
 
-    //For dual
+    // For dual
     uint32_t                vendor_wideTeleConvEv;
     uint32_t                vendor_teleSync;
     uint32_t                vendor_fusionCaptureAeInfo;
     uint32_t                vendor_fusionCaptureAfInfo;
-    uint32_t                vendor_colorTempIndex;
-    uint32_t                vendor_luxIndex;
-    float                   vendor_luxStandard;
 
-#if (TARGET_PRODUCT == maestro9820)
-    uint32_t                vendor_reserved[5];
-#else
-    uint32_t                vendor_reserved[6];
-#endif
+    uint32_t            vendor_reserved_dual[9];
 };
 
 struct camera2_aa_sm {
@@ -1264,7 +1363,7 @@ struct camera2_aa_sm {
     uint32_t        maxRegionsAe;
     uint32_t        maxRegionsAwb;
     uint32_t        maxRegionsAf;
-    uint8_t         sceneModeOverrides[CAMERA2_MAX_AVAILABLE_MODE][3];
+    uint8_t     sceneModeOverrides[CAMERA2_MAX_AVAILABLE_MODE][3]; /* [AE, AWB, AF] */
     uint32_t        availableHighSpeedVideoConfigurations[CAMERA2_MAX_AVAILABLE_MODE][5];
     enum aa_ae_lockavailable        aeLockAvailable;
     enum aa_awb_lockavailable       awbLockAvailable;
@@ -1334,15 +1433,6 @@ struct camera2_reprocess_sm {
     uint32_t    maxCaptureStall;
 };
 
-struct camera2_faceBeauty_ctl
-{
-    int32_t     strength;
-};
-
-struct camera2_faceBeauty_dm
-{
-    int32_t     strength;
-};
 
 /* android.depth */
 
@@ -1357,6 +1447,7 @@ enum depth_depth_is_exclusive {
 };
 
 struct camera2_depth_sm {
+
     uint32_t                                    maxDepthSamples;
     enum depth_available_depth_stream_config    availableDepthStreamConfigurations[CAMERA2_MAX_AVAILABLE_MODE][4];
     uint64_t                                    availableDepthMinFrameDurations[CAMERA2_MAX_AVAILABLE_MODE][4];
@@ -1420,9 +1511,6 @@ struct camera2_ctl {
     struct camera2_blacklevel_ctl       blacklevel;
     struct camera2_sync_ctl             sync;
     struct camera2_reprocess_ctl        reprocess;
-#ifdef USE_HW_BEAUTY_CONTROL
-    struct camera2_faceBeauty_ctl       facebeauty;
-#endif
 
     /* vendor feature */
     struct camera2_entry_ctl            vendor_entry;
@@ -1448,9 +1536,6 @@ struct camera2_dm {
     struct camera2_blacklevel_dm        blacklevel;
     struct camera2_sync_dm              sync;
     struct camera2_reprocess_dm         reprocess;
-#ifdef USE_HW_BEAUTY_CONTROL
-    struct camera2_faceBeauty_dm        facebeauty;
-#endif
 
     /* vendor feature */
     struct camera2_entry_dm             vendor_entry;
@@ -1498,8 +1583,14 @@ struct camera2_obj_af_info {
 struct camera2_hrm_sensor_info {
     uint32_t       visible_data;
     uint32_t       ir_data;
-    uint32_t       flicker_data; // 0: No flicker detect, 100: 50Hz, 120: 60Hz
+    int32_t flicker_data; // 0: No flicker detect, 100: 50Hz, 120: 60Hz, -3/-4/-5: reporting mode
     int32_t        status;
+    uint32_t    visible_cdata;
+    uint32_t    visible_rdata;
+    uint32_t    visible_gdata;
+    uint32_t    visible_bdata;
+    uint32_t    ir_gain;
+    uint32_t    ir_exptime;
 };
 
 struct camera2_illuminaion_sensor_info {
@@ -1536,7 +1627,7 @@ struct camera2_accelerometer_sensor_info {
 };
 
 struct camera2_proximity_sensor_info {
-    int32_t flicker_data;
+    int32_t flicker_data; // 0: No flicker detect, 100: 50Hz, 120: 60Hz
 };
 
 struct camera2_temperature_info {
@@ -1563,6 +1654,9 @@ struct camera2_aa_udm {
     struct camera2_temperature_info         temperatureInfo;
 };
 
+/** \brief
+  User-defined control for lens.
+ */
 struct camera2_lens_uctl {
     uint32_t        pos;
     uint32_t        posSize;
@@ -1582,19 +1676,30 @@ struct camera2_lens_udm {
 struct camera2_ae_udm {
     uint32_t    vsLength;
     uint32_t    vendorSpecific[CAMERA2_MAX_VENDER_LENGTH];
+
+    /** vendor specific2 length */
     uint32_t    vs2Length;
+    /** vendor specific2 data array */
     uint32_t    vendorSpecific2[CAMERA2_MAX_UDM_VENDOR2_LENGTH];
 };
 
 struct camera2_awb_udm {
     uint32_t    vsLength;
-    uint32_t    vendorSpecific[CAMERA2_MAX_VENDER_LENGTH];
+    uint32_t    vendorSpecific[CAMERA2_AWB_VENDER_LENGTH];
+
+    /** vendor specific2 length */
     uint32_t    vs2Length;
+    /** vendor specific2 data array */
     uint32_t    vendorSpecific2[CAMERA2_MAX_UDM_VENDOR2_LENGTH];
 };
 
+/** \brief
+  User-defined metadata for af.
+ */
 struct camera2_af_uctl {
+    /** vendor specific length */
     uint32_t        vs2Length;
+    /** vendor specific data array */
     uint32_t        vendorSpecific2[CAMERA2_MAX_UCTL_VENDOR2_LENGTH];
 };
 
@@ -1604,7 +1709,10 @@ struct camera2_af_udm {
     int32_t         lensPositionInfinity;
     int32_t         lensPositionMacro;
     int32_t         lensPositionCurrent;
+
+    /** vendor specific2 length */
     uint32_t        vs2Length;
+    /** vendor specific2 data array */
     uint32_t        vendorSpecific2[CAMERA2_MAX_UDM_VENDOR2_LENGTH];
 };
 
@@ -1643,37 +1751,25 @@ struct camera2_ccm_udm {
 };
 
 struct camera2_internal_udm {
+    /** vendor specific data array */
     uint32_t ProcessedFrameInfo;
     uint32_t vendorSpecific[4];
-    /*
-       vendorSpecific2[0] : 3aaIspSircSdk
-       vendorSpedific2[1] : IspTpuSirdSdk
-       vendorSpecific2[100] : exposure
-       vendorSpecific2[101] : iso(gain)
-       vendorSpecific2[102] : Bv
-       vendorSpecific2[103] : Tv
-     */
 };
 
 struct camera2_sensor_uctl {
     uint64_t    dynamicFrameDuration;
     uint32_t    analogGain;
     uint32_t    digitalGain;
-    uint64_t    longExposureTime;
+    uint64_t    longExposureTime; /* For supporting WDR */
+    uint64_t    midExposureTime;
     uint64_t    shortExposureTime;
-#ifdef USE_MIDDLE_AE_GAIN
-    uint64_t    middleExposureTime;
-#endif
     uint32_t    longAnalogGain;
+    uint32_t    midAnalogGain;
     uint32_t    shortAnalogGain;
-#ifdef USE_MIDDLE_AE_GAIN
-    uint32_t    middleAnalogGain;
-#endif
     uint32_t    longDigitalGain;
+    uint32_t    midDigitalGain;
     uint32_t    shortDigitalGain;
-#ifdef USE_MIDDLE_AE_GAIN
-    uint32_t    middleDigitalGain;
-#endif
+
     uint64_t    exposureTime;
     uint32_t    frameDuration;
     uint32_t    sensitivity;
@@ -1685,20 +1781,18 @@ struct camera2_sensor_udm {
     uint32_t    analogGain;
     uint32_t    digitalGain;
     uint64_t    longExposureTime;
+    uint64_t    midExposureTime;
     uint64_t    shortExposureTime;
-#ifdef USE_MIDDLE_AE_GAIN
-    uint64_t    middleExposureTime;
-#endif
     uint32_t    longAnalogGain;
+    uint32_t    midAnalogGain;
     uint32_t    shortAnalogGain;
-#ifdef USE_MIDDLE_AE_GAIN
-    uint32_t    middleAnalogGain;
-#endif
     uint32_t    longDigitalGain;
+    uint32_t    midDigitalGain;
     uint32_t    shortDigitalGain;
-#ifdef USE_MIDDLE_AE_GAIN
-    uint32_t    middleDigitalGain;
-#endif
+    uint32_t    shortWdrExposureTime;
+    uint32_t    longWdrExposureTime;
+    uint32_t    shortWdrSensitivity;
+    uint32_t    longWdrSensitivity;
     uint64_t    timeStampBoot;
     uint32_t    multiLuminances[9];
 };
@@ -1750,6 +1844,8 @@ enum camera2_wdr_mode {
     CAMERA_WDR_ON = 2,
     CAMERA_WDR_AUTO = 3,
     CAMERA_WDR_AUTO_LIKE = 4,
+    CAMERA_WDR_AUTO_3P = 5,
+    CAMERA_WDR_AUTO_3P_VIDEO = 6,
     TOTALCOUNT_CAMERA_WDR,
     CAMERA_WDR_UNKNOWN,
  };
@@ -1763,7 +1859,7 @@ enum camera2_disparity_mode {
     CAMERA_DISPARITY_OFF = 1,
     CAMERA_DISPARITY_SAD,
     CAMERA_DISPARITY_CENSUS_MEAN,
-    CAMERA_DISPARITY_CENSUS_CENTER    // Disparity mode default
+    CAMERA_DISPARITY_CENSUS_CENTER,     /* disparity mode default */
  };
 
 struct camera2_is_mode_uctl {
@@ -1787,6 +1883,10 @@ enum camera_op_mode {
     CAMERA_OP_MODE_HAL3_TW,
     CAMERA_OP_MODE_FAC,
     CAMERA_OP_MODE_HAL3_FAC,
+    CAMERA_OP_MODE_HAL3_SDK,
+    CAMERA_OP_MODE_HAL3_CAMERAX,
+    CAMERA_OP_MODE_HAL3_AVSP,
+    CAMERA_OP_MODE_HAL3_SDK_VIP,
 };
 
 struct camera2_pdaf_single_result {
@@ -1817,13 +1917,15 @@ struct camera2_is_mode_udm {
     enum camera2_disparity_mode     disparity_mode;
 };
 
-struct camera2_fd_uctl {
+struct camera2_fd_uctl
+{
     enum facedetect_mode faceDetectMode;
     uint32_t  faceIds[CAMERA2_MAX_FACES];
     uint32_t  faceLandmarks[CAMERA2_MAX_FACES][6];
     uint32_t  faceRectangles[CAMERA2_MAX_FACES][4];
     uint8_t   faceScores[CAMERA2_MAX_FACES];
     uint32_t  faces[CAMERA2_MAX_FACES];
+
     uint32_t  vendorSpecific[CAMERA2_MAX_UCTL_VENDER_LENGTH];
 /* ---------------------------------------------------------
         vendorSpecific[0] = fdMapAddress[0];
@@ -1842,12 +1944,13 @@ struct camera2_fd_uctl {
 */
 };
 
-struct camera2_fd_udm {
+struct camera2_fd_udm
+{
+    uint32_t  faceCount;
     uint32_t    vendorSpecific[CAMERA2_MAX_UCTL_VENDER_LENGTH];
-/* ---------------------------------------------------------
-        vendorSpecific[0] = fdSat;
-        vendorSpecific[1] ~ vendorSpecific[31] : reserved
-    ---------------------------------------------------------
+    /*
+     * vendorSpecific[0] = fdSat;
+     * vendorSpecific[1] ~ vendorSpecific[31]   : reserved
 */
 };
 
@@ -1891,8 +1994,7 @@ struct camera2_dcp_rgb_gamma_lut {
     uint32_t b_LUT[32];
 };
 
-struct camera2_dcp_uctl
-{
+struct camera2_dcp_uctl {
     struct camera2_dcp_homo_matrix wide_gdc_grid_value;
     struct camera2_dcp_homo_matrix tele_gdc_grid_value;
     struct camera2_area wide_gdc_upscale_size;
@@ -1902,6 +2004,8 @@ struct camera2_dcp_uctl
 };
 
 enum camera2_scene_index {
+    SCENE_INDEX_OFF                 = -2,
+    SCENE_INDEX_SCANNING            = -1,
     SCENE_INDEX_INVALID     = 0,
     SCENE_INDEX_FOOD        = 1,
     SCENE_INDEX_TEXT        = 2,
@@ -1924,30 +2028,48 @@ enum camera2_scene_index {
     SCENE_INDEX_WATERSIDE   = 19,
     SCENE_INDEX_SCENERY     = 20,
     SCENE_INDEX_GREENERY    = 21,
-    SCENE_INDEX_DAY_HDR     = 10000, // The enums which are same as or more than 1000 are set by AE result
+    SCENE_INDEX_BABY        = 22,
+    SCENE_INDEX_CAT         = 23,
+    SCENE_INDEX_DOG         = 24,
+    SCENE_INDEX_CLOTHING        = 25,
+    SCENE_INDEX_DRINK       = 26,
+    SCENE_INDEX_PEOPLE      = 27,
+    SCENE_INDEX_RESTAURANT_INDOOR   = 28,
+    SCENE_INDEX_STAGE       = 29,
+    SCENE_INDEX_VEHICLE     = 30,
+    SCENE_INDEX_TREE_GREEN      = 31,
+    SCENE_INDEX_SKY_BLUE        = 32,
+    SCENE_INDEX_SKY_GREY        = 33,
+    SCENE_INDEX_SKYSCRAPER      = 34,
+    SCENE_INDEX_CITY        = 35,
+    SCENE_INDEX_SHOE_DISP       = 36,
+    SCENE_INDEX_SHOE_ON     = 37,
+    SCENE_INDEX_FACE        = 38,
+
+    // The enums which are same as or more than 1000 are set by AE result
+    SCENE_INDEX_DAY_HDR     = 10000,
     SCENE_INDEX_NIGHT_HDR   = 10001,
     SCENE_INDEX_MOTION_BLUR_REMOVAL = 10002
 };
 
-struct camera2_scene_detect_uctl
-{
+struct camera2_scene_detect_uctl {
     uint64_t                    timeStamp;
     enum camera2_scene_index    scene_index;
     uint32_t                    confidence_score;
-    uint32_t                    object_roi[4];  /* left, top, right, bottom */
+    uint32_t            object_roi[4];  /* left, top, width, height */
 };
 
 enum camera_vt_mode {
     VT_MODE_OFF = 0,
-    VT_MODE_1,
-    VT_MODE_2,
-    VT_MODE_3,
-    VT_MODE_4,
+    VT_MODE_1,   /* qcif ~ qvga */
+    VT_MODE_2,   /* qvga ~ vga*/
+    VT_MODE_3,   /* reserved : smart stay */
+    VT_MODE_4,   /* vga ~ hd  */
     VT_MODE_5,   /* vga ~ hd 20Fps */
 };
 
 enum camera2_is_hw_lls_mode {
-    CAMERA_HW_LLS_OFF = 0,
+    CAMERA_HW_LLS_OFF = 0,   // default
     CAMERA_HW_LLS_ON,
 };
 
@@ -1970,15 +2092,70 @@ struct camera2_me_udm {
     uint32_t    current_patch[CAMERA2_MAX_ME_MV];	/* for (n-1)th frame */
 };
 
-struct camera2_gmv_uctl
-{
+struct camera2_gmv_uctl {
     int16_t gmX;
     int16_t gmY;
 };
 
+enum camera_motion_state {
+    CAMERA_MOTION_UNKNOWN = 0,
+    CAMERA_MOTION_TRIPOD,
+    CAMERA_MOTION_STATIONARY,
+    CAMERA_MOTION_MOVING,
+};
+
+enum camera_client_index {
+    CAMERA_APP_CATEGORY_NOT_READ           = -1,
+    CAMERA_APP_CATEGORY_NONE               = 0,
+    CAMERA_APP_CATEGORY_FACEBOOK           = 1,
+    CAMERA_APP_CATEGORY_WECHAT             = 2,
+    CAMERA_APP_CATEGORY_SNAPCHAT           = 3,
+    CAMERA_APP_CATEGORY_TWITTER            = 4,
+    CAMERA_APP_CATEGORY_INSTAGRAM          = 5,
+    CAMERA_APP_CATEGORY_3P_VT              = 6,
+    CAMERA_APP_CATEGORY_VAULT              = 7,
+    CAMERA_APP_CATEGORY_FACEBOOK_MASSENGER = 8,
+    CAMERA_APP_CATEGORY_WHATSAPP           = 9,
+    CAMERA_APP_CATEGORY_ULIKE              = 10,
+    CAMERA_APP_CATEGORY_WEIBO              = 11,
+    CAMERA_APP_CATEGORY_MEITU              = 12,
+    CAMERA_APP_CATEGORY_KAKAOBANK          = 13,
+    CAMERA_APP_CATEGORY_CAMCARD            = 14,
+    CAMERA_APP_CATEGORY_CAMCARD_FREE       = 15,
+    CAMERA_APP_CATEGORY_SNOW               = 16,
+    CAMERA_APP_CATEGORY_B612               = 17,
+    CAMERA_APP_CATEGORY_SODA               = 18,
+    CAMERA_APP_CATEGORY_FOODIE             = 19,
+    CAMERA_APP_CATEGORY_MAX
+};
+
+enum remosaic_oper_mode {
+    REMOSAIC_OPER_MODE_NONE = 0,
+    REMOSAIC_OPER_MODE_SINGLE = 1,
+    REMOSAIC_OPER_MODE_MFHDR = 2,
+};
+
+/** \brief
+  User-defined control area.
+  \remarks
+  sensor, lens, flash category is empty value.
+  It should be filled by a5 for SET_CAM_CONTROL command.
+  Other category is filled already from host.
+ */
 struct camera2_uctl {
+    /** \brief
+      Set sensor, lens, flash control for next frame.
+      \remarks
+      This flag can be combined.
+      [0 bit] lens
+      [1 bit] sensor
+      [2 bit] flash
+     */
     uint32_t                        uUpdateBitMap;
+
+    /** For debugging */
     uint32_t                        uFrameNumber;
+
     struct camera2_aa_uctl          aaUd;
     struct camera2_af_uctl          af;
     struct camera2_lens_uctl        lensUd;
@@ -1986,23 +2163,30 @@ struct camera2_uctl {
     struct camera2_flash_uctl       flashUd;
     struct camera2_scaler_uctl      scalerUd;
     struct camera2_is_mode_uctl     isModeUd;
+
     struct camera2_fd_uctl          fdUd;
+
+    /** ispfw specific control(user-defined) of drc. */
     struct camera2_drc_uctl         drcUd;
+
+    /** ispfw specific control(user-defined) of dcp. */
     struct camera2_dcp_uctl         dcpUd;
     struct camera2_scene_detect_uctl sceneDetectInfoUd;
     enum camera_vt_mode             vtMode;
     float                           zoomRatio;
     enum camera_flash_mode          flashMode;
     enum camera_op_mode             opMode;
-    struct camera2_is_hw_lls_uctl   hwlls_mode;
+    struct camera2_is_hw_lls_uctl   hwLls_mode;
     uint32_t                        statsRoi[4];
     enum aa_cameraMode              cameraMode;
     enum aa_sensorPlace             masterCamera;
     struct camera2_gmv_uctl         gmvUd;
     int32_t                         productColorInfo;
-    uint32_t                        frame_id;
-    uint32_t                        displayRegion[4]; //For af/ae stat
-    uint32_t                        reserved[5];
+    uint8_t             countryCode[4];
+    enum camera_motion_state    motionState;
+    enum camera_client_index    cameraClientIndex;
+    int32_t             remosaicResolutionMode;
+    uint32_t            reserved[6];
 };
 
 struct camera2_udm {
@@ -2035,40 +2219,83 @@ struct camera2_udm {
     enum aa_fallback            fallback;
     uint32_t                     frame_id;
     enum camera2_scene_index    scene_index;
-    uint32_t                    flicker_detect;
-    uint32_t                    reserved[9];
+    uint32_t            reserved[10];
 };
 
 struct camera2_shot {
+    /*google standard area*/
     struct camera2_ctl    ctl;
     struct camera2_dm     dm;
+    /*user defined area*/
     struct camera2_uctl   uctl;
     struct camera2_udm    udm;
+    /*magic : 23456789*/
     uint32_t              magicNumber;
 };
 
 struct camera2_node_input {
+    /** \brief
+      intput crop region
+      \remarks
+      [0] x axis
+      [1] y axie
+      [2] width
+      [3] height
+     */
     uint32_t    cropRegion[4];
 };
 
 struct camera2_node_output {
+    /** \brief
+      output crop region
+      \remarks
+      [0] x axis
+      [1] y axie
+      [2] width
+      [3] height
+     */
     uint32_t    cropRegion[4];
 };
 
 struct camera2_node {
+    /** \brief
+      video node id
+      \remarks
+      [x] video node id
+     */
     uint32_t    vid;
+
+    /** \brief
+      stream control
+      \remarks
+      [0] disable stream out
+      [1] enable stream out
+     */
     uint32_t    request;
+
     struct camera2_node_input    input;
     struct camera2_node_output   output;
 /*
-pixelformat : per-frame format
-byteperline : stride for DMA
+     *pixelformat : per-frame format
+     *byteperline : stride for DMA
  */
     uint32_t    pixelformat;
 };
 
 struct camera2_node_group {
+    /** \brief
+      output device node
+      \remarks
+      this node can pull in image
+     */
     struct camera2_node    leader;
+
+    /** \brief
+      capture node list
+      \remarks
+      this node can get out image
+      3AAC, 3AAP, SCC, SCP, VDISC
+     */
     struct camera2_node    capture[CAPTURE_NODE_MAX];
 };
 
@@ -2093,6 +2320,66 @@ enum camera_flip_mode {
     CAM_FLIP_MODE_MAX,
 };
 
+/** \brief
+  stream structure for scaler.
+ */
+struct camera2_stream {
+    /** \brief
+      this address for verifying conincidence of index and address
+      \remarks
+      [X] kernel virtual address for this buffer
+     */
+    uint32_t        address;
+
+    /** \brief
+      this frame count is from FLITE through dm.request.fcount,
+      this count increases every frame end. initial value is 1.
+      \remarks
+      [X] frame count
+     */
+    uint32_t        fcount;
+
+    /** \brief
+      this request count is from HAL through ctl.request.fcount,
+      this count is the unique.
+      \remarks
+      [X] request count
+     */
+    uint32_t        rcount;
+
+    /** \brief
+      frame index of isp framemgr.
+      this value is for driver internal debugging
+      \remarks
+      [X] frame index
+     */
+    uint32_t        findex;
+
+    /** \brief
+      frame validation of isp framemgr.
+      this value is for driver and HAL internal debugging
+      \remarks
+      [X] frame valid
+     */
+    uint32_t        fvalid;
+
+    /** \brief
+      output crop region
+      this value mean the output image places the axis of  memory space
+      \remarks
+      [0] crop x axis
+      [1] crop y axis
+      [2] width
+      [3] height
+     */
+    uint32_t        input_crop_region[4];
+    uint32_t        output_crop_region[4];
+};
+
+/** \brief
+  Structure for interfacing between HAL and driver.
+ */
+/* HAL-only types (not part of the kernel layout) */
 enum camera_thermal_mode {
     CAM_THERMAL_NORMAL = 0,
     CAM_THERMAL_THROTTLING,
@@ -2160,58 +2447,6 @@ struct vra_ext_meta {
     uint32_t            reserved[10];
 };
 
-struct camera2_stream {
-    uint32_t        address;
-    uint32_t        fcount;
-    uint32_t        rcount;
-    uint32_t        findex;
-    uint32_t        fvalid;
-    uint32_t        input_crop_region[4];
-    uint32_t        output_crop_region[4];
-};
-
-struct camera2_shot_ext {
-    struct camera2_stream     reserved_stream;
-    uint32_t                  setfile;
-    struct camera2_node_group node_group;
-    uint32_t                  drc_bypass;
-    uint32_t                  dis_bypass;
-    uint32_t                  dnr_bypass;
-    uint32_t                  fd_bypass;
-    uint32_t                  free_cnt;
-    uint32_t                  request_cnt;
-    uint32_t                  process_cnt;
-    uint32_t                  complete_cnt;
-    uint32_t                  invalid;
-    struct hfd_meta           hfd;
-
-    uint16_t                  binning_ratio_x;
-    uint16_t                  binning_ratio_y;
-    uint32_t                  crop_taa_x;
-    uint32_t                  crop_taa_y;
-    uint32_t                  bds_ratio_x;
-    uint32_t                  bds_ratio_y;
-    uint32_t                  remosaic_rotation;
-
-    enum camera_flip_mode     mcsc_flip[MCSC_PORT_MAX];
-    enum camera_flip_mode     mcsc_flip_result[MCSC_PORT_MAX];
-
-    struct vra_ext_meta       vra_ext;
-
-    enum camera_thermal_mode  thermal;
-
-    /* Use user vendor */
-    struct camera2_shot_ext_user user;
-
-    uint32_t                  reserved[7];
-    uint32_t                  timeZone[10][2];
-    struct camera2_shot       shot;
-};
-
-#define CAM_LENS_CMD        (0x1 << 0x0)
-#define CAM_SENSOR_CMD      (0x1 << 0x1)
-#define CAM_FLASH_CMD       (0x1 << 0x2)
-
 enum camera_pixel_size {
     CAMERA_PIXEL_SIZE_8BIT = 0,
     CAMERA_PIXEL_SIZE_10BIT,
@@ -2227,6 +2462,133 @@ enum camera_pixel_comp_info {
     NO_COMP = 0,
     COMP
 };
+
+struct camera2_shot_ext {
+    /*
+     * ---------------------------------------------------------------------
+     * HAL Control Part
+     * ---------------------------------------------------------------------
+     */
+
+    struct camera2_stream       reserved_stream;
+
+    /** \brief
+      setfile change
+      \remarks
+      [x] mode for setfile
+     */
+    uint32_t            setfile;
+
+    /** \brief
+      node group control
+      \remarks
+      per frame control
+     */
+    struct camera2_node_group   node_group;
+
+    /** \brief
+      post processing control(DRC)
+      \remarks
+      [0] bypass off
+      [1] bypass on
+     */
+    uint32_t            drc_bypass;
+
+    /** \brief
+      post processing control(DIS)
+      \remarks
+      [0] bypass off
+      [1] bypass on
+     */
+    uint32_t            dis_bypass;
+
+    /** \brief
+      post processing control(3DNR)
+      \remarks
+      [0] bypass off
+      [1] bypass on
+     */
+    uint32_t            dnr_bypass;
+
+    /** \brief
+      post processing control(FD)
+      \remarks
+      [0] bypass off
+      [1] bypass on
+     */
+    uint32_t            fd_bypass;
+
+    /*
+     * ---------------------------------------------------------------------
+     * DRV Control Part
+     * ---------------------------------------------------------------------
+     */
+
+    /** \brief
+      requested frames state.
+      driver return the information everytime
+      when dequeue is requested.
+      \remarks
+      [X] count
+     */
+    uint32_t            free_cnt;
+    uint32_t            request_cnt;
+    uint32_t            process_cnt;
+    uint32_t            complete_cnt;
+
+    /** \brief
+      shot validation
+      \remarks
+      [0] valid
+      [1] invalid
+     */
+    uint32_t            invalid;
+
+    struct hfd_meta         hfd;
+
+    uint16_t            binning_ratio_x;
+    uint16_t            binning_ratio_y;
+    uint32_t            crop_taa_x;
+    uint32_t            crop_taa_y;
+    uint32_t            bds_ratio_x;
+    uint32_t            bds_ratio_y;
+    uint32_t            remosaic_rotation;
+
+    enum camera_flip_mode       mcsc_flip[MCSC_PORT_MAX];
+    enum camera_flip_mode       mcsc_flip_result[MCSC_PORT_MAX];
+
+    /* reserved for future */
+    uint32_t            reserved[7];
+
+    /** \brief
+      processing time debugging
+      \remarks
+      taken time(unit : struct timeval)
+      [0][x] flite start
+      [1][x] flite end
+      [2][x] DRV Shot
+      [3][x] DRV Shot done
+      [4][x] DRV Meta done
+     */
+    uint32_t            timeZone[10][2];
+
+    /*
+     * ---------------------------------------------------------------------
+     * Camera API
+     * ---------------------------------------------------------------------
+     */
+
+    struct camera2_shot     shot;
+
+    /* HAL-only extension: located after the kernel-defined layout */
+    struct vra_ext_meta     vra_ext;
+    enum camera_thermal_mode    thermal;
+    struct camera2_shot_ext_user    user;
+};
+
+#define CAM_LENS_CMD        (0x1 << 0x0)
+#define CAM_SENSOR_CMD      (0x1 << 0x1)
+#define CAM_FLASH_CMD       (0x1 << 0x2)
 
 /* typedefs below are for firmware sources */
 
@@ -2314,7 +2676,6 @@ typedef struct camera2_reprocess_sm camera2_reprocess_sm_t;
 typedef enum depth_available_depth_stream_config depth_available_depth_stream_config_t;
 typedef enum depth_depth_is_exclusive depth_depth_is_exclusive_t;
 typedef struct camera2_depth_sm camera2_depth_ctl_t;
-
 typedef struct camera2_scaler_sm camera2_scaler_sm_t;
 typedef struct camera2_scaler_uctl camera2_scaler_uctl_t;
 
@@ -2322,6 +2683,7 @@ typedef struct camera2_fd_uctl camera2_fd_uctl_t;
 typedef struct camera2_fd_udm camera2_fd_udm_t;
 
 typedef struct camera2_sensor_uctl camera2_sensor_uctl_t;
+typedef struct camera2_sensor_udm camera2_sensor_udm_t;
 
 typedef struct camera2_aa_uctl camera2_aa_uctl_t;
 typedef struct camera2_aa_udm camera2_aa_udm_t;
@@ -2340,9 +2702,7 @@ typedef struct camera2_rta_udm camera2_rta_udm_t;
 typedef struct camera2_internal_udm camera2_internal_udm_t;
 
 typedef struct camera2_flash_uctl camera2_flash_uctl_t;
-
 typedef struct camera2_is_mode_udm camera2_is_mode_udm_t;
-
 typedef struct camera2_shot camera2_shot_t;
 
 typedef struct camera2_ni_udm camera2_ni_udm_t;

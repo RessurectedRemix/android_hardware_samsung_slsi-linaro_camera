@@ -122,7 +122,8 @@ int getVendorMetaAfdSubmode(struct camera2_shot_ext *shot_ext)
 int32_t getVendorMetaFlickerDetect(struct camera2_shot_ext *shot_ext)
 {
     int32_t ret = 0;
-    ret = (int32_t)shot_ext->shot.udm.flicker_detect;
+    /* not available in the kernel (exynos9820 fimc-is2) metadata layout */
+    (void)shot_ext;
     return ret;
 }
 
