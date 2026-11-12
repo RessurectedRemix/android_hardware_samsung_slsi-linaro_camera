@@ -295,7 +295,7 @@
 #define SENSOR_FW_PATH_FRONT "/sys/class/camera/front/front_camfw"
 
 /* flashlight control */
-#define TORCH_REAR_FILE_PATH "/sys/class/camera/flash/rear_torch_flash"
+#define TORCH_REAR_FILE_PATH "/sys/class/camera/flash/rear_flash"
 #define TORCH_FRONT_FILE_PATH "/sys/class/camera/flash/front_torch_flash"
 
 #define USE_MCPIPE_SERIALIZATION_MODE
