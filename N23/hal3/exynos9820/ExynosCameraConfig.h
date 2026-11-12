@@ -95,6 +95,8 @@
 
 /* This value for GSC alignment refer to "csc.h" */
 #define GSCALER_IMG_ALIGN               (2)
+
+#define STRIPE_MARGIN_WIDTH             (384)
 /* This value for MFC alignment */
 #define MFC_ALIGN                       (16)
 
