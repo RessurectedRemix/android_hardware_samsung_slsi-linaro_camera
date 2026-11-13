@@ -37,6 +37,8 @@ public:
     int getServiceCameraId() const { return m_serviceCameraId; }
 
 private:
+    status_t m_probeSensor();
+
     int m_serviceCameraId;
     const camera3_callback_ops_t *m_callbackOps;
     camera_metadata_t *m_defaultSettings;

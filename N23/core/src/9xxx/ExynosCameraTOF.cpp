@@ -8,7 +8,10 @@
 #include <log/log.h>
 #include <system/graphics.h>
 
+#include <stdio.h>
+
 #include "ExynosCameraTOF.h"
+#include "ExynosCameraNode.h"
 
 #ifdef USE_TOF_CAMERA
 
@@ -139,10 +142,78 @@ status_t ExynosCameraTOF::constructStaticInfo(camera_metadata_t **info)
     return (*info != NULL) ? OK : NO_MEMORY;
 }
 
+static void logSysfsValue(const char *name)
+{
+    char path[128];
+    char value[64] = {'\0'};
+
+    snprintf(path, sizeof(path), "/sys/class/camera/rear/%s", name);
+    FILE *fp = fopen(path, "r");
+    if (fp == NULL) {
+        ALOGW("%s: cannot open %s", __FUNCTION__, path);
+        return;
+    }
+    if (fgets(value, sizeof(value), fp) != NULL) {
+        size_t length = strlen(value);
+        if (length > 0 && value[length - 1] == '\n') value[length - 1] = '\0';
+    }
+    fclose(fp);
+    ALOGI("%s: %s = %s", __FUNCTION__, name, value);
+}
+
+/* Powers the module through the sensor node without streaming, so the laser stays off */
+status_t ExynosCameraTOF::m_probeSensor()
+{
+    status_t ret = NO_ERROR;
+    ExynosCameraNode *node = new ExynosCameraNode();
+
+    ret = node->create("SENSOR", CAMERA_ID_BACK_TOF);
+    if (ret != NO_ERROR) {
+        ALOGE("%s: create failed (%d)", __FUNCTION__, ret);
+        delete node;
+        return ret;
+    }
+
+    int nodeNum = BACK_TOF_CAMERA_FLITE_NUM;
+    ret = node->open(nodeNum);
+    if (ret != NO_ERROR) {
+        ALOGE("%s: open(%d) failed (%d)", __FUNCTION__, nodeNum, ret);
+        delete node;
+        return ret;
+    }
+
+    unsigned int scenario = SENSOR_SCENARIO_VISION;
+    unsigned int leader = 1;
+    unsigned int position = CAMERA_ID_BACK_TOF;
+    int input = ((scenario << INPUT_SENSOR_SHIFT) & INPUT_SENSOR_MASK) |
+                ((position << INPUT_POSITION_SHIFT) & INPUT_POSITION_MASK) |
+                (((unsigned int)nodeNum << INPUT_VINDEX_SHIFT) & INPUT_VINDEX_MASK) |
+                ((leader << INPUT_LEADER_SHIFT) & INPUT_LEADER_MASK);
+
+    ret = node->setInput(input);
+    ALOGI("%s: node %d setInput(0x%x) returned %d", __FUNCTION__, nodeNum, input, ret);
+
+    if (ret == NO_ERROR) {
+        int active = -1;
+        node->getControl(V4L2_CID_IS_G_ACTIVE_CAMERA, &active);
+        ALOGI("%s: active camera control = %d", __FUNCTION__, active);
+
+        logSysfsValue("rear_tof_sensorid");
+        logSysfsValue("rear_tofcal_size");
+        logSysfsValue("rear_tofcal_uid");
+        logSysfsValue("rear_tof_check_pd");
+    }
+
+    node->close();
+    delete node;
+    return ret;
+}
+
 status_t ExynosCameraTOF::initialize(const camera3_callback_ops_t *callbackOps)
 {
     Mutex::Autolock lock(m_lock);
     m_callbackOps = callbackOps;
+    m_probeSensor();
     return OK;
 }
 
