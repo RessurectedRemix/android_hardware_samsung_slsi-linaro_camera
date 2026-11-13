@@ -4075,7 +4075,7 @@ ExynosCameraSensorIMX682Base::ExynosCameraSensorIMX682Base(__unused int sensorId
     pictureSizeLutMax           = sizeof(PICTURE_SIZE_LUT_IMX682)                   / (sizeof(int) * SIZE_OF_LUT);
     pictureFullSizeLutMax       = sizeof(PICTURE_FULL_SIZE_LUT_IMX682)              / (sizeof(int) * SIZE_OF_LUT);
     videoSizeLutMax             = sizeof(VIDEO_SIZE_LUT_IMX682)                     / (sizeof(int) * SIZE_OF_LUT);
-    videoSizeLutHighSpeed60Max  = sizeof(VIDEO_SIZE_LUT_IMX682) / (sizeof(int) * SIZE_OF_LUT);
+    videoSizeLutHighSpeed60Max  = sizeof(VIDEO_SIZE_LUT_60FPS_HIGH_SPEED_IMX682) / (sizeof(int) * SIZE_OF_LUT);
     videoSizeLutHighSpeed120Max = sizeof(VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_IMX682)   / (sizeof(int) * SIZE_OF_LUT);
     videoSizeLutHighSpeed240Max = sizeof(VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_IMX682)   / (sizeof(int) * SIZE_OF_LUT);
     vtcallSizeLutMax            = sizeof(VTCALL_SIZE_LUT_IMX682)                    / (sizeof(int) * SIZE_OF_LUT);
@@ -4087,7 +4087,7 @@ ExynosCameraSensorIMX682Base::ExynosCameraSensorIMX682Base(__unused int sensorId
     pictureSizeLut              = PICTURE_SIZE_LUT_IMX682;
     pictureFullSizeLut          = PICTURE_FULL_SIZE_LUT_IMX682;
     videoSizeLut                = VIDEO_SIZE_LUT_IMX682;
-    videoSizeLutHighSpeed60     = VIDEO_SIZE_LUT_IMX682;
+    videoSizeLutHighSpeed60     = VIDEO_SIZE_LUT_60FPS_HIGH_SPEED_IMX682;
     videoSizeLutHighSpeed120    = VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_IMX682;
     videoSizeLutHighSpeed240    = VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_IMX682;
     vtcallSizeLut               = VTCALL_SIZE_LUT_IMX682;

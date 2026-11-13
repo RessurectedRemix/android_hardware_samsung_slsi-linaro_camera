@@ -55,8 +55,8 @@ static int PREVIEW_SIZE_LUT_IMX682[][SIZE_OF_LUT] =
 
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
-      4624      , 2604      ,   /* [bns    ] */
+     (4624 + 0) ,(3468 + 0),   /* [sensor ] */
+      4624      , 3468      ,   /* [bns    ] */
       4624      , 2604      ,   /* [bcrop  ] */
       2688      , 1512      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
@@ -119,8 +119,8 @@ static int PREVIEW_SIZE_LUT_IMX682[][SIZE_OF_LUT] =
     },
     /* 18.5:9 (Single, Dual) */
     { SIZE_RATIO_18P5_9,
-     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
-      4624      , 2604      ,   /* [bns    ] */
+     (4624 + 0) ,(3468 + 0),   /* [sensor ] */
+      4624      , 3468      ,   /* [bns    ] */
       4624      , 2250      ,   /* [bcrop  ] */
       2688      , 1306      ,   /* [bds    ] */
       2224      , 1080      ,   /* [target ] */
@@ -135,8 +135,8 @@ static int PREVIEW_SIZE_LUT_IMX682_BNS[][SIZE_OF_LUT] =
 
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
-      4624      , 2604      ,   /* [bns    ] */
+     (4624 + 0) ,(3468 + 0),   /* [sensor ] */
+      4624      , 3468      ,   /* [bns    ] */
       4624      , 2604      ,   /* [bcrop  ] */
       1920      , 1080      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
@@ -199,8 +199,8 @@ static int PREVIEW_SIZE_LUT_IMX682_BNS[][SIZE_OF_LUT] =
     },
     /* 18.5:9 (Single, Dual) */
     { SIZE_RATIO_18P5_9,
-     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
-      4624      , 2604      ,   /* [bns    ] */
+     (4624 + 0) ,(3468 + 0),   /* [sensor ] */
+      4624      , 3468      ,   /* [bns    ] */
       4624      , 2250      ,   /* [bcrop  ] */
       2224      , 1080      ,   /* [bds    ] */
       2224      , 1080      ,   /* [target ] */
@@ -215,8 +215,8 @@ static int PICTURE_SIZE_LUT_IMX682[][SIZE_OF_LUT] =
 
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
-      4624      , 2604      ,   /* [bns    ] */
+     (4624 + 0) ,(3468 + 0),   /* [sensor ] */
+      4624      , 3468      ,   /* [bns    ] */
       4624      , 2604      ,   /* [bcrop  ] */
       4032      , 2268      ,   /* [bds    ] */
       4032      , 2268      ,   /* [target ] */
@@ -239,8 +239,8 @@ static int PICTURE_SIZE_LUT_IMX682[][SIZE_OF_LUT] =
     },
     /* 18.5:9 (Single, Dual) */
     { SIZE_RATIO_18P5_9,
-     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
-      4624      , 2604      ,   /* [bns    ] */
+     (4624 + 0) ,(3468 + 0),   /* [sensor ] */
+      4624      , 3468      ,   /* [bns    ] */
       4624      , 2250      ,   /* [bcrop  ] */
       4032      , 1960      ,   /* [bds    ] */
       4032      , 1960      ,   /* [target ] */
@@ -255,8 +255,8 @@ static int VIDEO_SIZE_LUT_IMX682[][SIZE_OF_LUT] =
 
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
-      4624      , 2604      ,   /* [bns    ] */
+     (4624 + 0) ,(3468 + 0),   /* [sensor ] */
+      4624      , 3468      ,   /* [bns    ] */
       4624      , 2604      ,   /* [bcrop  ] */
       2688      , 1512      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
@@ -315,6 +315,86 @@ static int VIDEO_SIZE_LUT_IMX682[][SIZE_OF_LUT] =
       4624      , 3468      ,   /* [bns    ] */
       1950      , 3468      ,   /* [bcrop  ] */
       1950      , 3468      ,   /* [bds    ] */
+      1312      , 1080      ,   /* [target ] */
+    },
+    /* 18.5:9 (Single, Dual) */
+    { SIZE_RATIO_18P5_9,
+     (4624 + 0) ,(3468 + 0),   /* [sensor ] */
+      4624      , 3468      ,   /* [bns    ] */
+      4624      , 2250      ,   /* [bcrop  ] */
+      2688      , 1306      ,   /* [bds    ] */
+      2224      , 1080      ,   /* [target ] */
+    },
+};
+
+static int VIDEO_SIZE_LUT_60FPS_HIGH_SPEED_IMX682[][SIZE_OF_LUT] =
+{
+    /* Binning   = OFF
+       BNS ratio = 1.0
+       BDS       = 1440p */
+
+    /* 16:9 (Single, Dual) */
+    { SIZE_RATIO_16_9,
+     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
+      4624      , 2604      ,   /* [bns    ] */
+      4624      , 2604      ,   /* [bcrop  ] */
+      2688      , 1512      ,   /* [bds    ] */
+      1920      , 1080      ,   /* [target ] */
+    },
+    /* 4:3 (Single, Dual) */
+    { SIZE_RATIO_4_3,
+     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
+      4624      , 2604      ,   /* [bns    ] */
+      3472      , 2604      ,   /* [bcrop  ] */
+      2688      , 2016      ,   /* [bds    ] */
+      1440      , 1080      ,   /* [target ] */
+    },
+    /* 1:1 (Single, Dual) */
+    { SIZE_RATIO_1_1,
+     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
+      4624      , 2604      ,   /* [bns    ] */
+      2604      , 2604      ,   /* [bcrop  ] */
+      2016      , 2016      ,   /* [bds    ] */
+      1080      , 1080      ,   /* [target ] */
+    },
+    /* 3:2 (Single, Dual) */
+    { SIZE_RATIO_3_2,
+     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
+      4624      , 2604      ,   /* [bns    ] */
+      3906      , 2604      ,   /* [bcrop  ] */
+      2688      , 1792      ,   /* [bds    ] */
+      1616      , 1080      ,   /* [target ] */
+    },
+    /* 5:4 (Single, Dual) */
+    { SIZE_RATIO_5_4,
+     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
+      4624      , 2604      ,   /* [bns    ] */
+      3254      , 2604      ,   /* [bcrop  ] */
+      2480      , 1984      ,   /* [bds    ] */
+      1344      , 1080      ,   /* [target ] */
+    },
+    /* 5:3 (Single, Dual) */
+    { SIZE_RATIO_5_3,
+     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
+      4624      , 2604      ,   /* [bns    ] */
+      4340      , 2604      ,   /* [bcrop  ] */
+      2640      , 1584      ,   /* [bds    ] */
+      1792      , 1080      ,   /* [target ] */
+    },
+    /* 11:9 (Single, Dual) */
+    { SIZE_RATIO_11_9,
+     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
+      4624      , 2604      ,   /* [bns    ] */
+      3182      , 2604      ,   /* [bcrop  ] */
+      2464      , 2016      ,   /* [bds    ] */
+      1312      , 1080      ,   /* [target ] */
+    },
+    /* Dummy (not used) */
+    { SIZE_RATIO_9_16,
+     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
+      4624      , 2604      ,   /* [bns    ] */
+      1464      , 2604      ,   /* [bcrop  ] */
+      1464      , 2604      ,   /* [bds    ] */
       1312      , 1080      ,   /* [target ] */
     },
     /* 18.5:9 (Single, Dual) */
@@ -431,8 +511,8 @@ static int VTCALL_SIZE_LUT_IMX682[][SIZE_OF_LUT] =
 
     /* 16:9 (VT_Call) */
     { SIZE_RATIO_16_9,
-     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
-      4624      , 2604      ,   /* [bns    ] */
+     (4624 + 0) ,(3468 + 0),   /* [sensor ] */
+      4624      , 3468      ,   /* [bns    ] */
       4624      , 2604      ,   /* [bcrop  ] */
       1920      , 1080      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
@@ -495,8 +575,8 @@ static int PREVIEW_FULL_SIZE_LUT_IMX682[][SIZE_OF_LUT] =
 
     /* 16:9 (Single) */
     { SIZE_RATIO_16_9,
-     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
-      4624      , 2604      ,   /* [bns    ] */
+     (4624 + 0) ,(3468 + 0),   /* [sensor ] */
+      4624      , 3468      ,   /* [bns    ] */
       4624      , 2604      ,   /* [bcrop  ] */
       2688      , 2016      ,   /* [bds    ] */
       1440      , 1080      ,   /* [target ] */
@@ -567,8 +647,8 @@ static int PICTURE_FULL_SIZE_LUT_IMX682[][SIZE_OF_LUT] =
 
     /* 16:9 (Single) */
     { SIZE_RATIO_16_9,
-     (4624 + 0) ,(2604 + 0),   /* [sensor ] */
-      4624      , 2604      ,   /* [bns    ] */
+     (4624 + 0) ,(3468 + 0),   /* [sensor ] */
+      4624      , 3468      ,   /* [bns    ] */
       4624      , 2604      ,   /* [bcrop  ] */
       4624      , 2604      ,   /* [bds    ] */
       4032      , 3024      ,   /* [target ] */
