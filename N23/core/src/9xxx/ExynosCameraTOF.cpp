@@ -8,27 +8,40 @@
 #include <log/log.h>
 #include <system/graphics.h>
 
+#include <math.h>
 #include <stdio.h>
+#include <sync/sync.h>
+#include <utils/Timers.h>
 
 #include "ExynosCameraTOF.h"
 #include "ExynosCameraNode.h"
+#include "ExynosCameraMemory.h"
+#include "ExynosCameraUtils.h"
+#include "ExynosGraphicBuffer.h"
 
 #ifdef USE_TOF_CAMERA
 
 namespace android {
 
-/* IMX516: 640x480 pixels of 5um */
-static const int32_t TOF_WIDTH = 640;
-static const int32_t TOF_HEIGHT = 480;
-static const float TOF_PIXEL_PITCH_MM = 0.005f;
-static const float TOF_FOCAL_LENGTH_MM = 2.65f;
+/* IMX516 in its binned 320x240 mode: 10um pixels, two taps per pixel */
+static const int32_t TOF_WIDTH = 320;
+static const int32_t TOF_HEIGHT = 240;
+static const float TOF_PIXEL_PITCH_MM = 0.01f;
+static const float TOF_FOCAL_LENGTH_MM = 2.72f;
 static const float TOF_APERTURE = 1.4f;
 static const int64_t TOF_FRAME_DURATION_NS = 33333333;
+/* A frame holds 8 subframes: four phases at 20.15 MHz, then four at 100.75 MHz */
+static const int TOF_RAW_WIDTH = TOF_WIDTH * 2;
+static const int TOF_RAW_HEIGHT = TOF_HEIGHT * 8;
+static const float TOF_FREQ_HZ[2] = { 20.15e6f, 100.75e6f };
+static const float TOF_MIN_AMPLITUDE = 20.0f;
+static const int TOF_BUFFERS = 4;
 
 ExynosCameraTOF::ExynosCameraTOF(int serviceCameraId)
     : m_serviceCameraId(serviceCameraId),
       m_callbackOps(NULL),
-      m_defaultSettings(NULL)
+      m_defaultSettings(NULL),
+      m_calibrated(false)
 {
 }
 
@@ -161,6 +174,242 @@ static void logSysfsValue(const char *name)
     ALOGI("%s: %s = %s", __FUNCTION__, name, value);
 }
 
+int ExynosCameraTOF::m_sensorId(int nodeNum, bool leader)
+{
+    return ((SENSOR_SCENARIO_VISION << INPUT_SENSOR_SHIFT) & INPUT_SENSOR_MASK) |
+           ((CAMERA_ID_BACK_TOF << INPUT_POSITION_SHIFT) & INPUT_POSITION_MASK) |
+           (((nodeNum - FIMC_IS_VIDEO_BAS_NUM) << INPUT_VINDEX_SHIFT) & INPUT_VINDEX_MASK) |
+           ((leader << INPUT_LEADER_SHIFT) & INPUT_LEADER_MASK);
+}
+
+
+/* Reads the numbers of the MessagePack calibration blob stored in the module EEPROM */
+struct MsgPack {
+    const uint8_t *p, *end;
+
+    uint32_t get(int n) { uint32_t v = 0; while (n-- > 0 && p < end) v = v << 8 | *p++; return v; }
+    uint32_t length() {
+        uint8_t t = p < end ? *p++ : 0;
+        if ((t & 0xe0) == 0x80 || (t & 0xf0) == 0x90) return t & 15;
+        return (t == 0xdc || t == 0xde) ? get(2) : (t == 0xdd || t == 0xdf) ? get(4) : 0;
+    }
+    double number() {
+        uint8_t t = p < end ? *p++ : 0;
+        if (t <= 0x7f || t >= 0xe0) return (int8_t)t;
+        uint32_t hi = t == 0xcb ? get(4) : 0, b = get(t == 0xca || t == 0xce ? 4 : t == 0xcb ? 4 : t == 0xcd ? 2 : 1);
+        if (t == 0xca) { float f; memcpy(&f, &b, 4); return f; }
+        if (t == 0xcb) { uint64_t q = (uint64_t)hi << 32 | b; double d; memcpy(&d, &q, 8); return d; }
+        return b;
+    }
+    void skip() {
+        uint8_t t = p < end ? *p : 0;
+        if ((t & 0xf0) == 0x80 || t == 0xde || t == 0xdf) { for (uint32_t n = length() * 2; n--;) skip(); }
+        else if ((t & 0xf0) == 0x90 || t == 0xdc || t == 0xdd) { for (uint32_t n = length(); n--;) skip(); }
+        else number();
+    }
+};
+
+/* The "RB" container holds a copy of the "MP" block, which is a length-prefixed MessagePack map */
+void ExynosCameraTOF::m_loadCalibration()
+{
+    uint8_t data[2048];
+    FILE *fp = fopen("/sys/class/camera/rear/rear_tofcal", "rb");
+    size_t size = fp ? fread(data, 1, sizeof(data), fp) : 0;
+    if (fp) fclose(fp);
+
+    for (size_t i = 0; i + 6 < size; i++) {
+        uint32_t length = data[i + 2] | data[i + 3] << 8 | data[i + 4] << 16 | (uint32_t)data[i + 5] << 24;
+        if (data[i] != 'M' || data[i + 1] != 'P' || length > size - i - 6) continue;
+
+        MsgPack mp = { data + i + 6, data + i + 6 + length };
+        for (uint32_t n = mp.length(); n--;) {
+            int key = (int)mp.number();
+            if (key == 8) { /* intrinsics of the full 640x480 sensor: cx, cy, fx, fy */
+                for (uint32_t m = mp.length(); m--;) {
+                    int k = (int)mp.number();
+                    double v = mp.number() / 2;
+                    if (k >= 9 && k <= 12) m_intrinsics[k - 9] = v;
+                }
+            } else if (key == 22) { /* per frequency phase offset model, the first term is the constant */
+                for (int f = 0, nf = mp.length(); f < nf; f++) {
+                    for (uint32_t m = mp.length(); m--;) {
+                        int k = (int)mp.number();
+                        if (k == 2 && f < 2) {
+                            for (uint32_t c = mp.length(), j = 0; j < c; j++) {
+                                double v = mp.number();
+                                if (j == 0) m_phaseOffset[f] = v;
+                            }
+                        } else {
+                            mp.number();
+                        }
+                    }
+                }
+            } else {
+                mp.skip();
+            }
+        }
+        m_calibrated = true;
+        ALOGI("%s: offsets %f %f, intrinsics %f %f %f %f", __FUNCTION__, m_phaseOffset[0], m_phaseOffset[1],
+              m_intrinsics[0], m_intrinsics[1], m_intrinsics[2], m_intrinsics[3]);
+        return;
+    }
+    ALOGE("%s: no calibration data", __FUNCTION__);
+}
+
+/*
+ * Every subframe holds the two tap images interleaved by column. The tap difference removes the
+ * ambient light, the four phases give I and Q, and the 20 MHz phase resolves the wraps of the
+ * 100 MHz phase.
+ */
+void ExynosCameraTOF::m_computeDepth(const uint16_t *raw, uint16_t *depth)
+{
+    const float c = 299792458.0f;
+    const float range[2] = { c / (2 * TOF_FREQ_HZ[0]), c / (2 * TOF_FREQ_HZ[1]) };
+    const double fx = m_intrinsics[2], fy = m_intrinsics[3];
+
+    for (int y = 0; y < TOF_HEIGHT; y++) {
+        for (int x = 0; x < TOF_WIDTH; x++) {
+            float dist[2], amplitude[2];
+
+            for (int f = 0; f < 2; f++) {
+                float d[4];
+                for (int p = 0; p < 4; p++) {
+                    const uint16_t *row = raw + ((f * 4 + p) * TOF_HEIGHT + y) * TOF_RAW_WIDTH;
+                    d[p] = (float)row[2 * x] - (float)row[2 * x + 1];
+                }
+                float i = d[0] - d[2], q = d[1] - d[3];
+                float phase = m_phaseOffset[f] - atan2f(q, i);
+                phase -= 2 * (float)M_PI * floorf(phase / (2 * (float)M_PI));
+                dist[f] = phase / (2 * (float)M_PI) * range[f];
+                amplitude[f] = fabsf(i) + fabsf(q);
+            }
+
+            /* Distances slightly in front of the sensor wrap to the end of the range */
+            float coarse = dist[0] > range[0] * 0.98f ? dist[0] - range[0] : dist[0];
+            float meters = dist[1] + roundf((coarse - dist[1]) / range[1]) * range[1];
+            float amp = fminf(amplitude[0], amplitude[1]);
+
+            uint16_t value = 0;
+            if (amp >= TOF_MIN_AMPLITUDE && meters > 0) {
+                /* The measured distance is radial, Android wants the distance along the optical axis */
+                double nx = (x + 0.5 - m_intrinsics[0]) / fx, ny = (y + 0.5 - m_intrinsics[1]) / fy;
+                int mm = (int)(meters * 1000 / sqrt(1 + nx * nx + ny * ny) + 0.5f);
+                int confidence = 1 + (int)fminf(6.0f, amp / 30.0f);
+                if (mm > 0 && mm < 0x2000) value = mm | confidence << 13;
+            }
+            depth[y * TOF_WIDTH + x] = value;
+        }
+    }
+}
+
+/*
+ * Streams the sensor for TOF_BUFFERS frames, copies the last raw frame to dst and stops again,
+ * so the laser is only on for a fraction of a second.
+ */
+status_t ExynosCameraTOF::m_captureFrame(uint16_t *dst)
+{
+    const int leaderNum = BACK_TOF_CAMERA_FLITE_NUM;
+    const int bayerNum = getFliteCaptureNodenum(CAMERA_ID_BACK_TOF, leaderNum);
+    const int format = V4L2_PIX_FMT_SBGGR16;
+    const int bayerBytes = getBayerLineSize(TOF_RAW_WIDTH, format) * TOF_RAW_HEIGHT;
+    const int leaderBytes = 32 * 64 * 2;
+    ExynosCameraNode *leader = new ExynosCameraNode();
+    ExynosCameraNode *bayer = new ExynosCameraNode();
+    ExynosCameraIonAllocator ion;
+    ExynosCameraBuffer lBuf[TOF_BUFFERS], bBuf[TOF_BUFFERS], done;
+    status_t ret = NO_ERROR;
+    int idx = 0, started = 0;
+    unsigned int leaderBpp[2] = {0, 0};
+    unsigned int bayerBpp[2] = {(unsigned int)getBayerLineSize(TOF_RAW_WIDTH, format), 0};
+
+    ion.init(false);
+    leader->create("FLITE", CAMERA_ID_BACK_TOF);
+    bayer->create("BAYER", CAMERA_ID_BACK_TOF);
+
+    if ((ret = leader->open(leaderNum)) != NO_ERROR || (ret = bayer->open(bayerNum)) != NO_ERROR ||
+        (ret = leader->setInput(m_sensorId(leaderNum, true))) != NO_ERROR) goto out;
+
+    leader->setControl(V4L2_CID_IS_HAL_VERSION, IS_HAL_VER_3_2);
+    leader->setControl(V4L2_CID_IS_S_SENSOR_SIZE,
+                       (TOF_RAW_WIDTH << SENSOR_SIZE_WIDTH_SHIFT) | (TOF_RAW_HEIGHT << SENSOR_SIZE_HEIGHT_SHIFT));
+
+    if ((ret = bayer->setInput(m_sensorId(leaderNum, false))) != NO_ERROR) goto out;
+
+    leader->setSize(32, 64);
+    leader->setColorFormat(format, 2);
+    leader->setBufferType(TOF_BUFFERS, V4L2_BUF_TYPE_VIDEO_OUTPUT_MPLANE, V4L2_CAMERA_MEMORY_TYPE);
+    bayer->setSize(TOF_RAW_WIDTH, TOF_RAW_HEIGHT);
+    bayer->setColorFormat(format, 2);
+    bayer->setBufferType(TOF_BUFFERS, V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE, V4L2_CAMERA_MEMORY_TYPE);
+
+    if ((ret = leader->setFormat(leaderBpp)) != NO_ERROR || (ret = leader->reqBuffers()) != NO_ERROR ||
+        (ret = bayer->setFormat(bayerBpp)) != NO_ERROR || (ret = bayer->reqBuffers()) != NO_ERROR) goto out;
+
+    for (int i = 0; i < TOF_BUFFERS; i++) {
+        ExynosCameraBuffer *b[2] = {&lBuf[i], &bBuf[i]};
+        int bytes[2] = {leaderBytes, bayerBytes};
+
+        for (int n = 0; n < 2; n++) {
+            b[n]->index = i;
+            b[n]->planeCount = 2;
+            b[n]->hasMetaPlane = true;
+            b[n]->size[0] = bytes[n];
+            b[n]->size[1] = EXYNOS_CAMERA_META_PLANE_SIZE;
+            for (int p = 0; p < 2; p++) {
+                if ((ret = ion.alloc(b[n]->size[p], &b[n]->fd[p], &b[n]->addr[p], true)) != NO_ERROR) goto out;
+            }
+        }
+
+        struct camera2_shot_ext *shot = (struct camera2_shot_ext *)lBuf[i].addr[1];
+        memset(shot, 0, sizeof(*shot));
+        shot->shot.magicNumber = SHOT_MAGIC_NUMBER;
+        shot->shot.ctl.request.frameCount = i + 1;
+        shot->shot.ctl.sensor.frameDuration = TOF_FRAME_DURATION_NS;
+        setMetaNodeLeaderRequest(shot, 1);
+        setMetaNodeLeaderVideoID(shot, leaderNum - FIMC_IS_VIDEO_BAS_NUM);
+        setMetaNodeLeaderPixFormat(shot, format);
+        setMetaNodeLeaderInputSize(shot, 0, 0, TOF_RAW_WIDTH, TOF_RAW_HEIGHT);
+        setMetaNodeLeaderOutputSize(shot, 0, 0, TOF_RAW_WIDTH, TOF_RAW_HEIGHT);
+        setMetaNodeCaptureRequest(shot, PERFRAME_BACK_VC0_POS, 1);
+        setMetaNodeCaptureVideoID(shot, PERFRAME_BACK_VC0_POS, bayerNum - FIMC_IS_VIDEO_BAS_NUM);
+        setMetaNodeCapturePixFormat(shot, PERFRAME_BACK_VC0_POS, format);
+        setMetaNodeCaptureInputSize(shot, PERFRAME_BACK_VC0_POS, 0, 0, TOF_RAW_WIDTH, TOF_RAW_HEIGHT);
+        setMetaNodeCaptureOutputSize(shot, PERFRAME_BACK_VC0_POS, 0, 0, TOF_RAW_WIDTH, TOF_RAW_HEIGHT);
+    }
+
+    if ((ret = bayer->start()) != NO_ERROR || (ret = leader->start()) != NO_ERROR) goto out;
+    started = 1;
+    for (int i = 0; i < TOF_BUFFERS; i++) bayer->putBuffer(&bBuf[i]);
+    for (int i = 0; i < TOF_BUFFERS; i++) leader->putBuffer(&lBuf[i]);
+
+    if ((ret = leader->setControl(V4L2_CID_IS_S_STREAM, IS_ENABLE_STREAM)) != NO_ERROR) goto out;
+
+    for (int i = 0; i < TOF_BUFFERS; i++) {
+        if ((ret = bayer->polling()) != NO_ERROR || (ret = bayer->getBuffer(&done, &idx)) != NO_ERROR) break;
+    }
+    if (ret == NO_ERROR) m_computeDepth((const uint16_t *)done.addr[0], dst);
+
+out:
+    if (started) {
+        leader->setControl(V4L2_CID_IS_S_STREAM, IS_DISABLE_STREAM);
+        bayer->stop();
+        leader->stop();
+    }
+    bayer->clrBuffers();
+    leader->clrBuffers();
+    for (int i = 0; i < TOF_BUFFERS; i++) {
+        for (int p = 0; p < 2; p++) {
+            ion.free(lBuf[i].size[p], &lBuf[i].fd[p], &lBuf[i].addr[p], true);
+            ion.free(bBuf[i].size[p], &bBuf[i].fd[p], &bBuf[i].addr[p], true);
+        }
+    }
+    bayer->close();
+    leader->close();
+    delete bayer;
+    delete leader;
+    return ret;
+}
+
 /* Powers the module through the sensor node without streaming, so the laser stays off */
 status_t ExynosCameraTOF::m_probeSensor()
 {
@@ -182,14 +431,7 @@ status_t ExynosCameraTOF::m_probeSensor()
         return ret;
     }
 
-    unsigned int scenario = SENSOR_SCENARIO_VISION;
-    unsigned int leader = 1;
-    unsigned int position = CAMERA_ID_BACK_TOF;
-    int input = ((scenario << INPUT_SENSOR_SHIFT) & INPUT_SENSOR_MASK) |
-                ((position << INPUT_POSITION_SHIFT) & INPUT_POSITION_MASK) |
-                (((unsigned int)nodeNum << INPUT_VINDEX_SHIFT) & INPUT_VINDEX_MASK) |
-                ((leader << INPUT_LEADER_SHIFT) & INPUT_LEADER_MASK);
-
+    int input = m_sensorId(nodeNum, true);
     ret = node->setInput(input);
     ALOGI("%s: node %d setInput(0x%x) returned %d", __FUNCTION__, nodeNum, input, ret);
 
@@ -213,14 +455,26 @@ status_t ExynosCameraTOF::initialize(const camera3_callback_ops_t *callbackOps)
 {
     Mutex::Autolock lock(m_lock);
     m_callbackOps = callbackOps;
+    m_loadCalibration();
     m_probeSensor();
     return OK;
 }
 
-status_t ExynosCameraTOF::configureStreams(__unused camera3_stream_configuration_t *streamList)
+status_t ExynosCameraTOF::configureStreams(camera3_stream_configuration_t *streamList)
 {
-    ALOGE("%s: streaming of the ToF camera is not implemented yet", __FUNCTION__);
-    return -ENOSYS;
+    if (streamList == NULL || streamList->num_streams != 1) return -EINVAL;
+
+    camera3_stream_t *stream = streamList->streams[0];
+    if (stream->format != HAL_PIXEL_FORMAT_Y16 || stream->width != (uint32_t)TOF_WIDTH ||
+        stream->height != (uint32_t)TOF_HEIGHT) {
+        ALOGE("%s: unsupported stream %dx%d format %#x", __FUNCTION__, stream->width, stream->height,
+              stream->format);
+        return -EINVAL;
+    }
+
+    stream->usage |= GRALLOC_USAGE_SW_WRITE_OFTEN;
+    stream->max_buffers = 2;
+    return OK;
 }
 
 const camera_metadata_t *ExynosCameraTOF::constructDefaultRequestSettings(__unused int type)
@@ -236,9 +490,50 @@ const camera_metadata_t *ExynosCameraTOF::constructDefaultRequestSettings(__unus
     return m_defaultSettings;
 }
 
-status_t ExynosCameraTOF::processCaptureRequest(__unused camera3_capture_request_t *request)
+status_t ExynosCameraTOF::processCaptureRequest(camera3_capture_request_t *request)
 {
-    return -ENOSYS;
+    Mutex::Autolock lock(m_lock);
+
+    if (request->num_output_buffers != 1) return -EINVAL;
+
+    camera3_stream_buffer_t out = request->output_buffers[0];
+    uint16_t *dst = NULL;
+
+    if (out.acquire_fence >= 0) {
+        sync_wait(out.acquire_fence, 1000);
+        close(out.acquire_fence);
+    }
+
+    status_t ret = vendor::graphics::ExynosGraphicBufferMapper::get().lock(*out.buffer, GRALLOC_USAGE_SW_WRITE_OFTEN,
+            Rect(TOF_WIDTH, TOF_HEIGHT), (void **)&dst);
+    if (ret == NO_ERROR) {
+        ret = m_captureFrame(dst);
+        vendor::graphics::ExynosGraphicBufferMapper::get().unlock(*out.buffer);
+    }
+
+    out.acquire_fence = -1;
+    out.release_fence = -1;
+    out.status = (ret == NO_ERROR) ? CAMERA3_BUFFER_STATUS_OK : CAMERA3_BUFFER_STATUS_ERROR;
+
+    CameraMetadata result;
+    const int64_t timestamp = systemTime(SYSTEM_TIME_MONOTONIC);
+    result.update(ANDROID_SENSOR_TIMESTAMP, &timestamp, 1);
+
+    camera3_notify_msg_t msg = {};
+    msg.type = CAMERA3_MSG_SHUTTER;
+    msg.message.shutter.frame_number = request->frame_number;
+    msg.message.shutter.timestamp = timestamp;
+    m_callbackOps->notify(m_callbackOps, &msg);
+
+    camera3_capture_result_t res = {};
+    res.frame_number = request->frame_number;
+    res.result = result.getAndLock();
+    res.num_output_buffers = 1;
+    res.output_buffers = &out;
+    res.partial_result = 1;
+    m_callbackOps->process_capture_result(m_callbackOps, &res);
+    result.unlock(res.result);
+    return OK;
 }
 
 status_t ExynosCameraTOF::flush()

@@ -14,6 +14,10 @@
 
 namespace android {
 
+#define TOF_DEFAULT_CX 160.0
+#define TOF_DEFAULT_CY 120.0
+#define TOF_DEFAULT_F 272.0
+
 using ::android::hardware::camera::common::V1_0::helper::CameraMetadata;
 
 /*
@@ -37,12 +41,19 @@ public:
     int getServiceCameraId() const { return m_serviceCameraId; }
 
 private:
+    static int m_sensorId(int nodeNum, bool leader);
+    void m_loadCalibration();
+    void m_computeDepth(const uint16_t *raw, uint16_t *depth);
+    status_t m_captureFrame(uint16_t *dst);
     status_t m_probeSensor();
 
     int m_serviceCameraId;
     const camera3_callback_ops_t *m_callbackOps;
     camera_metadata_t *m_defaultSettings;
     Mutex m_lock;
+    bool m_calibrated;
+    float m_phaseOffset[2] = { 0, 0 };
+    double m_intrinsics[4] = { TOF_DEFAULT_CX, TOF_DEFAULT_CY, TOF_DEFAULT_F, TOF_DEFAULT_F };
 };
 
 }; /* namespace android */
