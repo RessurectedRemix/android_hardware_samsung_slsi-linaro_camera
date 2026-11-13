@@ -77,9 +77,11 @@ ExynosCameraEEPRomMap *ExynosCameraEEPRomMapFactory::newEEPRomMap(int cameraId)
 	case SENSOR_NAME_OV12A10FF:
 		newEEPRom = new ExynosCameraEEPRomMapOV12A10FF(cameraId);
 		break;
+#ifndef USE_CAMERA_EXYNOS9820_F62_META
 	case SENSOR_NAME_OV16885C:
 		newEEPRom = new ExynosCameraEEPRomMapOV16885C(cameraId);
 		break;
+#endif
 
     default:
         newEEPRom = new ExynosCameraEEPRomMapDefault(cameraId);
