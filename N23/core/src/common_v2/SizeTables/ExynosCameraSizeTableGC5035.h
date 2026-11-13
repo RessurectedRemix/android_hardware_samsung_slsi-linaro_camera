@@ -55,8 +55,8 @@ static int PREVIEW_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
 
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
-      2560      , 1440      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       2560      , 1440      ,   /* [bcrop  ] */
       2560      , 1440      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
@@ -71,8 +71,8 @@ static int PREVIEW_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
     },
     /* 1:1 (Single, Dual) */
     { SIZE_RATIO_1_1,
-     (1920 + 0) ,(1920 + 0),   /* [sensor ] */
-      1920      , 1920      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       1920      , 1920      ,   /* [bcrop  ] */
       1920      , 1920      ,   /* [bds    ] */
       1080      , 1080      ,   /* [target ] */
@@ -119,8 +119,8 @@ static int PREVIEW_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
     },
     /* 18.5:9 (Single, Dual) */
     { SIZE_RATIO_18P5_9,
-     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
-      2560      , 1440      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       2560      , 1244      ,   /* [bcrop  ] */
       2560      , 1244      ,   /* [bds    ] */
       2224      , 1080      ,   /* [target ] */
@@ -135,8 +135,8 @@ static int PREVIEW_SIZE_LUT_GC5035_BNS[][SIZE_OF_LUT] =
 
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
-      2560      , 1440      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       2560      , 1440      ,   /* [bcrop  ] */
       1920      , 1080      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
@@ -151,8 +151,8 @@ static int PREVIEW_SIZE_LUT_GC5035_BNS[][SIZE_OF_LUT] =
     },
     /* 1:1 (Single, Dual) */
     { SIZE_RATIO_1_1,
-     (1920 + 0) ,(1920 + 0),   /* [sensor ] */
-      1920      , 1920      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       1920      , 1920      ,   /* [bcrop  ] */
       1080      , 1080      ,   /* [bds    ] */
       1080      , 1080      ,   /* [target ] */
@@ -199,8 +199,8 @@ static int PREVIEW_SIZE_LUT_GC5035_BNS[][SIZE_OF_LUT] =
     },
     /* 18.5:9 (Single, Dual) */
     { SIZE_RATIO_18P5_9,
-     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
-      2560      , 1440      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       2560      , 1244      ,   /* [bcrop  ] */
       2224      , 1080      ,   /* [bds    ] */
       2224      , 1080      ,   /* [target ] */
@@ -215,8 +215,8 @@ static int PICTURE_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
 
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
-      2560      , 1440      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       2560      , 1440      ,   /* [bcrop  ] */
       2560      , 1440      ,   /* [bds    ] */
       2560      , 1440      ,   /* [target ] */
@@ -231,16 +231,16 @@ static int PICTURE_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
     },
     /* 1:1 (Single, Dual) */
     { SIZE_RATIO_1_1,
-     (1920 + 0) ,(1920 + 0),   /* [sensor ] */
-      1920      , 1920      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       1920      , 1920      ,   /* [bcrop  ] */
       1920      , 1920      ,   /* [bds    ] */
       1920      , 1920      ,   /* [target ] */
     },
     /* 18.5:9 (Single, Dual) */
     { SIZE_RATIO_18P5_9,
-     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
-      2560      , 1440      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       2560      , 1244      ,   /* [bcrop  ] */
       2560      , 1244      ,   /* [bds    ] */
       2560      , 1244      ,   /* [target ] */
@@ -255,8 +255,8 @@ static int VIDEO_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
 
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
-      2560      , 1440      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       2560      , 1440      ,   /* [bcrop  ] */
       2560      , 1440      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
@@ -271,8 +271,8 @@ static int VIDEO_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
     },
     /* 1:1 (Single, Dual) */
     { SIZE_RATIO_1_1,
-     (1920 + 0) ,(1920 + 0),   /* [sensor ] */
-      1920      , 1920      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       1920      , 1920      ,   /* [bcrop  ] */
       1920      , 1920      ,   /* [bds    ] */
       1080      , 1080      ,   /* [target ] */
@@ -319,8 +319,8 @@ static int VIDEO_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
     },
     /* 18.5:9 (Single, Dual) */
     { SIZE_RATIO_18P5_9,
-     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
-      2560      , 1440      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       2560      , 1244      ,   /* [bcrop  ] */
       2560      , 1244      ,   /* [bds    ] */
       2224      , 1080      ,   /* [target ] */
@@ -431,8 +431,8 @@ static int VTCALL_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
 
     /* 16:9 (VT_Call) */
     { SIZE_RATIO_16_9,
-     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
-      2560      , 1440      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       2560      , 1440      ,   /* [bcrop  ] */
       1920      , 1080      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
@@ -447,8 +447,8 @@ static int VTCALL_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
     },
     /* 1:1 (VT_Call) */
     { SIZE_RATIO_1_1,
-     (1920 + 0) ,(1920 + 0),   /* [sensor ] */
-      1920      , 1920      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       1920      , 1920      ,   /* [bcrop  ] */
       1080      , 1080      ,   /* [bds    ] */
       1080      , 1080      ,   /* [target ] */
@@ -495,8 +495,8 @@ static int PREVIEW_FULL_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
 
     /* 16:9 (Single) */
     { SIZE_RATIO_16_9,
-     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
-      2560      , 1440      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       2560      , 1440      ,   /* [bcrop  ] */
       2560      , 1440      ,   /* [bds    ] */
       1440      , 1080      ,   /* [target ] */
@@ -511,8 +511,8 @@ static int PREVIEW_FULL_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
     },
     /* 1:1 (Single, Dual) */
     { SIZE_RATIO_1_1,
-     (1920 + 0) ,(1920 + 0),   /* [sensor ] */
-      1920      , 1920      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       1920      , 1920      ,   /* [bcrop  ] */
       1920      , 1920      ,   /* [bds    ] */
       1440      , 1080      ,   /* [target ] */
@@ -567,8 +567,8 @@ static int PICTURE_FULL_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
 
     /* 16:9 (Single) */
     { SIZE_RATIO_16_9,
-     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
-      2560      , 1440      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       2560      , 1440      ,   /* [bcrop  ] */
       2560      , 1440      ,   /* [bds    ] */
       2560      , 1440      ,   /* [target ] */
@@ -583,8 +583,8 @@ static int PICTURE_FULL_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
     },
     /* 1:1 (Single, Dual) */
     { SIZE_RATIO_1_1,
-     (1920 + 0) ,(1920 + 0),   /* [sensor ] */
-      1920      , 1920      ,   /* [bns    ] */
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
       1920      , 1920      ,   /* [bcrop  ] */
       1920      , 1920      ,   /* [bds    ] */
       1920      , 1920      ,   /* [target ] */
