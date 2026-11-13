@@ -3898,7 +3898,7 @@ ExynosCameraSensorIMX616Base::ExynosCameraSensorIMX616Base(__unused int sensorId
     controlModesLength = ARRAY_LENGTH(AVAILABLE_CONTROL_MODES);
     max3aRegions[AE] = 1;
     max3aRegions[AWB] = 1;
-    max3aRegions[AF] = 1;
+    max3aRegions[AF] = 0;
     sceneModeOverrides = SCENE_MODE_OVERRIDES;
     aeLockAvailable = ANDROID_CONTROL_AE_LOCK_AVAILABLE_TRUE;
     awbLockAvailable = ANDROID_CONTROL_AWB_LOCK_AVAILABLE_TRUE;
@@ -3933,8 +3933,8 @@ ExynosCameraSensorIMX616Base::ExynosCameraSensorIMX616Base(__unused int sensorId
     filterDensity = 0.0f;
     focalLength = 2.92f;
     focalLengthIn35mmLength = 25;
-    hyperFocalDistance = 1.0f / 3.6f;
-    minimumFocusDistance = 1.0f / 0.1f;
+    hyperFocalDistance = 0.0f;
+    minimumFocusDistance = 0.0f;
     if (minimumFocusDistance > 0.0f) {
         afModes = AVAILABLE_AF_MODES;
         afModesLength = ARRAY_LENGTH(AVAILABLE_AF_MODES);
@@ -3975,10 +3975,10 @@ ExynosCameraSensorIMX616Base::ExynosCameraSensorIMX616Base(__unused int sensorId
     croppingType = ANDROID_SCALER_CROPPING_TYPE_FREEFORM;
 
     /* Android Sensor Static Metadata */
-    sensitivityRange[MIN] = 40;
-    sensitivityRange[MAX] = 1250;
-    colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
-    exposureTimeRange[MIN] = 60000L;
+    sensitivityRange[MIN] = 50;
+    sensitivityRange[MAX] = 3200;
+    colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_GRBG;
+    exposureTimeRange[MIN] = 42000L;
     exposureTimeRange[MAX] = 100000000L;
     maxFrameDuration = 142857142L;
     sensorPhysicalSize[WIDTH] = 3.982f;
@@ -3986,7 +3986,11 @@ ExynosCameraSensorIMX616Base::ExynosCameraSensorIMX616Base(__unused int sensorId
     whiteLevel = 1023;
     timestampSource = ANDROID_SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME;
     referenceIlluminant1 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_D65;
-    referenceIlluminant2 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_DAYLIGHT;
+    referenceIlluminant2 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_STANDARD_A;
+    colorTransformMatrix1 = COLOR_MATRIX1_IMX616;
+    colorTransformMatrix2 = COLOR_MATRIX2_IMX616;
+    forwardMatrix1 = FORWARD_MATRIX1_IMX616;
+    forwardMatrix2 = FORWARD_MATRIX2_IMX616;
     blackLevelPattern[R] = 0;
     blackLevelPattern[GR] = 0;
     blackLevelPattern[GB] = 0;
