@@ -36,6 +36,7 @@ static const int TOF_RAW_HEIGHT = TOF_HEIGHT * 8;
 static const float TOF_FREQ_HZ[2] = { 20.15e6f, 100.75e6f };
 static const float TOF_MIN_AMPLITUDE = 20.0f;
 static const int TOF_BUFFERS = 4;
+static const int32_t TOF_MAX_POINTS = TOF_WIDTH * TOF_HEIGHT;
 
 ExynosCameraTOF::ExynosCameraTOF(int serviceCameraId)
     : m_serviceCameraId(serviceCameraId),
@@ -74,16 +75,20 @@ status_t ExynosCameraTOF::constructStaticInfo(camera_metadata_t **info)
     /* android.depth */
     const int32_t depthConfigs[] = {
         HAL_PIXEL_FORMAT_Y16, TOF_WIDTH, TOF_HEIGHT, ANDROID_DEPTH_AVAILABLE_DEPTH_STREAM_CONFIGURATIONS_OUTPUT,
+        HAL_PIXEL_FORMAT_BLOB, TOF_MAX_POINTS, 1, ANDROID_DEPTH_AVAILABLE_DEPTH_STREAM_CONFIGURATIONS_OUTPUT,
     };
-    m.update(ANDROID_DEPTH_AVAILABLE_DEPTH_STREAM_CONFIGURATIONS, depthConfigs, 4);
+    m.update(ANDROID_DEPTH_AVAILABLE_DEPTH_STREAM_CONFIGURATIONS, depthConfigs, 8);
     const int64_t depthMinDurations[] = {
         HAL_PIXEL_FORMAT_Y16, TOF_WIDTH, TOF_HEIGHT, TOF_FRAME_DURATION_NS,
+        HAL_PIXEL_FORMAT_BLOB, TOF_MAX_POINTS, 1, TOF_FRAME_DURATION_NS,
     };
-    m.update(ANDROID_DEPTH_AVAILABLE_DEPTH_MIN_FRAME_DURATIONS, depthMinDurations, 4);
+    m.update(ANDROID_DEPTH_AVAILABLE_DEPTH_MIN_FRAME_DURATIONS, depthMinDurations, 8);
     const int64_t depthStallDurations[] = {
         HAL_PIXEL_FORMAT_Y16, TOF_WIDTH, TOF_HEIGHT, 0,
+        HAL_PIXEL_FORMAT_BLOB, TOF_MAX_POINTS, 1, 0,
     };
-    m.update(ANDROID_DEPTH_AVAILABLE_DEPTH_STALL_DURATIONS, depthStallDurations, 4);
+    m.update(ANDROID_DEPTH_AVAILABLE_DEPTH_STALL_DURATIONS, depthStallDurations, 8);
+    m.update(ANDROID_DEPTH_MAX_DEPTH_SAMPLES, &TOF_MAX_POINTS, 1);
     const uint8_t depthIsExclusive = ANDROID_DEPTH_DEPTH_IS_EXCLUSIVE_TRUE;
     m.update(ANDROID_DEPTH_DEPTH_IS_EXCLUSIVE, &depthIsExclusive, 1);
 
@@ -261,12 +266,13 @@ void ExynosCameraTOF::m_loadCalibration()
  * ambient light, the four phases give I and Q, and the 20 MHz phase resolves the wraps of the
  * 100 MHz phase.
  */
-void ExynosCameraTOF::m_computeDepth(const uint16_t *raw, uint16_t *depth)
+void ExynosCameraTOF::m_computeDepth(const uint16_t *raw, uint16_t *depth, android_depth_points *points)
 {
     const float c = 299792458.0f;
     const float range[2] = { c / (2 * TOF_FREQ_HZ[0]), c / (2 * TOF_FREQ_HZ[1]) };
     const double fx = m_intrinsics[2], fy = m_intrinsics[3];
 
+    if (points != NULL) points->num_points = 0;
     for (int y = 0; y < TOF_HEIGHT; y++) {
         for (int x = 0; x < TOF_WIDTH; x++) {
             float dist[2], amplitude[2];
@@ -293,20 +299,28 @@ void ExynosCameraTOF::m_computeDepth(const uint16_t *raw, uint16_t *depth)
             if (amp >= TOF_MIN_AMPLITUDE && meters > 0) {
                 /* The measured distance is radial, Android wants the distance along the optical axis */
                 double nx = (x + 0.5 - m_intrinsics[0]) / fx, ny = (y + 0.5 - m_intrinsics[1]) / fy;
-                int mm = (int)(meters * 1000 / sqrt(1 + nx * nx + ny * ny) + 0.5f);
+                float z = meters / sqrt(1 + nx * nx + ny * ny);
+                int mm = (int)(z * 1000 + 0.5f);
                 int confidence = 1 + (int)fminf(6.0f, amp / 30.0f);
                 if (mm > 0 && mm < 0x2000) value = mm | confidence << 13;
+                if (points != NULL && z > 0) {
+                    float *point = points->xyzc_points + 4 * points->num_points++;
+                    point[0] = nx * z;
+                    point[1] = ny * z;
+                    point[2] = z;
+                    point[3] = fminf(1.0f, amp / 200.0f);
+                }
             }
-            depth[y * TOF_WIDTH + x] = value;
+            if (depth != NULL) depth[y * TOF_WIDTH + x] = value;
         }
     }
 }
 
 /*
- * Streams the sensor for TOF_BUFFERS frames, copies the last raw frame to dst and stops again,
+ * Streams the sensor for TOF_BUFFERS frames, computes the depth of the last frame into dst or points and stops again,
  * so the laser is only on for a fraction of a second.
  */
-status_t ExynosCameraTOF::m_captureFrame(uint16_t *dst)
+status_t ExynosCameraTOF::m_captureFrame(uint16_t *dst, android_depth_points *points)
 {
     const int leaderNum = BACK_TOF_CAMERA_FLITE_NUM;
     const int bayerNum = getFliteCaptureNodenum(CAMERA_ID_BACK_TOF, leaderNum);
@@ -387,7 +401,7 @@ status_t ExynosCameraTOF::m_captureFrame(uint16_t *dst)
     for (int i = 0; i < TOF_BUFFERS; i++) {
         if ((ret = bayer->polling()) != NO_ERROR || (ret = bayer->getBuffer(&done, &idx)) != NO_ERROR) break;
     }
-    if (ret == NO_ERROR) m_computeDepth((const uint16_t *)done.addr[0], dst);
+    if (ret == NO_ERROR) m_computeDepth((const uint16_t *)done.addr[0], dst, points);
 
 out:
     if (started) {
@@ -465,8 +479,11 @@ status_t ExynosCameraTOF::configureStreams(camera3_stream_configuration_t *strea
     if (streamList == NULL || streamList->num_streams != 1) return -EINVAL;
 
     camera3_stream_t *stream = streamList->streams[0];
-    if (stream->format != HAL_PIXEL_FORMAT_Y16 || stream->width != (uint32_t)TOF_WIDTH ||
-        stream->height != (uint32_t)TOF_HEIGHT) {
+    bool depth16 = stream->format == HAL_PIXEL_FORMAT_Y16 && stream->width == (uint32_t)TOF_WIDTH &&
+                   stream->height == (uint32_t)TOF_HEIGHT;
+    bool cloud = stream->format == HAL_PIXEL_FORMAT_BLOB && stream->width == (uint32_t)TOF_MAX_POINTS &&
+                 stream->height == 1;
+    if (!depth16 && !cloud) {
         ALOGE("%s: unsupported stream %dx%d format %#x", __FUNCTION__, stream->width, stream->height,
               stream->format);
         return -EINVAL;
@@ -497,7 +514,8 @@ status_t ExynosCameraTOF::processCaptureRequest(camera3_capture_request_t *reque
     if (request->num_output_buffers != 1) return -EINVAL;
 
     camera3_stream_buffer_t out = request->output_buffers[0];
-    uint16_t *dst = NULL;
+    void *dst = NULL;
+    const bool cloud = out.stream->format == HAL_PIXEL_FORMAT_BLOB;
 
     if (out.acquire_fence >= 0) {
         sync_wait(out.acquire_fence, 1000);
@@ -505,9 +523,9 @@ status_t ExynosCameraTOF::processCaptureRequest(camera3_capture_request_t *reque
     }
 
     status_t ret = vendor::graphics::ExynosGraphicBufferMapper::get().lock(*out.buffer, GRALLOC_USAGE_SW_WRITE_OFTEN,
-            Rect(TOF_WIDTH, TOF_HEIGHT), (void **)&dst);
+            cloud ? Rect(TOF_MAX_POINTS, 1) : Rect(TOF_WIDTH, TOF_HEIGHT), &dst);
     if (ret == NO_ERROR) {
-        ret = m_captureFrame(dst);
+        ret = cloud ? m_captureFrame(NULL, (android_depth_points *)dst) : m_captureFrame((uint16_t *)dst, NULL);
         vendor::graphics::ExynosGraphicBufferMapper::get().unlock(*out.buffer);
     }
 

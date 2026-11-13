@@ -8,6 +8,7 @@
 #define EXYNOS_CAMERA_TOF_H
 
 #include <hardware/camera3.h>
+#include <system/graphics.h>
 #include <CameraMetadata.h>
 
 #include "ExynosCameraCommonInclude.h"
@@ -43,8 +44,8 @@ public:
 private:
     static int m_sensorId(int nodeNum, bool leader);
     void m_loadCalibration();
-    void m_computeDepth(const uint16_t *raw, uint16_t *depth);
-    status_t m_captureFrame(uint16_t *dst);
+    void m_computeDepth(const uint16_t *raw, uint16_t *depth, android_depth_points *points);
+    status_t m_captureFrame(uint16_t *dst, android_depth_points *points);
     status_t m_probeSensor();
 
     int m_serviceCameraId;
