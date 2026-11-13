@@ -123,6 +123,7 @@ typedef enum
     SENSOR_NAME_OV12A10          = 208,
     SENSOR_NAME_OV12A10FF        = 209,
     SENSOR_NAME_OV16885C         = 210,
+    SENSOR_NAME_GC5035           = 210,   /* F62, other platforms use the id for the OV16885C */
 
     /* 256~: currently not used */
     SENSOR_NAME_CUSTOM           = 301,

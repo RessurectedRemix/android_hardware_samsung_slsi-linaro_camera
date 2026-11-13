@@ -1,0 +1,779 @@
+/*
+**
+** Copyright 2013, Samsung Electronics Co. LTD
+**
+** Licensed under the Apache License, Version 2.0 (the "License");
+** you may not use this file except in compliance with the License.
+** You may obtain a copy of the License at
+**
+**     http://www.apache.org/licenses/LICENSE-2.0
+**
+** Unless required by applicable law or agreed to in writing, software
+** distributed under the License is distributed on an "AS IS" BASIS,
+** WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+** See the License for the specific language governing permissions and
+** limitations under the License.
+*/
+
+#ifndef EXYNOS_CAMERA_LUT_GC5035_H
+#define EXYNOS_CAMERA_LUT_GC5035_H
+
+#include "ExynosCameraConfig.h"
+
+/* -------------------------
+    SIZE_RATIO_16_9 = 0,
+    SIZE_RATIO_4_3,
+    SIZE_RATIO_1_1,
+    SIZE_RATIO_3_2,
+    SIZE_RATIO_5_4,
+    SIZE_RATIO_5_3,
+    SIZE_RATIO_11_9,
+    SIZE_RATIO_18P5_9,
+    SIZE_RATIO_END
+----------------------------
+    RATIO_ID,
+    SENSOR_W   = 1,
+    SENSOR_H,
+    BNS_W,
+    BNS_H,
+    BCROP_W,
+    BCROP_H,
+    BDS_W,
+    BDS_H,
+    TARGET_W,
+    TARGET_H,
+-----------------------------
+    Sensor Margin Width  = 0,
+    Sensor Margin Height = 0
+-----------------------------*/
+
+static int PREVIEW_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
+{
+    /* Binning   = OFF
+       BNS ratio = 1.0
+       BDS       = 1440p */
+
+    /* 16:9 (Single, Dual) */
+    { SIZE_RATIO_16_9,
+     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
+      2560      , 1440      ,   /* [bns    ] */
+      2560      , 1440      ,   /* [bcrop  ] */
+      2560      , 1440      ,   /* [bds    ] */
+      1920      , 1080      ,   /* [target ] */
+    },
+    /* 4:3 (Single, Dual) */
+    { SIZE_RATIO_4_3,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1932      ,   /* [bcrop  ] */
+      2576      , 1932      ,   /* [bds    ] */
+      1440      , 1080      ,   /* [target ] */
+    },
+    /* 1:1 (Single, Dual) */
+    { SIZE_RATIO_1_1,
+     (1920 + 0) ,(1920 + 0),   /* [sensor ] */
+      1920      , 1920      ,   /* [bns    ] */
+      1920      , 1920      ,   /* [bcrop  ] */
+      1920      , 1920      ,   /* [bds    ] */
+      1080      , 1080      ,   /* [target ] */
+    },
+    /* 3:2 (Single, Dual) */
+    { SIZE_RATIO_3_2,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1716      ,   /* [bcrop  ] */
+      2576      , 1716      ,   /* [bds    ] */
+      1616      , 1080      ,   /* [target ] */
+    },
+    /* 5:4 (Single, Dual) */
+    { SIZE_RATIO_5_4,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2414      , 1932      ,   /* [bcrop  ] */
+      2414      , 1932      ,   /* [bds    ] */
+      1344      , 1080      ,   /* [target ] */
+    },
+    /* 5:3 (Single, Dual) */
+    { SIZE_RATIO_5_3,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1546      ,   /* [bcrop  ] */
+      2576      , 1546      ,   /* [bds    ] */
+      1792      , 1080      ,   /* [target ] */
+    },
+    /* 11:9 (Single, Dual) */
+    { SIZE_RATIO_11_9,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2360      , 1932      ,   /* [bcrop  ] */
+      2360      , 1932      ,   /* [bds    ] */
+      1312      , 1080      ,   /* [target ] */
+    },
+    /* Dummy (not used) */
+    { SIZE_RATIO_9_16,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      1086      , 1932      ,   /* [bcrop  ] */
+      1086      , 1932      ,   /* [bds    ] */
+      1086      , 1932      ,   /* [target ] */
+    },
+    /* 18.5:9 (Single, Dual) */
+    { SIZE_RATIO_18P5_9,
+     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
+      2560      , 1440      ,   /* [bns    ] */
+      2560      , 1244      ,   /* [bcrop  ] */
+      2560      , 1244      ,   /* [bds    ] */
+      2224      , 1080      ,   /* [target ] */
+    },
+};
+
+static int PREVIEW_SIZE_LUT_GC5035_BNS[][SIZE_OF_LUT] =
+{
+    /* Binning   = OFF
+       BNS ratio = 1.5
+       BDS       = 1440p */
+
+    /* 16:9 (Single, Dual) */
+    { SIZE_RATIO_16_9,
+     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
+      2560      , 1440      ,   /* [bns    ] */
+      2560      , 1440      ,   /* [bcrop  ] */
+      1920      , 1080      ,   /* [bds    ] */
+      1920      , 1080      ,   /* [target ] */
+    },
+    /* 4:3 (Single, Dual) */
+    { SIZE_RATIO_4_3,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1932      ,   /* [bcrop  ] */
+      1440      , 1080      ,   /* [bds    ] */
+      1440      , 1080      ,   /* [target ] */
+    },
+    /* 1:1 (Single, Dual) */
+    { SIZE_RATIO_1_1,
+     (1920 + 0) ,(1920 + 0),   /* [sensor ] */
+      1920      , 1920      ,   /* [bns    ] */
+      1920      , 1920      ,   /* [bcrop  ] */
+      1080      , 1080      ,   /* [bds    ] */
+      1080      , 1080      ,   /* [target ] */
+    },
+    /* 3:2 (Single, Dual) */
+    { SIZE_RATIO_3_2,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1716      ,   /* [bcrop  ] */
+      1616      , 1080      ,   /* [bds    ] */
+      1616      , 1080      ,   /* [target ] */
+    },
+    /* 5:4 (Single, Dual) */
+    { SIZE_RATIO_5_4,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2414      , 1932      ,   /* [bcrop  ] */
+      1344      , 1080      ,   /* [bds    ] */
+      1344      , 1080      ,   /* [target ] */
+    },
+    /* 5:3 (Single, Dual) */
+    { SIZE_RATIO_5_3,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1546      ,   /* [bcrop  ] */
+      1792      , 1080      ,   /* [bds    ] */
+      1792      , 1080      ,   /* [target ] */
+    },
+    /* 11:9 (Single, Dual) */
+    { SIZE_RATIO_11_9,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2360      , 1932      ,   /* [bcrop  ] */
+      1312      , 1080      ,   /* [bds    ] */
+      1312      , 1080      ,   /* [target ] */
+    },
+    /* Dummy (not used) */
+    { SIZE_RATIO_9_16,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      1086      , 1932      ,   /* [bcrop  ] */
+      1086      , 1932      ,   /* [bds    ] */
+      1086      , 1932      ,   /* [target ] */
+    },
+    /* 18.5:9 (Single, Dual) */
+    { SIZE_RATIO_18P5_9,
+     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
+      2560      , 1440      ,   /* [bns    ] */
+      2560      , 1244      ,   /* [bcrop  ] */
+      2224      , 1080      ,   /* [bds    ] */
+      2224      , 1080      ,   /* [target ] */
+    },
+};
+
+static int PICTURE_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
+{
+    /* Binning   = OFF
+       BNS ratio = 1.0
+       BDS       = OFF */
+
+    /* 16:9 (Single, Dual) */
+    { SIZE_RATIO_16_9,
+     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
+      2560      , 1440      ,   /* [bns    ] */
+      2560      , 1440      ,   /* [bcrop  ] */
+      2560      , 1440      ,   /* [bds    ] */
+      2560      , 1440      ,   /* [target ] */
+    },
+    /* 4:3 (Single, Dual) */
+    { SIZE_RATIO_4_3,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1932      ,   /* [bcrop  ] */
+      2576      , 1932      ,   /* [bds    ] */
+      2576      , 1932      ,   /* [target ] */
+    },
+    /* 1:1 (Single, Dual) */
+    { SIZE_RATIO_1_1,
+     (1920 + 0) ,(1920 + 0),   /* [sensor ] */
+      1920      , 1920      ,   /* [bns    ] */
+      1920      , 1920      ,   /* [bcrop  ] */
+      1920      , 1920      ,   /* [bds    ] */
+      1920      , 1920      ,   /* [target ] */
+    },
+    /* 18.5:9 (Single, Dual) */
+    { SIZE_RATIO_18P5_9,
+     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
+      2560      , 1440      ,   /* [bns    ] */
+      2560      , 1244      ,   /* [bcrop  ] */
+      2560      , 1244      ,   /* [bds    ] */
+      2560      , 1244      ,   /* [target ] */
+    },
+};
+
+static int VIDEO_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
+{
+    /* Binning   = OFF
+       BNS ratio = 1.0
+       BDS       = 1440p */
+
+    /* 16:9 (Single, Dual) */
+    { SIZE_RATIO_16_9,
+     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
+      2560      , 1440      ,   /* [bns    ] */
+      2560      , 1440      ,   /* [bcrop  ] */
+      2560      , 1440      ,   /* [bds    ] */
+      1920      , 1080      ,   /* [target ] */
+    },
+    /* 4:3 (Single, Dual) */
+    { SIZE_RATIO_4_3,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1932      ,   /* [bcrop  ] */
+      2576      , 1932      ,   /* [bds    ] */
+      1440      , 1080      ,   /* [target ] */
+    },
+    /* 1:1 (Single, Dual) */
+    { SIZE_RATIO_1_1,
+     (1920 + 0) ,(1920 + 0),   /* [sensor ] */
+      1920      , 1920      ,   /* [bns    ] */
+      1920      , 1920      ,   /* [bcrop  ] */
+      1920      , 1920      ,   /* [bds    ] */
+      1080      , 1080      ,   /* [target ] */
+    },
+    /* 3:2 (Single, Dual) */
+    { SIZE_RATIO_3_2,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1716      ,   /* [bcrop  ] */
+      2576      , 1716      ,   /* [bds    ] */
+      1616      , 1080      ,   /* [target ] */
+    },
+    /* 5:4 (Single, Dual) */
+    { SIZE_RATIO_5_4,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2414      , 1932      ,   /* [bcrop  ] */
+      2414      , 1932      ,   /* [bds    ] */
+      1344      , 1080      ,   /* [target ] */
+    },
+    /* 5:3 (Single, Dual) */
+    { SIZE_RATIO_5_3,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1546      ,   /* [bcrop  ] */
+      2576      , 1546      ,   /* [bds    ] */
+      1792      , 1080      ,   /* [target ] */
+    },
+    /* 11:9 (Single, Dual) */
+    { SIZE_RATIO_11_9,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2360      , 1932      ,   /* [bcrop  ] */
+      2360      , 1932      ,   /* [bds    ] */
+      1312      , 1080      ,   /* [target ] */
+    },
+    /* Dummy (not used) */
+    { SIZE_RATIO_9_16,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      1086      , 1932      ,   /* [bcrop  ] */
+      1086      , 1932      ,   /* [bds    ] */
+      1086      , 1932      ,   /* [target ] */
+    },
+    /* 18.5:9 (Single, Dual) */
+    { SIZE_RATIO_18P5_9,
+     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
+      2560      , 1440      ,   /* [bns    ] */
+      2560      , 1244      ,   /* [bcrop  ] */
+      2560      , 1244      ,   /* [bds    ] */
+      2224      , 1080      ,   /* [target ] */
+    },
+};
+
+static int VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_GC5035[][SIZE_OF_LUT] =
+{
+    /* Binning   = ON
+       BNS ratio = 1.0
+       BDS       = ON */
+
+    /* HD_120 16:9 (Single) */
+    { SIZE_RATIO_16_9,
+     (800 + 0) ,(600 + 0),   /* [sensor ] */
+      800       , 600       ,   /* [bns    ] */
+      800       , 450       ,   /* [bcrop  ] */
+      800       , 450       ,   /* [bds    ] */
+      800       , 450       ,   /* [target ] */
+    },
+    /* HD_120 4:3 (Single) */
+    { SIZE_RATIO_4_3,
+     (800 + 0) ,(600 + 0),   /* [sensor ] */
+      800       , 600       ,   /* [bns    ] */
+      800       , 600       ,   /* [bcrop  ] */
+      800       , 600       ,   /* [bds    ] */
+      800       , 600       ,   /* [target ] */
+    },
+    /* HD_120 1:1 (Single) */
+    { SIZE_RATIO_1_1,
+     (800 + 0) ,(600 + 0),   /* [sensor ] */
+      800       , 600       ,   /* [bns    ] */
+      600       , 600       ,   /* [bcrop  ] */
+      600       , 600       ,   /* [bds    ] */
+      600       , 600       ,   /* [target ] */
+    },
+    /* HD_120 3:2 (Single) */
+    { SIZE_RATIO_3_2,
+     (800 + 0) ,(600 + 0),   /* [sensor ] */
+      800       , 600       ,   /* [bns    ] */
+      800       , 532       ,   /* [bcrop  ] */
+      800       , 532       ,   /* [bds    ] */
+      800       , 532       ,   /* [target ] */
+    },
+};
+
+static int VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_GC5035[][SIZE_OF_LUT] =
+{
+    /* Binning   = ON
+       BNS ratio = 1.0
+       BDS       = ON */
+
+    /* HD_240 16:9 (Single) */
+    { SIZE_RATIO_16_9,
+     (800 + 0) ,(600 + 0),   /* [sensor ] */
+      800       , 600       ,   /* [bns    ] */
+      800       , 450       ,   /* [bcrop  ] */
+      800       , 450       ,   /* [bds    ] */
+      800       , 450       ,   /* [target ] */
+    },
+    /* HD_240 4:3 (Single) */
+    { SIZE_RATIO_4_3,
+     (800 + 0) ,(600 + 0),   /* [sensor ] */
+      800       , 600       ,   /* [bns    ] */
+      800       , 600       ,   /* [bcrop  ] */
+      800       , 600       ,   /* [bds    ] */
+      800       , 600       ,   /* [target ] */
+    },
+    /* HD_240 1:1 (Single) */
+    { SIZE_RATIO_1_1,
+     (800 + 0) ,(600 + 0),   /* [sensor ] */
+      800       , 600       ,   /* [bns    ] */
+      600       , 600       ,   /* [bcrop  ] */
+      600       , 600       ,   /* [bds    ] */
+      600       , 600       ,   /* [target ] */
+    },
+    /* HD_240 3:2 (Single) */
+    { SIZE_RATIO_3_2,
+     (800 + 0) ,(600 + 0),   /* [sensor ] */
+      800       , 600       ,   /* [bns    ] */
+      800       , 532       ,   /* [bcrop  ] */
+      800       , 532       ,   /* [bds    ] */
+      800       , 532       ,   /* [target ] */
+    },
+};
+
+static int VIDEO_SIZE_LUT_SSM_GC5035[][SIZE_OF_LUT] =
+{
+    /* Binning   = ON
+       BNS ratio = 1.0
+       BDS       = ON */
+
+    /* HD_240 16:9 (Single) */
+    { SIZE_RATIO_16_9,
+     (800 + 0) ,(600 + 0),   /* [sensor ] */
+      800       , 600       ,   /* [bns    ] */
+      800       , 450       ,   /* [bcrop  ] */
+      800       , 450       ,   /* [bds    ] */
+      800       , 450       ,   /* [target ] */
+    },
+};
+
+static int VTCALL_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
+{
+    /* Binning   = 2
+       BNS ratio = 1.0
+       BDS       = ON */
+
+    /* 16:9 (VT_Call) */
+    { SIZE_RATIO_16_9,
+     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
+      2560      , 1440      ,   /* [bns    ] */
+      2560      , 1440      ,   /* [bcrop  ] */
+      1920      , 1080      ,   /* [bds    ] */
+      1920      , 1080      ,   /* [target ] */
+    },
+    /* 4:3 (VT_Call) */
+    { SIZE_RATIO_4_3,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1932      ,   /* [bcrop  ] */
+      1440      , 1080      ,   /* [bds    ] */
+      1440      , 1080      ,   /* [target ] */
+    },
+    /* 1:1 (VT_Call) */
+    { SIZE_RATIO_1_1,
+     (1920 + 0) ,(1920 + 0),   /* [sensor ] */
+      1920      , 1920      ,   /* [bns    ] */
+      1920      , 1920      ,   /* [bcrop  ] */
+      1080      , 1080      ,   /* [bds    ] */
+      1080      , 1080      ,   /* [target ] */
+    },
+    /* 3:2 (VT_Call) */
+    { SIZE_RATIO_3_2,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1716      ,   /* [bcrop  ] */
+      1616      , 1080      ,   /* [bds    ] */
+      1616      , 1080      ,   /* [target ] */
+    },
+    /* 11:9 (VT_Call) */
+    { SIZE_RATIO_11_9,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2360      , 1932      ,   /* [bcrop  ] */
+      1584      , 1296      ,   /* [bds    ] */
+      1232      , 1008      ,   /* [target ] */
+    },
+};
+
+static int FAST_AE_STABLE_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
+{
+    /* Binning   = ON
+       BNS ratio = 4.0 / FPS = 120
+       BDS       = ON */
+
+    /* FAST_AE 4:3 (Single) */
+    { SIZE_RATIO_4_3,
+     (800 + 0) ,(600 + 0),   /* [sensor ] */
+      800       , 600       ,   /* [bns    ] */
+      800       , 600       ,   /* [bcrop  ] */
+      800       , 600       ,   /* [bds    ] */
+      800       , 600       ,   /* [target ] */
+    },
+};
+
+static int PREVIEW_FULL_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
+{
+    /* Binning   = OFF
+       BNS ratio = 1.0
+       BDS       = 1080p */
+
+    /* 16:9 (Single) */
+    { SIZE_RATIO_16_9,
+     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
+      2560      , 1440      ,   /* [bns    ] */
+      2560      , 1440      ,   /* [bcrop  ] */
+      2560      , 1440      ,   /* [bds    ] */
+      1440      , 1080      ,   /* [target ] */
+    },
+    /* 4:3 (Single) */
+    { SIZE_RATIO_4_3,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1932      ,   /* [bcrop  ] */
+      2576      , 1932      ,   /* [bds    ] */
+      1440      , 1080      ,   /* [target ] */
+    },
+    /* 1:1 (Single, Dual) */
+    { SIZE_RATIO_1_1,
+     (1920 + 0) ,(1920 + 0),   /* [sensor ] */
+      1920      , 1920      ,   /* [bns    ] */
+      1920      , 1920      ,   /* [bcrop  ] */
+      1920      , 1920      ,   /* [bds    ] */
+      1440      , 1080      ,   /* [target ] */
+    },
+    /* 3:2 (Single) */
+    { SIZE_RATIO_3_2,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1716      ,   /* [bcrop  ] */
+      2576      , 1716      ,   /* [bds    ] */
+      1440      , 1080      ,   /* [target ] */
+    },
+    /* 5:4 (Single) */
+    { SIZE_RATIO_5_4,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2414      , 1932      ,   /* [bcrop  ] */
+      2414      , 1932      ,   /* [bds    ] */
+      1440      , 1080      ,   /* [target ] */
+    },
+    /* 5:3 (Single) */
+    { SIZE_RATIO_5_3,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1546      ,   /* [bcrop  ] */
+      2576      , 1546      ,   /* [bds    ] */
+      1440      , 1080      ,   /* [target ] */
+    },
+    /* 11:9 (Single) */
+    { SIZE_RATIO_11_9,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2360      , 1932      ,   /* [bcrop  ] */
+      2360      , 1932      ,   /* [bds    ] */
+      1440      , 1080      ,   /* [target ] */
+    },
+    /* Dummy (not used) */
+    { SIZE_RATIO_9_16,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      1086      , 1932      ,   /* [bcrop  ] */
+      1086      , 1932      ,   /* [bds    ] */
+      1086      , 1932      ,   /* [target ] */
+    },
+};
+
+static int PICTURE_FULL_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
+{
+    /* Binning   = OFF
+       BNS ratio = 1.0
+       BDS       = 1080p */
+
+    /* 16:9 (Single) */
+    { SIZE_RATIO_16_9,
+     (2560 + 0) ,(1440 + 0),   /* [sensor ] */
+      2560      , 1440      ,   /* [bns    ] */
+      2560      , 1440      ,   /* [bcrop  ] */
+      2560      , 1440      ,   /* [bds    ] */
+      2560      , 1440      ,   /* [target ] */
+    },
+    /* 4:3 (Single) */
+    { SIZE_RATIO_4_3,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1932      ,   /* [bcrop  ] */
+      2576      , 1932      ,   /* [bds    ] */
+      2576      , 1932      ,   /* [target ] */
+    },
+    /* 1:1 (Single, Dual) */
+    { SIZE_RATIO_1_1,
+     (1920 + 0) ,(1920 + 0),   /* [sensor ] */
+      1920      , 1920      ,   /* [bns    ] */
+      1920      , 1920      ,   /* [bcrop  ] */
+      1920      , 1920      ,   /* [bds    ] */
+      1920      , 1920      ,   /* [target ] */
+    },
+    /* 3:2 (Single) */
+    { SIZE_RATIO_3_2,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1716      ,   /* [bcrop  ] */
+      2576      , 1716      ,   /* [bds    ] */
+      2576      , 1716      ,   /* [target ] */
+    },
+    /* 5:4 (Single) */
+    { SIZE_RATIO_5_4,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2414      , 1932      ,   /* [bcrop  ] */
+      2414      , 1932      ,   /* [bds    ] */
+      2414      , 1932      ,   /* [target ] */
+    },
+    /* 5:3 (Single) */
+    { SIZE_RATIO_5_3,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1546      ,   /* [bcrop  ] */
+      2576      , 1546      ,   /* [bds    ] */
+      2576      , 1546      ,   /* [target ] */
+    },
+    /* 11:9 (Single) */
+    { SIZE_RATIO_11_9,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2360      , 1932      ,   /* [bcrop  ] */
+      2360      , 1932      ,   /* [bds    ] */
+      2360      , 1932      ,   /* [target ] */
+    },
+    /* Dummy (not used) */
+    { SIZE_RATIO_9_16,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      1086      , 1932      ,   /* [bcrop  ] */
+      1086      , 1932      ,   /* [bds    ] */
+      1086      , 1932      ,   /* [target ] */
+    },
+};
+
+/* yuv stream size list */
+static int GC5035_YUV_LIST[][SIZE_OF_RESOLUTION] =
+{
+    /* { width, height, minFrameDuration, ratioId } */
+    { 2576, 1932, 33331760, SIZE_RATIO_4_3},
+    { 1920, 1920, 33331760, SIZE_RATIO_1_1},
+    { 2560, 1440, 33331760, SIZE_RATIO_16_9},
+    { 2576, 1160, 33331760, SIZE_RATIO_18P5_9},
+    { 1920, 1440, 33331760, SIZE_RATIO_4_3},
+    { 2400, 1080, 33331760, SIZE_RATIO_18P5_9},
+    { 1920, 1080, 33331760, SIZE_RATIO_16_9},
+    { 1920, 864, 33331760, SIZE_RATIO_18P5_9},
+    { 1440, 1080, 33331760, SIZE_RATIO_4_3},
+    { 1088, 1088, 33331760, SIZE_RATIO_1_1},
+    { 1280, 720, 33331760, SIZE_RATIO_16_9},
+    { 960, 720, 33331760, SIZE_RATIO_4_3},
+    { 720, 480, 33331760, SIZE_RATIO_3_2},
+    { 640, 480, 33331760, SIZE_RATIO_4_3},
+    { 640, 360, 33331760, SIZE_RATIO_16_9},
+    { 352, 288, 33331760, SIZE_RATIO_11_9},
+    { 320, 240, 33331760, SIZE_RATIO_4_3},
+};
+
+/* availble Jpeg size (only for  HAL_PIXEL_FORMAT_BLOB) */
+static int GC5035_JPEG_LIST[][SIZE_OF_RESOLUTION] =
+{
+    /* { width, height, minFrameDuration, ratioId } */
+    { 2576, 1932, 50000000, SIZE_RATIO_4_3},
+    { 1920, 1920, 50000000, SIZE_RATIO_1_1},
+    { 2560, 1440, 50000000, SIZE_RATIO_16_9},
+    { 2576, 1160, 50000000, SIZE_RATIO_18P5_9},
+    { 1920, 1440, 50000000, SIZE_RATIO_4_3},
+    { 2400, 1080, 50000000, SIZE_RATIO_18P5_9},
+    { 1920, 1080, 50000000, SIZE_RATIO_16_9},
+    { 1920, 864, 50000000, SIZE_RATIO_18P5_9},
+    { 1440, 1080, 50000000, SIZE_RATIO_4_3},
+    { 1088, 1088, 50000000, SIZE_RATIO_1_1},
+    { 1280, 720, 50000000, SIZE_RATIO_16_9},
+    { 960, 720, 50000000, SIZE_RATIO_4_3},
+    { 720, 480, 50000000, SIZE_RATIO_3_2},
+    { 640, 480, 50000000, SIZE_RATIO_4_3},
+    { 640, 360, 50000000, SIZE_RATIO_16_9},
+    { 352, 288, 50000000, SIZE_RATIO_11_9},
+    { 320, 240, 50000000, SIZE_RATIO_4_3},
+};
+
+/* vendor static info : hidden preview size list */
+static int GC5035_HIDDEN_PREVIEW_SIZE_LIST[][SIZE_OF_RESOLUTION] =
+{
+    { 1440, 1440, 16665880, SIZE_RATIO_1_1}, /* for 1440*1440 recording*/
+    { 2224, 1080, 16665880, SIZE_RATIO_18P5_9},
+};
+
+/* vendor static info : hidden picture size list */
+static int GC5035_HIDDEN_PICTURE_SIZE_LIST[][SIZE_OF_RESOLUTION] =
+{
+    { 4032, 1960, 50000000, SIZE_RATIO_18P5_9},
+};
+
+/* For HAL3 */
+static int GC5035_HIGH_SPEED_VIDEO_LIST[][SIZE_OF_RESOLUTION] =
+{
+    { 1920,  1080, 0, SIZE_RATIO_16_9},
+    { 1280,   720, 0, SIZE_RATIO_16_9},
+};
+
+static int GC5035_FPS_RANGE_LIST[][2] =
+{
+    {  15000,  15000},
+    {  10000,  24000},
+    {  15000,  24000},
+    {  24000,  24000},
+    {   7000,  30000},
+    {  10000,  30000},
+    {  15000,  30000},
+    {  30000,  30000},
+//    {  60000,  60000},
+};
+
+/* For HAL3 */
+static int GC5035_HIGH_SPEED_VIDEO_FPS_RANGE_LIST[][2] =
+{
+    {  30000, 120000},
+    {  60000, 120000},
+    { 120000, 120000},
+    {  30000, 240000},
+    {  60000, 240000},
+    { 240000, 240000},
+};
+
+/* vendor static info : width, height, min_fps, max_fps, vdis width, vdis height, recording limit time(sec) */
+static int GC5035_AVAILABLE_VIDEO_LIST[][7] =
+{
+#ifdef USE_UHD_RECORDING
+    { 3840, 2160, 60000, 60000, 0, 0, 300},
+    { 3840, 2160, 30000, 30000, 4032, 2268, 600},
+#endif
+#ifdef USE_WQHD_RECORDING
+    { 2560, 1440, 30000, 30000, 3072, 1728, 0},
+#endif
+    { 2224, 1080, 30000, 30000, 2672, 1296, 0},
+    { 1920, 1080, 60000, 60000, 2304, 1296, 600},
+    { 1920, 1080, 30000, 30000, 2304, 1296, 0},
+    { 1440, 1440, 30000, 30000, 0, 0, 0},
+    { 1280,  720, 30000, 30000, 1536, 864, 0},
+    {  640,  480, 30000, 30000, 0, 0, 0},
+    {  320,  240, 30000, 30000, 0, 0, 0},    /* For support the CameraProvider lib of Message app*/
+    {  176,  144, 30000, 30000, 0, 0, 0},    /* For support the CameraProvider lib of Message app*/
+};
+
+/*  vendor static info :  width, height, min_fps, max_fps, recording limit time(sec) */
+static int GC5035_AVAILABLE_HIGH_SPEED_VIDEO_LIST[][5] =
+{
+    { 1920, 1080, 240000, 240000, 0},
+    { 1280,  720, 240000, 240000, 0},
+    { 1280,  720, 120000, 120000, 0},
+};
+
+static camera_metadata_rational COLOR_MATRIX1_GC5035_3X3[] =
+{
+    {661, 1024}, {-62, 1024}, {-110, 1024},
+    {-564, 1024}, {1477, 1024}, {77, 1024},
+    {-184, 1024}, {445, 1024}, {495, 1024}
+};
+
+static camera_metadata_rational COLOR_MATRIX2_GC5035_3X3[] =
+{
+    {1207, 1024}, {-455, 1024}, {-172, 1024},
+    {-488, 1024}, {1522, 1024}, {107, 1024},
+    {-82, 1024}, {314, 1024}, {713, 1024}
+};
+
+static camera_metadata_rational FORWARD_MATRIX1_GC5035_3X3[] =
+{
+    {759, 1024}, {5, 1024}, {223, 1024},
+    {292, 1024}, {732, 1024}, {0, 1024},
+    {13, 1024}, {-494, 1024}, {1325, 1024}
+};
+
+static camera_metadata_rational FORWARD_MATRIX2_GC5035_3X3[] =
+{
+    {655, 1024}, {68, 1024}, {265, 1024},
+    {186, 1024}, {810, 1024}, {28, 1024},
+    {-34, 1024}, {-821, 1024}, {1700, 1024}
+};
+#endif
