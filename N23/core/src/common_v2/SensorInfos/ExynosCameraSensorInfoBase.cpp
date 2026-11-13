@@ -4059,6 +4059,7 @@ ExynosCameraSensorIMX682Base::ExynosCameraSensorIMX682Base(__unused int sensorId
     pictureSizeLutMax           = sizeof(PICTURE_SIZE_LUT_IMX682)                   / (sizeof(int) * SIZE_OF_LUT);
     pictureFullSizeLutMax       = sizeof(PICTURE_FULL_SIZE_LUT_IMX682)              / (sizeof(int) * SIZE_OF_LUT);
     videoSizeLutMax             = sizeof(VIDEO_SIZE_LUT_IMX682)                     / (sizeof(int) * SIZE_OF_LUT);
+    videoSizeLutHighSpeed60Max  = sizeof(VIDEO_SIZE_LUT_IMX682) / (sizeof(int) * SIZE_OF_LUT);
     videoSizeLutHighSpeed120Max = sizeof(VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_IMX682)   / (sizeof(int) * SIZE_OF_LUT);
     videoSizeLutHighSpeed240Max = sizeof(VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_IMX682)   / (sizeof(int) * SIZE_OF_LUT);
     vtcallSizeLutMax            = sizeof(VTCALL_SIZE_LUT_IMX682)                    / (sizeof(int) * SIZE_OF_LUT);
@@ -4070,6 +4071,7 @@ ExynosCameraSensorIMX682Base::ExynosCameraSensorIMX682Base(__unused int sensorId
     pictureSizeLut              = PICTURE_SIZE_LUT_IMX682;
     pictureFullSizeLut          = PICTURE_FULL_SIZE_LUT_IMX682;
     videoSizeLut                = VIDEO_SIZE_LUT_IMX682;
+    videoSizeLutHighSpeed60     = VIDEO_SIZE_LUT_IMX682;
     videoSizeLutHighSpeed120    = VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_IMX682;
     videoSizeLutHighSpeed240    = VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_IMX682;
     vtcallSizeLut               = VTCALL_SIZE_LUT_IMX682;
@@ -4156,7 +4158,7 @@ ExynosCameraSensorIMX682Base::ExynosCameraSensorIMX682Base(__unused int sensorId
     edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
 
     /* Android Flash Static Metadata */
-    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_TRUE;
     if (flashAvailable == ANDROID_FLASH_INFO_AVAILABLE_TRUE) {
         aeModes = AVAILABLE_AE_MODES;
         aeModesLength = ARRAY_LENGTH(AVAILABLE_AE_MODES);
@@ -4193,8 +4195,8 @@ ExynosCameraSensorIMX682Base::ExynosCameraSensorIMX682Base(__unused int sensorId
     lensPosition[X_3D] = 20.0f;
     lensPosition[Y_3D] = 20.0f;
     lensPosition[Z_3D] = 0.0f;
-    opticalStabilization = AVAILABLE_OPTICAL_STABILIZATION;
-    opticalStabilizationLength = ARRAY_LENGTH(AVAILABLE_OPTICAL_STABILIZATION);
+    opticalStabilization = AVAILABLE_OPTICAL_STABILIZATION_BACK;
+    opticalStabilizationLength = ARRAY_LENGTH(AVAILABLE_OPTICAL_STABILIZATION_BACK);
 
     /* Android Noise Reduction Static Metadata */
     noiseReductionModes = AVAILABLE_NOISE_REDUCTION_MODES;
@@ -4210,17 +4212,17 @@ ExynosCameraSensorIMX682Base::ExynosCameraSensorIMX682Base(__unused int sensorId
 
     /* Android Scaler Static Metadata */
     zoomSupport = true;
-    maxZoomRatio = MAX_ZOOM_RATIO_FRONT;
-    maxZoomRatioVendor = MAX_ZOOM_RATIO_FRONT;
+    maxZoomRatio = MAX_ZOOM_RATIO;
+    maxZoomRatioVendor = MAX_ZOOM_RATIO_VENDOR;
     stallDurations = AVAILABLE_STALL_DURATIONS;
     stallDurationsLength = ARRAY_LENGTH(AVAILABLE_STALL_DURATIONS);
     croppingType = ANDROID_SCALER_CROPPING_TYPE_FREEFORM;
 
     /* Android Sensor Static Metadata */
-    sensitivityRange[MIN] = 40;
-    sensitivityRange[MAX] = 1250;
+    sensitivityRange[MIN] = 50;
+    sensitivityRange[MAX] = 3200;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
-    exposureTimeRange[MIN] = 60000L;
+    exposureTimeRange[MIN] = 42000L;
     exposureTimeRange[MAX] = 100000000L;
     maxFrameDuration = 142857142L;
     sensorPhysicalSize[WIDTH] = 3.982f;
@@ -4228,13 +4230,17 @@ ExynosCameraSensorIMX682Base::ExynosCameraSensorIMX682Base(__unused int sensorId
     whiteLevel = 1023;
     timestampSource = ANDROID_SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME;
     referenceIlluminant1 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_D65;
-    referenceIlluminant2 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_DAYLIGHT;
+    referenceIlluminant2 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_STANDARD_A;
+    colorTransformMatrix1 = COLOR_MATRIX1_IMX682_3X3;
+    colorTransformMatrix2 = COLOR_MATRIX2_IMX682_3X3;
+    forwardMatrix1 = FORWARD_MATRIX1_IMX682_3X3;
+    forwardMatrix2 = FORWARD_MATRIX2_IMX682_3X3;
     blackLevelPattern[R] = 0;
     blackLevelPattern[GR] = 0;
     blackLevelPattern[GB] = 0;
     blackLevelPattern[B] = 0;
     maxAnalogSensitivity = 800;
-    orientation = FRONT_ROTATION;
+    orientation = BACK_ROTATION;
     profileHueSatMapDimensions[HUE] = 1;
     profileHueSatMapDimensions[SATURATION] = 2;
     profileHueSatMapDimensions[VALUE] = 1;

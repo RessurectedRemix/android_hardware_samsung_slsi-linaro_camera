@@ -422,7 +422,7 @@ ExynosCameraSensorIMX682::ExynosCameraSensorIMX682(int sensorId) : ExynosCameraS
 {
     /* Use ExynosCameraSensorIMX682Base Constructor */
     /* Lens data as reported by the stock HAL of the F62 */
-    setLensInfo(this, 1.8f, 5.23f, 24, 7.424f, 5.552f);
+    setLensInfo(this, 1.8f, 5.23f, 24, 7.424f, 5.5552f);
 };
 
 ExynosCameraSensor2L3::ExynosCameraSensor2L3(int sensorId) : ExynosCameraSensor2L3Base(sensorId)
