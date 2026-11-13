@@ -155,6 +155,9 @@ cc_defaults {
     }) + select(soong_config_variable("exynos_camera", "use_camera_exynos9820_f62_meta"), {
         true: [ "-DUSE_CAMERA_EXYNOS9820_F62_META" ],
         default: [],
+    }) + select(soong_config_variable("exynos_camera", "use_beyondlte_lenses"), {
+        true: [ "-DUSE_BEYONDLTE_LENSES" ],
+        default: [],
     }) + select(soong_config_variable("exynos_camera", "use_camera_exynos9630_meta"), {
         true: [ "-DUSE_CAMERA_EXYNOS9630_META" ],
         default: [],

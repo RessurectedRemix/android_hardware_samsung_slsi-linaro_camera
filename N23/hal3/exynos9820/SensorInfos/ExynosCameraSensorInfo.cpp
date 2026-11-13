@@ -24,7 +24,7 @@
 
 namespace android {
 
-/* Lens data as reported by the stock HAL of the Note10+ */
+/* Lens data as reported by the stock HAL of the Note10+, or of the S10 family with USE_BEYONDLTE_LENSES */
 static void setLensInfo(ExynosCameraSensorInfoBase *info, float fNumber, float focalLength,
                         int focalLength35mm, float width, float height)
 {
@@ -392,6 +392,9 @@ ExynosCameraSensor3P9::ExynosCameraSensor3P9(int sensorId) : ExynosCameraSensor3
     /* Use ExynosCameraSensor3P9Base Constructor */
     /* ultra wide */
     setLensInfo(this, 2.2f, 1.8f, 13, 4.608f, 3.456f);
+#ifdef USE_BEYONDLTE_LENSES
+    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+#endif
 };
 
 ExynosCameraSensorIMX320_3H1::ExynosCameraSensorIMX320_3H1(int sensorId) : ExynosCameraSensorIMX320_3H1Base(sensorId)
@@ -451,7 +454,11 @@ ExynosCameraSensor3J1::ExynosCameraSensor3J1(int sensorId) : ExynosCameraSensor3
     /* Use ExynosCameraSensor3J1Base Constructor */
     supportedCapabilities |= (CAPABILITIES_BURST_CAPTURE | CAPABILITIES_PRIVATE_REPROCESSING);
     supportedHwLevel = ANDROID_INFO_SUPPORTED_HARDWARE_LEVEL_FULL;
+#ifdef USE_BEYONDLTE_LENSES
+    setLensInfo(this, 1.9f, 3.3f, 25, 4.451f, 3.338f);
+#else
     setLensInfo(this, 2.2f, 3.25f, 25, 4.451f, 3.338f);
+#endif
 };
 
 ExynosCameraSensor3M3::ExynosCameraSensor3M3(int sensorId) : ExynosCameraSensor3M3Base(sensorId)
@@ -459,6 +466,10 @@ ExynosCameraSensor3M3::ExynosCameraSensor3M3(int sensorId) : ExynosCameraSensor3
     /* Use ExynosCameraSensorS5K3M3Base Constructor */
     /* telephoto, f/2.1 on the S5K3M5 (Note10+) and f/2.4 on the S5K3M3 (S10) */
     setLensInfo(this, sensorId == SENSOR_NAME_S5K3M5 ? 2.1f : 2.4f, 6.0f, 52, 4.032f, 3.024f);
+#ifdef USE_BEYONDLTE_LENSES
+    minimumFocusDistance = 2.0f;
+    hyperFocalDistance = 0.1388889f;
+#endif
 };
 
 ExynosCameraSensorS5K5F1::ExynosCameraSensorS5K5F1(int sensorId) : ExynosCameraSensorS5K5F1Base(sensorId)
