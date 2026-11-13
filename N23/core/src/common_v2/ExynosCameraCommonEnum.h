@@ -109,6 +109,8 @@ typedef enum
     SENSOR_NAME_IMX333           = 112,
     SENSOR_NAME_IMX241           = 113,
     SENSOR_NAME_IMX576           = 115,
+    SENSOR_NAME_IMX316           = 116,
+    SENSOR_NAME_IMX516           = 119,
     SENSOR_NAME_IMX616           = 121,
     SENSOR_NAME_IMX682           = 124,
 

@@ -133,6 +133,16 @@ static struct HAL_CameraInfo_t sCameraConfigTotalInfo[] = {
         0,
     },
 #endif
+#ifdef CAMERA_OPEN_ID_REAR_TOF
+    {
+        CAMERA_SERVICE_ID_BACK_TOF,
+        CAMERA_FACING_BACK,
+        BACK_ROTATION,  /* orientation */
+        51,      /* resoruce_cost               : [0 , 100] */
+        NULL,
+        0,
+    },
+#endif
 
 
 #ifdef CAMERA_OPEN_ID_LCAM_0
@@ -592,6 +602,15 @@ int getCameraIdInfo(cameraId_Info *camIdInfo)
             camIdInfo->logicalSyncType = -1;
             break;
 #endif
+#ifdef CAMERA_OPEN_ID_REAR_TOF
+        case CAMERA_SERVICE_ID_BACK_TOF:
+            camIdInfo->cameraId[MAIN_CAM] = CAMERA_ID_BACK_TOF;
+            camIdInfo->cameraId[SUB_CAM] = -1;
+            camIdInfo->camInfoIndex = CAMERA_INDEX_REAR_TOF;
+            camIdInfo->numOfSensors = 1;
+            camIdInfo->logicalSyncType = -1;
+            break;
+#endif
 
 
 #ifdef CAMERA_OPEN_ID_LCAM_0
@@ -651,6 +670,11 @@ int getPhysicalIdFromInternalId(int id)
         case CAMERA_ID_BACK_4:
 #ifdef  CAMERA_OPEN_ID_REAR_4
             serviceID = CAMERA_SERVICE_ID_BACK_4;
+#endif
+            break;
+        case CAMERA_ID_BACK_TOF:
+#ifdef  CAMERA_OPEN_ID_REAR_TOF
+            serviceID = CAMERA_SERVICE_ID_BACK_TOF;
 #endif
             break;
 

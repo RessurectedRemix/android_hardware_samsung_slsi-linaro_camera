@@ -50,6 +50,12 @@ cc_defaults {
             "-DCAMERA_OPEN_ID_REAR_4",
         ],
         default: [ "-DBACK_3_CAMERA_SENSOR_NAME=SENSOR_NAME_NOTHING" ],
+    }) + select(soong_config_variable("exynos_camera", "back_4_camera_sensor"), {
+        any @ flag_val: [
+            "-DBACK_4_CAMERA_SENSOR_NAME=" + flag_val,
+            "-DCAMERA_OPEN_ID_REAR_TOF",
+        ],
+        default: [ "-DBACK_4_CAMERA_SENSOR_NAME=SENSOR_NAME_NOTHING" ],
     }) + select(soong_config_variable("exynos_camera", "front_camera_sensor"), {
         any @ flag_val: [ "-DFRONT_CAMERA_SENSOR_NAME=" + flag_val ],
         default: [ "-DFRONT_CAMERA_SENSOR_NAME=SENSOR_NAME_NOTHING" ],
@@ -397,6 +403,7 @@ cc_library_shared {
         "core/src/9xxx/ExynosCameraFrameFactoryPreview.cpp",
         "hal3/9xxx/ExynosCameraFrameFactoryPreviewVendor.cpp",
         "core/src/9xxx/ExynosCameraFrameFactoryVision.cpp",
+        "core/src/9xxx/ExynosCameraTOF.cpp",
         "core/src/9xxx/ExynosCameraFrameReprocessingFactory.cpp",
         "hal3/9xxx/ExynosCameraFrameReprocessingFactoryVendor.cpp",
         "hal3/9xxx/ExynosCameraVendor.cpp",

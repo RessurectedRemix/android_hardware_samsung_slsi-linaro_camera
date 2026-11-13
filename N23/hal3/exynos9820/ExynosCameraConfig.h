@@ -61,6 +61,9 @@ enum CAMERA_SERV_ID {
 #ifdef CAMERA_OPEN_ID_REAR_4
     CAMERA_SERVICE_ID_BACK_4,
 #endif
+#ifdef CAMERA_OPEN_ID_REAR_TOF
+    CAMERA_SERVICE_ID_BACK_TOF,
+#endif
     CAMERA_SERVICE_ID_OPEN_MAX,
 };
 
@@ -459,6 +462,15 @@ enum REPROCESSING_BAYER_MODE {
 #else
 #define BACK_3_CAMERA_FLITE_NUM             FIMC_IS_VIDEO_SS4_NUM
 #define BACK_4_CAMERA_FLITE_NUM             FIMC_IS_VIDEO_SS6_NUM
+#endif
+
+#ifdef CAMERA_OPEN_ID_REAR_TOF
+#define USE_TOF_CAMERA
+#define BACK_TOF_CAMERA_FLITE_NUM           FIMC_IS_VIDEO_SS3_NUM
+#define BACK_TOF_CAMERA_DEPTH_VC_NUM        FIMC_IS_VIDEO_SS3VC1_NUM
+/* there is no front ToF camera, the values only satisfy the common code */
+#define FRONT_TOF_CAMERA_FLITE_NUM          FIMC_IS_VIDEO_SS5_NUM
+#define FRONT_TOF_CAMERA_DEPTH_VC_NUM       FIMC_IS_VIDEO_SS5VC1_NUM
 #endif
 
 #define MAIN_CAMERA_FLITE_NUM               BACK_CAMERA_FLITE_NUM
