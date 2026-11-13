@@ -255,6 +255,10 @@ struct ExynosCameraSensorInfoBase *createExynosCameraSensorInfo(int cameraId, __
         sensorInfo = new ExynosCameraSensorIMX576(sensorId);
         snprintf(sensorInfo->name, sizeof(sensorInfo->name), "IMX576");
         break;
+    case SENSOR_NAME_S5K3L6:
+        sensorInfo = new ExynosCameraSensor3L6(sensorId);
+        snprintf(sensorInfo->name, sizeof(sensorInfo->name), "S5K3L6");
+        break;
     case SENSOR_NAME_IMX616:
         sensorInfo = new ExynosCameraSensorIMX616(sensorId);
         snprintf(sensorInfo->name, sizeof(sensorInfo->name), "IMX616");
@@ -373,6 +377,13 @@ ExynosCameraSensorIMX320_3H1::ExynosCameraSensorIMX320_3H1(int sensorId) : Exyno
 ExynosCameraSensorIMX576::ExynosCameraSensorIMX576(int sensorId) : ExynosCameraSensorIMX576Base(sensorId)
 {
     /* Use ExynosCameraSensorIMX576Base Constructor */
+};
+
+ExynosCameraSensor3L6::ExynosCameraSensor3L6(int sensorId) : ExynosCameraSensor3L6Base(sensorId)
+{
+    /* Use ExynosCameraSensor3L6Base Constructor */
+    /* Lens data as reported by the stock HAL of the F62 */
+    setLensInfo(this, 2.2f, 1.74f, 13, 4.48f, 3.36f);
 };
 
 ExynosCameraSensorIMX616::ExynosCameraSensorIMX616(int sensorId) : ExynosCameraSensorIMX616Base(sensorId)

@@ -3318,6 +3318,248 @@ ExynosCameraSensorIMX576Base::ExynosCameraSensorIMX576Base(__unused int sensorId
     /* END of Camera HAL 3.2 Static Metadatas */
 };
 
+ExynosCameraSensor3L6Base::ExynosCameraSensor3L6Base(__unused int sensorId) : ExynosCameraSensorInfoBase()
+{
+    maxSensorW = 4000;
+    maxSensorH = 3000;
+    maxPreviewW = 4000;
+    maxPreviewH = 3000;
+    maxPictureW = 4000;
+    maxPictureH = 3000;
+    maxThumbnailW = 512;
+    maxThumbnailH = 384;
+
+    sensorMarginW = 0;
+    sensorMarginH = 0;
+    sensorArrayRatio = SIZE_RATIO_4_3;
+
+    bnsSupport = false;
+    sizeTableSupport = true;
+
+    previewSizeLutMax           = sizeof(PREVIEW_SIZE_LUT_3L6)                   / (sizeof(int) * SIZE_OF_LUT);
+    previewFullSizeLutMax       = sizeof(PREVIEW_FULL_SIZE_LUT_3L6)              / (sizeof(int) * SIZE_OF_LUT);
+    pipPreviewSizeLutMax        = sizeof(PREVIEW_SIZE_LUT_3L6)                   / (sizeof(int) * SIZE_OF_LUT);
+    pictureSizeLutMax           = sizeof(PICTURE_SIZE_LUT_3L6)                   / (sizeof(int) * SIZE_OF_LUT);
+    pictureFullSizeLutMax       = sizeof(PICTURE_FULL_SIZE_LUT_3L6)              / (sizeof(int) * SIZE_OF_LUT);
+    videoSizeLutMax             = sizeof(VIDEO_SIZE_LUT_3L6)                     / (sizeof(int) * SIZE_OF_LUT);
+    videoSizeLutHighSpeed120Max = sizeof(VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_3L6)   / (sizeof(int) * SIZE_OF_LUT);
+    videoSizeLutHighSpeed240Max = sizeof(VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_3L6)   / (sizeof(int) * SIZE_OF_LUT);
+    vtcallSizeLutMax            = sizeof(VTCALL_SIZE_LUT_3L6)                    / (sizeof(int) * SIZE_OF_LUT);
+    fastAeStableLutMax          = sizeof(FAST_AE_STABLE_SIZE_LUT_3L6)            / (sizeof(int) * SIZE_OF_LUT);
+
+    previewSizeLut              = PREVIEW_SIZE_LUT_3L6;
+    previewFullSizeLut          = PREVIEW_FULL_SIZE_LUT_3L6;
+    pipPreviewSizeLut           = PREVIEW_SIZE_LUT_3L6;
+    pictureSizeLut              = PICTURE_SIZE_LUT_3L6;
+    pictureFullSizeLut          = PICTURE_FULL_SIZE_LUT_3L6;
+    videoSizeLut                = VIDEO_SIZE_LUT_3L6;
+    videoSizeLutHighSpeed120    = VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_3L6;
+    videoSizeLutHighSpeed240    = VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_3L6;
+    vtcallSizeLut               = VTCALL_SIZE_LUT_3L6;
+    fastAeStableLut             = FAST_AE_STABLE_SIZE_LUT_3L6;
+
+#ifdef SUPPORT_REMOSAIC_CAPTURE
+    previewHighResolutionSizeLutMax = sizeof(PREVIEW_SIZE_LUT_3L6)                   / (sizeof(int) * SIZE_OF_LUT);
+    captureHighResolutionSizeLutMax = sizeof(PICTURE_SIZE_LUT_3L6)                   / (sizeof(int) * SIZE_OF_LUT);
+    previewHighResolutionSizeLut    = PREVIEW_SIZE_LUT_3L6;
+    captureHighResolutionSizeLut    = PICTURE_SIZE_LUT_3L6;
+#endif
+
+    /* Set the max of size/fps lists */
+    yuvListMax                  = sizeof(S5K3L6_YUV_LIST)                           / (sizeof(int) * SIZE_OF_RESOLUTION);
+    jpegListMax                 = sizeof(S5K3L6_JPEG_LIST)                          / (sizeof(int) * SIZE_OF_RESOLUTION);
+    highSpeedVideoListMax       = sizeof(S5K3L6_HIGH_SPEED_VIDEO_LIST)              / (sizeof(int) * SIZE_OF_RESOLUTION);
+    fpsRangesListMax            = sizeof(S5K3L6_FPS_RANGE_LIST)                     / (sizeof(int) * 2);
+    highSpeedVideoFPSListMax    = sizeof(S5K3L6_HIGH_SPEED_VIDEO_FPS_RANGE_LIST)    / (sizeof(int) * 2);
+
+    /* Set supported size/fps lists */
+    yuvList                 = S5K3L6_YUV_LIST;
+    jpegList                = S5K3L6_JPEG_LIST;
+    highSpeedVideoList      = S5K3L6_HIGH_SPEED_VIDEO_LIST;
+    fpsRangesList           = S5K3L6_FPS_RANGE_LIST;
+    highSpeedVideoFPSList   = S5K3L6_HIGH_SPEED_VIDEO_FPS_RANGE_LIST;
+
+    /*
+     ** Camera HAL 3.2 Static Metadatas
+     **
+     ** The order of declaration follows the order of
+     ** Android Camera HAL3.2 Properties.
+     ** Please refer the "/system/media/camera/docs/docs.html"
+     */
+
+    lensFacing = ANDROID_LENS_FACING_BACK;
+    supportedHwLevel = ANDROID_INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED;
+    /* Limited-Level default capabilities */
+    supportedCapabilities = (CAPABILITIES_BURST_CAPTURE);
+    requestKeys = AVAILABLE_REQUEST_KEYS_BASIC;
+    resultKeys = AVAILABLE_RESULT_KEYS_BASIC;
+    characteristicsKeys = AVAILABLE_CHARACTERISTICS_KEYS_BASIC;
+    sessionKeys = AVAILABLE_SESSION_KEYS_BASIC;
+    requestKeysLength = ARRAY_LENGTH(AVAILABLE_REQUEST_KEYS_BASIC);
+    resultKeysLength = ARRAY_LENGTH(AVAILABLE_RESULT_KEYS_BASIC);
+    characteristicsKeysLength = ARRAY_LENGTH(AVAILABLE_CHARACTERISTICS_KEYS_BASIC);
+    sessionKeysLength = ARRAY_LENGTH(AVAILABLE_SESSION_KEYS_BASIC);
+
+    /* Android ColorCorrection Static Metadata */
+    colorAberrationModes = AVAILABLE_COLOR_CORRECTION_ABERRATION_MODES;
+    colorAberrationModesLength = ARRAY_LENGTH(AVAILABLE_COLOR_CORRECTION_ABERRATION_MODES);
+
+    /* Android Control Static Metadata */
+    antiBandingModes = AVAILABLE_ANTIBANDING_MODES;
+#if defined(USE_SUBDIVIDED_EV)
+    exposureCompensationRange[MIN] = -20;
+    exposureCompensationRange[MAX] = 20;
+    exposureCompensationStep = 0.1f;
+#else
+    exposureCompensationRange[MIN] = -4;
+    exposureCompensationRange[MAX] = 4;
+    exposureCompensationStep = 0.5f;
+#endif
+    effectModes = AVAILABLE_EFFECT_MODES;
+    sceneModes = AVAILABLE_SCENE_MODES;
+    videoStabilizationModes = AVAILABLE_VIDEO_STABILIZATION_MODES;
+    awbModes = AVAILABLE_AWB_MODES;
+    controlModes = AVAILABLE_CONTROL_MODES;
+    controlModesLength = ARRAY_LENGTH(AVAILABLE_CONTROL_MODES);
+    max3aRegions[AE] = 1;
+    max3aRegions[AWB] = 1;
+    max3aRegions[AF] = 1;
+    sceneModeOverrides = SCENE_MODE_OVERRIDES;
+    aeLockAvailable = ANDROID_CONTROL_AE_LOCK_AVAILABLE_TRUE;
+    awbLockAvailable = ANDROID_CONTROL_AWB_LOCK_AVAILABLE_TRUE;
+    antiBandingModesLength = ARRAY_LENGTH(AVAILABLE_ANTIBANDING_MODES);
+    effectModesLength = ARRAY_LENGTH(AVAILABLE_EFFECT_MODES);
+    sceneModesLength = ARRAY_LENGTH(AVAILABLE_SCENE_MODES);
+    videoStabilizationModesLength = ARRAY_LENGTH(AVAILABLE_VIDEO_STABILIZATION_MODES);
+    awbModesLength = ARRAY_LENGTH(AVAILABLE_AWB_MODES);
+    sceneModeOverridesLength = ARRAY_LENGTH(SCENE_MODE_OVERRIDES);
+
+    /* Android Edge Static Metadata */
+    edgeModes = AVAILABLE_EDGE_MODES;
+    edgeModesLength = ARRAY_LENGTH(AVAILABLE_EDGE_MODES);
+
+    /* Android Flash Static Metadata */
+    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+    if (flashAvailable == ANDROID_FLASH_INFO_AVAILABLE_TRUE) {
+        aeModes = AVAILABLE_AE_MODES;
+        aeModesLength = ARRAY_LENGTH(AVAILABLE_AE_MODES);
+    } else {
+        aeModes = AVAILABLE_AE_MODES_NOFLASH;
+        aeModesLength = ARRAY_LENGTH(AVAILABLE_AE_MODES_NOFLASH);
+    }
+
+    /* Android Hot Pixel Static Metadata */
+    hotPixelModes = AVAILABLE_HOT_PIXEL_MODES;
+    hotPixelModesLength = ARRAY_LENGTH(AVAILABLE_HOT_PIXEL_MODES);
+
+    /* Android Lens Static Metadata */
+    aperture = 1.7f;
+    fNumber = 1.7f;
+    filterDensity = 0.0f;
+    focalLength = 2.92f;
+    focalLengthIn35mmLength = 25;
+    hyperFocalDistance = 1.0f / 3.6f;
+    minimumFocusDistance = 1.0f / 0.1f;
+    if (minimumFocusDistance > 0.0f) {
+        afModes = AVAILABLE_AF_MODES;
+        afModesLength = ARRAY_LENGTH(AVAILABLE_AF_MODES);
+        focusDistanceCalibration = ANDROID_LENS_INFO_FOCUS_DISTANCE_CALIBRATION_CALIBRATED;
+    } else {
+        afModes = AVAILABLE_AF_MODES_FIXED;
+        afModesLength = ARRAY_LENGTH(AVAILABLE_AF_MODES_FIXED);
+        focusDistanceCalibration = ANDROID_LENS_INFO_FOCUS_DISTANCE_CALIBRATION_UNCALIBRATED;
+    }
+    shadingMapSize[WIDTH] = 1;
+    shadingMapSize[HEIGHT] = 1;
+    opticalAxisAngle[0] = 0.0f;
+    opticalAxisAngle[1] = 0.0f;
+    lensPosition[X_3D] = 20.0f;
+    lensPosition[Y_3D] = 20.0f;
+    lensPosition[Z_3D] = 0.0f;
+    opticalStabilization = AVAILABLE_OPTICAL_STABILIZATION;
+    opticalStabilizationLength = ARRAY_LENGTH(AVAILABLE_OPTICAL_STABILIZATION);
+
+    /* Android Noise Reduction Static Metadata */
+    noiseReductionModes = AVAILABLE_NOISE_REDUCTION_MODES;
+    noiseReductionModesLength = ARRAY_LENGTH(AVAILABLE_NOISE_REDUCTION_MODES);
+
+    /* Android Request Static Metadata */
+    maxNumOutputStreams[RAW] = 1; //RAW
+    maxNumOutputStreams[PROCESSED] = 3; //PROC
+    maxNumOutputStreams[PROCESSED_STALL] = 1; //PROC_STALL
+    maxNumInputStreams = 1;
+    maxPipelineDepth = 8;
+    partialResultCount = 2;
+
+    /* Android Scaler Static Metadata */
+    zoomSupport = true;
+    maxZoomRatio = MAX_ZOOM_RATIO_FRONT;
+    maxZoomRatioVendor = MAX_ZOOM_RATIO_FRONT;
+    stallDurations = AVAILABLE_STALL_DURATIONS;
+    stallDurationsLength = ARRAY_LENGTH(AVAILABLE_STALL_DURATIONS);
+    croppingType = ANDROID_SCALER_CROPPING_TYPE_FREEFORM;
+
+    /* Android Sensor Static Metadata */
+    sensitivityRange[MIN] = 40;
+    sensitivityRange[MAX] = 1250;
+    colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
+    exposureTimeRange[MIN] = 60000L;
+    exposureTimeRange[MAX] = 100000000L;
+    maxFrameDuration = 142857142L;
+    sensorPhysicalSize[WIDTH] = 3.982f;
+    sensorPhysicalSize[HEIGHT] = 2.987f;
+    whiteLevel = 1023;
+    timestampSource = ANDROID_SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME;
+    referenceIlluminant1 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_D65;
+    referenceIlluminant2 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_DAYLIGHT;
+    blackLevelPattern[R] = 0;
+    blackLevelPattern[GR] = 0;
+    blackLevelPattern[GB] = 0;
+    blackLevelPattern[B] = 0;
+    maxAnalogSensitivity = 800;
+    orientation = FRONT_ROTATION;
+    profileHueSatMapDimensions[HUE] = 1;
+    profileHueSatMapDimensions[SATURATION] = 2;
+    profileHueSatMapDimensions[VALUE] = 1;
+    testPatternModes = AVAILABLE_TEST_PATTERN_MODES;
+    testPatternModesLength = ARRAY_LENGTH(AVAILABLE_TEST_PATTERN_MODES);
+
+    /* Android Statistics Static Metadata */
+    faceDetectModes = AVAILABLE_FACE_DETECT_MODES;
+    faceDetectModesLength = ARRAY_LENGTH(AVAILABLE_FACE_DETECT_MODES);
+    histogramBucketCount = 64;
+    maxNumDetectedFaces = 16;
+    maxHistogramCount = 1000;
+    maxSharpnessMapValue = 1000;
+    sharpnessMapSize[0] = 64;
+    sharpnessMapSize[1] = 64;
+    hotPixelMapModes = AVAILABLE_HOT_PIXEL_MAP_MODES;
+    hotPixelMapModesLength = ARRAY_LENGTH(AVAILABLE_HOT_PIXEL_MAP_MODES);
+    lensShadingMapModes = AVAILABLE_LENS_SHADING_MAP_MODES;
+    lensShadingMapModesLength = ARRAY_LENGTH(AVAILABLE_LENS_SHADING_MAP_MODES);
+    shadingAvailableModes = SHADING_AVAILABLE_MODES;
+    shadingAvailableModesLength = ARRAY_LENGTH(SHADING_AVAILABLE_MODES);
+
+    /* Android Tone Map Static Metadata */
+    tonemapCurvePoints = 128;
+    toneMapModes = AVAILABLE_TONE_MAP_MODES;
+    toneMapModesLength = ARRAY_LENGTH(AVAILABLE_TONE_MAP_MODES);
+
+    horizontalViewAngle[SIZE_RATIO_16_9] = 68.0f;
+    horizontalViewAngle[SIZE_RATIO_4_3] = 68.0f;
+    horizontalViewAngle[SIZE_RATIO_1_1] = 53.0f;
+    horizontalViewAngle[SIZE_RATIO_3_2] = 68.0f;
+    horizontalViewAngle[SIZE_RATIO_5_4] = 64.0f;
+    horizontalViewAngle[SIZE_RATIO_5_3] = 67.0f;
+    horizontalViewAngle[SIZE_RATIO_11_9] = 63.0f;
+    verticalViewAngle = 53.0f;
+
+    /* Android Sync Static Metadata */
+    maxLatency = ANDROID_SYNC_MAX_LATENCY_PER_FRAME_CONTROL; //0
+
+    /* END of Camera HAL 3.2 Static Metadatas */
+};
+
 ExynosCameraSensorIMX616Base::ExynosCameraSensorIMX616Base(__unused int sensorId) : ExynosCameraSensorInfoBase()
 {
     maxSensorW = 3264;
