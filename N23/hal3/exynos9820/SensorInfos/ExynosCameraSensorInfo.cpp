@@ -387,10 +387,8 @@ ExynosCameraSensor3J1::ExynosCameraSensor3J1(int sensorId) : ExynosCameraSensor3
 ExynosCameraSensor3M3::ExynosCameraSensor3M3(int sensorId) : ExynosCameraSensor3M3Base(sensorId)
 {
     /* Use ExynosCameraSensorS5K3M3Base Constructor */
-    if (sensorId == SENSOR_NAME_S5K3M5) {
-        /* telephoto */
-        setLensInfo(this, 2.1f, 6.0f, 52, 4.032f, 3.024f);
-    }
+    /* telephoto, f/2.1 on the S5K3M5 (Note10+) and f/2.4 on the S5K3M3 (S10) */
+    setLensInfo(this, sensorId == SENSOR_NAME_S5K3M5 ? 2.1f : 2.4f, 6.0f, 52, 4.032f, 3.024f);
 };
 
 ExynosCameraSensorS5K5F1::ExynosCameraSensorS5K5F1(int sensorId) : ExynosCameraSensorS5K5F1Base(sensorId)
