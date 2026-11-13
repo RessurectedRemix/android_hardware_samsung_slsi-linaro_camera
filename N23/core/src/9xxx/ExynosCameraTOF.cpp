@@ -27,7 +27,8 @@ namespace android {
  * IMX516 (Note10+) in its binned 320x240 mode, IMX316 (S10 5G) in its native 240x180 mode, both with
  * 10um pixels and two taps per pixel
  */
-static const bool TOF_IS_IMX316 = BACK_4_CAMERA_SENSOR_NAME == SENSOR_NAME_IMX316;
+static const bool TOF_IS_IMX316 = BACK_4_CAMERA_SENSOR_NAME == SENSOR_NAME_IMX316 ||
+                                  FRONT_3_CAMERA_SENSOR_NAME == SENSOR_NAME_IMX316;
 static const int32_t TOF_WIDTH = TOF_IS_IMX316 ? 240 : 320;
 static const int32_t TOF_HEIGHT = TOF_IS_IMX316 ? 180 : 240;
 static const float TOF_PIXEL_PITCH_MM = 0.01f;
@@ -42,8 +43,9 @@ static const float TOF_MIN_AMPLITUDE = 20.0f;
 static const int TOF_BUFFERS = 4;
 static const int32_t TOF_MAX_POINTS = TOF_WIDTH * TOF_HEIGHT;
 
-ExynosCameraTOF::ExynosCameraTOF(int serviceCameraId)
+ExynosCameraTOF::ExynosCameraTOF(int serviceCameraId, bool front)
     : m_serviceCameraId(serviceCameraId),
+      m_front(front),
       m_callbackOps(NULL),
       m_defaultSettings(NULL),
       m_calibrated(false)
@@ -51,6 +53,8 @@ ExynosCameraTOF::ExynosCameraTOF(int serviceCameraId)
     m_intrinsics[0] = TOF_WIDTH / 2.0;
     m_intrinsics[1] = TOF_HEIGHT / 2.0;
     m_intrinsics[2] = m_intrinsics[3] = TOF_FOCAL_LENGTH_MM / TOF_PIXEL_PITCH_MM;
+    m_freqHz[0] = TOF_FREQ_HZ[0];
+    m_freqHz[1] = TOF_FREQ_HZ[1];
 }
 
 ExynosCameraTOF::~ExynosCameraTOF()
@@ -60,7 +64,7 @@ ExynosCameraTOF::~ExynosCameraTOF()
     }
 }
 
-status_t ExynosCameraTOF::constructStaticInfo(camera_metadata_t **info)
+status_t ExynosCameraTOF::constructStaticInfo(camera_metadata_t **info, bool front)
 {
     CameraMetadata m;
 
@@ -108,13 +112,16 @@ status_t ExynosCameraTOF::constructStaticInfo(camera_metadata_t **info)
     m.update(ANDROID_SENSOR_INFO_PHYSICAL_SIZE, physicalSize, 2);
     const uint8_t timestampSource = ANDROID_SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME;
     m.update(ANDROID_SENSOR_INFO_TIMESTAMP_SOURCE, &timestampSource, 1);
-    const int32_t orientation = 90;
+    const int32_t orientation = front ? 270 : 90;
     m.update(ANDROID_SENSOR_ORIENTATION, &orientation, 1);
 
-    const uint8_t facing = ANDROID_LENS_FACING_BACK;
+    const uint8_t facing = front ? ANDROID_LENS_FACING_FRONT : ANDROID_LENS_FACING_BACK;
     m.update(ANDROID_LENS_FACING, &facing, 1);
-    m.update(ANDROID_LENS_INFO_AVAILABLE_FOCAL_LENGTHS, &TOF_FOCAL_LENGTH_MM, 1);
-    m.update(ANDROID_LENS_INFO_AVAILABLE_APERTURES, &TOF_APERTURE, 1);
+    /* The lens of the front camera of the S10 5G is f/1.6 with 1.92 mm */
+    const float focalLength = front && TOF_IS_IMX316 ? 1.92f : TOF_FOCAL_LENGTH_MM;
+    const float aperture = front && TOF_IS_IMX316 ? 1.6f : TOF_APERTURE;
+    m.update(ANDROID_LENS_INFO_AVAILABLE_FOCAL_LENGTHS, &focalLength, 1);
+    m.update(ANDROID_LENS_INFO_AVAILABLE_APERTURES, &aperture, 1);
     const float filterDensity = 0.0f;
     m.update(ANDROID_LENS_INFO_AVAILABLE_FILTER_DENSITIES, &filterDensity, 1);
     const uint8_t ois = ANDROID_LENS_OPTICAL_STABILIZATION_MODE_OFF;
@@ -130,7 +137,7 @@ status_t ExynosCameraTOF::constructStaticInfo(camera_metadata_t **info)
     m.update(ANDROID_LENS_POSE_ROTATION, poseRotation, 4);
     const float poseTranslation[] = { 0.0f, 0.0f, 0.0f };
     m.update(ANDROID_LENS_POSE_TRANSLATION, poseTranslation, 3);
-    const float focalLengthPx = TOF_FOCAL_LENGTH_MM / TOF_PIXEL_PITCH_MM;
+    const float focalLengthPx = focalLength / TOF_PIXEL_PITCH_MM;
     const float intrinsics[] = { focalLengthPx, focalLengthPx, TOF_WIDTH / 2.0f, TOF_HEIGHT / 2.0f, 0.0f };
     m.update(ANDROID_LENS_INTRINSIC_CALIBRATION, intrinsics, 5);
     const float distortion[] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
@@ -167,29 +174,52 @@ status_t ExynosCameraTOF::constructStaticInfo(camera_metadata_t **info)
     return (*info != NULL) ? OK : NO_MEMORY;
 }
 
-static void logSysfsValue(const char *name)
+bool ExynosCameraTOF::m_readSysfs(const char *name, char *value, size_t size)
 {
     char path[128];
-    char value[64] = {'\0'};
+    const char *side = m_front ? "front" : "rear";
 
-    snprintf(path, sizeof(path), "/sys/class/camera/rear/%s", name);
+    snprintf(path, sizeof(path), "/sys/class/camera/%s/%s_%s", side, side, name);
     FILE *fp = fopen(path, "r");
     if (fp == NULL) {
         ALOGW("%s: cannot open %s", __FUNCTION__, path);
-        return;
+        return false;
     }
-    if (fgets(value, sizeof(value), fp) != NULL) {
+    value[0] = '\0';
+    if (fgets(value, size, fp) != NULL) {
         size_t length = strlen(value);
         if (length > 0 && value[length - 1] == '\n') value[length - 1] = '\0';
     }
     fclose(fp);
-    ALOGI("%s: %s = %s", __FUNCTION__, name, value);
+    ALOGI("%s: %s = %s", __FUNCTION__, path, value);
+    return true;
+}
+
+/*
+ * The front module runs its high frequency at 80 MHz when its mode is 0xCB46 and the transmit clock of the
+ * kernel moves it to 83.2 MHz in some radio bands. The modes of the rear module all use 100 MHz.
+ */
+void ExynosCameraTOF::m_loadFrequency()
+{
+    char value[64];
+
+    if (!m_front || !TOF_IS_IMX316) return;
+
+    int mode = m_readSysfs("tofcal_uid", value, sizeof(value)) ? atoi(value) : 0;
+    bool tx83 = m_readSysfs("tof_freq", value, sizeof(value)) && atoi(value) == 83;
+
+    if (mode == 0xCB46) {
+        m_freqHz[1] = tx83 ? 83.2e6f : 80.2e6f;
+        m_highModel = 2;
+    } else if (tx83) {
+        m_freqHz[1] = 83.2e6f;
+    }
 }
 
 int ExynosCameraTOF::m_sensorId(int nodeNum, bool leader)
 {
     return ((SENSOR_SCENARIO_VISION << INPUT_SENSOR_SHIFT) & INPUT_SENSOR_MASK) |
-           ((CAMERA_ID_BACK_TOF << INPUT_POSITION_SHIFT) & INPUT_POSITION_MASK) |
+           ((m_cameraId() << INPUT_POSITION_SHIFT) & INPUT_POSITION_MASK) |
            (((nodeNum - FIMC_IS_VIDEO_BAS_NUM) << INPUT_VINDEX_SHIFT) & INPUT_VINDEX_MASK) |
            ((leader << INPUT_LEADER_SHIFT) & INPUT_LEADER_MASK);
 }
@@ -225,7 +255,7 @@ struct MsgPack {
 void ExynosCameraTOF::m_loadCalibration()
 {
     uint8_t data[2048];
-    FILE *fp = fopen("/sys/class/camera/rear/rear_tofcal", "rb");
+    FILE *fp = fopen(m_front ? "/sys/class/camera/front/front_tofcal" : "/sys/class/camera/rear/rear_tofcal", "rb");
     size_t size = fp ? fread(data, 1, sizeof(data), fp) : 0;
     if (fp) fclose(fp);
 
@@ -246,10 +276,10 @@ void ExynosCameraTOF::m_loadCalibration()
                 for (int f = 0, nf = mp.length(); f < nf; f++) {
                     for (uint32_t m = mp.length(); m--;) {
                         int k = (int)mp.number();
-                        if (k == 2 && f < 2) {
+                        if (k == 2 && (f == 0 || f == m_highModel)) {
                             for (uint32_t c = mp.length(), j = 0; j < c; j++) {
                                 double v = mp.number();
-                                if (j == 0) m_phaseOffset[f] = v;
+                                if (j == 0) m_phaseOffset[f == 0 ? 0 : 1] = v;
                             }
                         } else {
                             mp.number();
@@ -276,7 +306,7 @@ void ExynosCameraTOF::m_loadCalibration()
 void ExynosCameraTOF::m_computeDepth(const uint16_t *raw, uint16_t *depth, android_depth_points *points)
 {
     const float c = 299792458.0f;
-    const float range[2] = { c / (2 * TOF_FREQ_HZ[0]), c / (2 * TOF_FREQ_HZ[1]) };
+    const float range[2] = { c / (2 * m_freqHz[0]), c / (2 * m_freqHz[1]) };
     const double fx = m_intrinsics[2], fy = m_intrinsics[3];
 
     if (points != NULL) points->num_points = 0;
@@ -329,8 +359,8 @@ void ExynosCameraTOF::m_computeDepth(const uint16_t *raw, uint16_t *depth, andro
  */
 status_t ExynosCameraTOF::m_captureFrame(uint16_t *dst, android_depth_points *points)
 {
-    const int leaderNum = BACK_TOF_CAMERA_FLITE_NUM;
-    const int bayerNum = getFliteCaptureNodenum(CAMERA_ID_BACK_TOF, leaderNum);
+    const int leaderNum = m_front ? FRONT_TOF_CAMERA_FLITE_NUM : BACK_TOF_CAMERA_FLITE_NUM;
+    const int bayerNum = getFliteCaptureNodenum(m_cameraId(), leaderNum);
     const int format = V4L2_PIX_FMT_SBGGR16;
     const int bayerBytes = getBayerLineSize(TOF_RAW_WIDTH, format) * TOF_RAW_HEIGHT;
     const int leaderBytes = 32 * 64 * 2;
@@ -344,8 +374,8 @@ status_t ExynosCameraTOF::m_captureFrame(uint16_t *dst, android_depth_points *po
     unsigned int bayerBpp[2] = {(unsigned int)getBayerLineSize(TOF_RAW_WIDTH, format), 0};
 
     ion.init(false);
-    leader->create("FLITE", CAMERA_ID_BACK_TOF);
-    bayer->create("BAYER", CAMERA_ID_BACK_TOF);
+    leader->create("FLITE", m_cameraId());
+    bayer->create("BAYER", m_cameraId());
 
     if ((ret = leader->open(leaderNum)) != NO_ERROR || (ret = bayer->open(bayerNum)) != NO_ERROR ||
         (ret = leader->setInput(m_sensorId(leaderNum, true))) != NO_ERROR) goto out;
@@ -408,7 +438,10 @@ status_t ExynosCameraTOF::m_captureFrame(uint16_t *dst, android_depth_points *po
     for (int i = 0; i < TOF_BUFFERS; i++) {
         if ((ret = bayer->polling()) != NO_ERROR || (ret = bayer->getBuffer(&done, &idx)) != NO_ERROR) break;
     }
-    if (ret == NO_ERROR) m_computeDepth((const uint16_t *)done.addr[0], dst, points);
+    if (ret == NO_ERROR) {
+        m_loadFrequency();
+        m_computeDepth((const uint16_t *)done.addr[0], dst, points);
+    }
 
 out:
     if (started) {
@@ -437,14 +470,14 @@ status_t ExynosCameraTOF::m_probeSensor()
     status_t ret = NO_ERROR;
     ExynosCameraNode *node = new ExynosCameraNode();
 
-    ret = node->create("SENSOR", CAMERA_ID_BACK_TOF);
+    ret = node->create("SENSOR", m_cameraId());
     if (ret != NO_ERROR) {
         ALOGE("%s: create failed (%d)", __FUNCTION__, ret);
         delete node;
         return ret;
     }
 
-    int nodeNum = BACK_TOF_CAMERA_FLITE_NUM;
+    int nodeNum = m_front ? FRONT_TOF_CAMERA_FLITE_NUM : BACK_TOF_CAMERA_FLITE_NUM;
     ret = node->open(nodeNum);
     if (ret != NO_ERROR) {
         ALOGE("%s: open(%d) failed (%d)", __FUNCTION__, nodeNum, ret);
@@ -461,10 +494,11 @@ status_t ExynosCameraTOF::m_probeSensor()
         node->getControl(V4L2_CID_IS_G_ACTIVE_CAMERA, &active);
         ALOGI("%s: active camera control = %d", __FUNCTION__, active);
 
-        logSysfsValue("rear_tof_sensorid");
-        logSysfsValue("rear_tofcal_size");
-        logSysfsValue("rear_tofcal_uid");
-        logSysfsValue("rear_tof_check_pd");
+        char value[64];
+        m_readSysfs("tof_sensorid", value, sizeof(value));
+        m_readSysfs("tofcal_size", value, sizeof(value));
+        m_readSysfs("tofcal_uid", value, sizeof(value));
+        m_readSysfs("tof_check_pd", value, sizeof(value));
     }
 
     node->close();
@@ -476,6 +510,7 @@ status_t ExynosCameraTOF::initialize(const camera3_callback_ops_t *callbackOps)
 {
     Mutex::Autolock lock(m_lock);
     m_callbackOps = callbackOps;
+    m_loadFrequency();
     m_loadCalibration();
     m_probeSensor();
     return OK;

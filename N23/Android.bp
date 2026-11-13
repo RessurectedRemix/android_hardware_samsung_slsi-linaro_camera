@@ -63,7 +63,10 @@ cc_defaults {
         any @ flag_val: [ "-DFRONT_2_CAMERA_SENSOR_NAME=" + flag_val ],
         default: [ "-DFRONT_2_CAMERA_SENSOR_NAME=SENSOR_NAME_NOTHING" ],
     }) + select(soong_config_variable("exynos_camera", "front_3_camera_sensor"), {
-        any @ flag_val: [ "-DFRONT_3_CAMERA_SENSOR_NAME=" + flag_val ],
+        any @ flag_val: [
+            "-DFRONT_3_CAMERA_SENSOR_NAME=" + flag_val,
+            "-DCAMERA_OPEN_ID_FRONT_TOF",
+        ],
         default: [ "-DFRONT_3_CAMERA_SENSOR_NAME=SENSOR_NAME_NOTHING" ],
     }) + select(soong_config_variable("exynos_camera", "secure_camera_sensor"), {
         any @ flag_val: [ "-DSECURE_CAMERA_SENSOR_NAME=" + flag_val ],

@@ -31,7 +31,11 @@
 namespace android {
 
 #ifdef USE_TOF_CAMERA
-static int HAL3_tof_device_open(const struct hw_module_t *module, int serviceCameraId,
+static bool HAL3_tof_is_camera(int cameraId)
+{
+    return cameraId == CAMERA_ID_BACK_TOF || cameraId == CAMERA_ID_FRONT_TOF;
+}
+static int HAL3_tof_device_open(const struct hw_module_t *module, int serviceCameraId, bool front,
                                 struct hw_device_t **device);
 static int HAL3_tof_device_close(struct hw_device_t *device);
 static bool HAL3_tof_is_device(const struct hw_device_t *device);
@@ -85,8 +89,8 @@ static int HAL3_camera_device_open(const struct hw_module_t* module,
     }
 
 #ifdef USE_TOF_CAMERA
-    if (camIdInfo.cameraId[MAIN_CAM] == CAMERA_ID_BACK_TOF) {
-        return HAL3_tof_device_open(module, cameraId, device);
+    if (HAL3_tof_is_camera(camIdInfo.cameraId[MAIN_CAM])) {
+        return HAL3_tof_device_open(module, cameraId, camIdInfo.cameraId[MAIN_CAM] == CAMERA_ID_FRONT_TOF, device);
     }
 #endif
 
@@ -664,7 +668,7 @@ static int HAL_getCameraInfo(int serviceCameraId, struct camera_info *info)
     }
 
 #ifdef USE_TOF_CAMERA
-    if (camIdInfo.cameraId[MAIN_CAM] == CAMERA_ID_BACK_TOF) {
+    if (HAL3_tof_is_camera(camIdInfo.cameraId[MAIN_CAM])) {
         return HAL3_tof_get_camera_info(&camIdInfo, info);
     }
 #endif
@@ -1232,10 +1236,10 @@ static bool HAL3_tof_is_device(const struct hw_device_t *device)
     return device != NULL && reinterpret_cast<const camera3_device_t *>(device)->ops == &camera_device_tof_ops;
 }
 
-static int HAL3_tof_device_open(const struct hw_module_t *module, int serviceCameraId,
+static int HAL3_tof_device_open(const struct hw_module_t *module, int serviceCameraId, bool front,
                                 struct hw_device_t **device)
 {
-    int camInfoIndex = CAMERA_INDEX_REAR_TOF;
+    int camInfoIndex = front ? CAMERA_INDEX_FRONT_TOF : CAMERA_INDEX_REAR_TOF;
 
     g_cam_openLock[camInfoIndex].lock();
     if (g_cam_device3[camInfoIndex] != NULL) {
@@ -1256,7 +1260,7 @@ static int HAL3_tof_device_open(const struct hw_module_t *module, int serviceCam
     cameraDevice->common.module = const_cast<hw_module_t *>(module);
     cameraDevice->common.close = HAL3_camera_device_close;
     cameraDevice->ops = &camera_device_tof_ops;
-    cameraDevice->priv = new ExynosCameraTOF(serviceCameraId);
+    cameraDevice->priv = new ExynosCameraTOF(serviceCameraId, front);
 
     g_cam_device3[camInfoIndex] = cameraDevice;
     *device = (hw_device_t *)cameraDevice;
@@ -1268,8 +1272,9 @@ static int HAL3_tof_device_open(const struct hw_module_t *module, int serviceCam
 
 static int HAL3_tof_device_close(struct hw_device_t *device)
 {
-    int camInfoIndex = CAMERA_INDEX_REAR_TOF;
     camera3_device_t *cameraDevice = reinterpret_cast<camera3_device_t *>(device);
+    int camInfoIndex = static_cast<ExynosCameraTOF *>(cameraDevice->priv)->isFront() ? CAMERA_INDEX_FRONT_TOF
+                                                                                    : CAMERA_INDEX_REAR_TOF;
 
     g_cam_openLock[camInfoIndex].lock();
     g_cam_device3[camInfoIndex] = NULL;
@@ -1287,7 +1292,8 @@ static int HAL3_tof_get_camera_info(cameraId_Info *camIdInfo, struct camera_info
     int camInfoIndex = camIdInfo->camInfoIndex;
 
     if (g_cam_info[camInfoIndex] == NULL) {
-        status_t ret = ExynosCameraTOF::constructStaticInfo(&g_cam_info[camInfoIndex]);
+        status_t ret = ExynosCameraTOF::constructStaticInfo(&g_cam_info[camInfoIndex],
+                                                           camIdInfo->cameraId[MAIN_CAM] == CAMERA_ID_FRONT_TOF);
         if (ret != NO_ERROR) {
             ALOGE("ERR(%s[%d]):failed to construct the static information of the ToF camera", __FUNCTION__, __LINE__);
             return BAD_VALUE;
