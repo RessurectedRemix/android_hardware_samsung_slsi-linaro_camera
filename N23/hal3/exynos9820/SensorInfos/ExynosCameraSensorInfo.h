@@ -67,6 +67,11 @@ public:
     ExynosCameraSensorIMX576(int sensorId);
 };
 
+struct ExynosCameraSensorIMX616 : public ExynosCameraSensorIMX616Base {
+public:
+    ExynosCameraSensorIMX616(int sensorId);
+};
+
 struct ExynosCameraSensorIMX682 : public ExynosCameraSensorIMX682Base {
 public:
     ExynosCameraSensorIMX682(int sensorId);
