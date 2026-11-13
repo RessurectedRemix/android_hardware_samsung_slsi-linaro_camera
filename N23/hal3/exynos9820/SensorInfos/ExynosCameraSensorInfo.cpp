@@ -270,8 +270,10 @@ struct ExynosCameraSensorInfoBase *createExynosCameraSensorInfo(int cameraId, __
         sensorInfo = new ExynosCameraSensorGC5035(sensorId);
         snprintf(sensorInfo->name, sizeof(sensorInfo->name), "GC5035");
         /* The fourth rear camera is the macro, the second one the depth camera */
-        if (cameraId == CAMERA_ID_BACK_4)
-            setLensInfo(sensorInfo, 2.4f, 2.13f, 30, 2.885f, 1.164f);
+        if (cameraId == CAMERA_ID_BACK_4) {
+            setLensInfo(sensorInfo, 2.4f, 2.13f, 30, 2.88511992f, 1.16384006f);
+            sensorInfo->flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_TRUE;
+        }
         break;
     case SENSOR_NAME_S5K3L6:
         sensorInfo = new ExynosCameraSensor3L6(sensorId);
@@ -401,7 +403,7 @@ ExynosCameraSensorGC5035::ExynosCameraSensorGC5035(int sensorId) : ExynosCameraS
 {
     /* Use ExynosCameraSensorGC5035Base Constructor */
     /* Lens data as reported by the stock HAL of the F62 */
-    setLensInfo(this, 2.4f, 1.95f, 18, 3.651f, 2.738f);
+    setLensInfo(this, 2.4f, 1.95f, 18, 3.65111065f, 2.73833275f);
 };
 
 ExynosCameraSensor3L6::ExynosCameraSensor3L6(int sensorId) : ExynosCameraSensor3L6Base(sensorId)

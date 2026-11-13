@@ -3590,6 +3590,7 @@ ExynosCameraSensorGC5035Base::ExynosCameraSensorGC5035Base(__unused int sensorId
     pictureSizeLutMax           = sizeof(PICTURE_SIZE_LUT_GC5035)                   / (sizeof(int) * SIZE_OF_LUT);
     pictureFullSizeLutMax       = sizeof(PICTURE_FULL_SIZE_LUT_GC5035)              / (sizeof(int) * SIZE_OF_LUT);
     videoSizeLutMax             = sizeof(VIDEO_SIZE_LUT_GC5035)                     / (sizeof(int) * SIZE_OF_LUT);
+    videoSizeLutHighSpeed60Max  = sizeof(VIDEO_SIZE_LUT_GC5035) / (sizeof(int) * SIZE_OF_LUT);
     videoSizeLutHighSpeed120Max = sizeof(VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_GC5035)   / (sizeof(int) * SIZE_OF_LUT);
     videoSizeLutHighSpeed240Max = sizeof(VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_GC5035)   / (sizeof(int) * SIZE_OF_LUT);
     vtcallSizeLutMax            = sizeof(VTCALL_SIZE_LUT_GC5035)                    / (sizeof(int) * SIZE_OF_LUT);
@@ -3601,6 +3602,7 @@ ExynosCameraSensorGC5035Base::ExynosCameraSensorGC5035Base(__unused int sensorId
     pictureSizeLut              = PICTURE_SIZE_LUT_GC5035;
     pictureFullSizeLut          = PICTURE_FULL_SIZE_LUT_GC5035;
     videoSizeLut                = VIDEO_SIZE_LUT_GC5035;
+    videoSizeLutHighSpeed60     = VIDEO_SIZE_LUT_GC5035;
     videoSizeLutHighSpeed120    = VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_GC5035;
     videoSizeLutHighSpeed240    = VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_GC5035;
     vtcallSizeLut               = VTCALL_SIZE_LUT_GC5035;
@@ -3671,7 +3673,7 @@ ExynosCameraSensorGC5035Base::ExynosCameraSensorGC5035Base(__unused int sensorId
     controlModesLength = ARRAY_LENGTH(AVAILABLE_CONTROL_MODES);
     max3aRegions[AE] = 1;
     max3aRegions[AWB] = 1;
-    max3aRegions[AF] = 1;
+    max3aRegions[AF] = 0;
     sceneModeOverrides = SCENE_MODE_OVERRIDES;
     aeLockAvailable = ANDROID_CONTROL_AE_LOCK_AVAILABLE_TRUE;
     awbLockAvailable = ANDROID_CONTROL_AWB_LOCK_AVAILABLE_TRUE;
@@ -3706,8 +3708,8 @@ ExynosCameraSensorGC5035Base::ExynosCameraSensorGC5035Base(__unused int sensorId
     filterDensity = 0.0f;
     focalLength = 2.92f;
     focalLengthIn35mmLength = 25;
-    hyperFocalDistance = 1.0f / 3.6f;
-    minimumFocusDistance = 1.0f / 0.1f;
+    hyperFocalDistance = 0.0f;
+    minimumFocusDistance = 0.0f;
     if (minimumFocusDistance > 0.0f) {
         afModes = AVAILABLE_AF_MODES;
         afModesLength = ARRAY_LENGTH(AVAILABLE_AF_MODES);
@@ -3748,10 +3750,10 @@ ExynosCameraSensorGC5035Base::ExynosCameraSensorGC5035Base(__unused int sensorId
     croppingType = ANDROID_SCALER_CROPPING_TYPE_FREEFORM;
 
     /* Android Sensor Static Metadata */
-    sensitivityRange[MIN] = 40;
-    sensitivityRange[MAX] = 1250;
+    sensitivityRange[MIN] = 50;
+    sensitivityRange[MAX] = 3200;
     colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
-    exposureTimeRange[MIN] = 60000L;
+    exposureTimeRange[MIN] = 42000L;
     exposureTimeRange[MAX] = 100000000L;
     maxFrameDuration = 142857142L;
     sensorPhysicalSize[WIDTH] = 3.982f;
@@ -3759,13 +3761,17 @@ ExynosCameraSensorGC5035Base::ExynosCameraSensorGC5035Base(__unused int sensorId
     whiteLevel = 1023;
     timestampSource = ANDROID_SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME;
     referenceIlluminant1 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_D65;
-    referenceIlluminant2 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_DAYLIGHT;
+    referenceIlluminant2 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_STANDARD_A;
+    colorTransformMatrix1 = COLOR_MATRIX1_GC5035_3X3;
+    colorTransformMatrix2 = COLOR_MATRIX2_GC5035_3X3;
+    forwardMatrix1 = FORWARD_MATRIX1_GC5035_3X3;
+    forwardMatrix2 = FORWARD_MATRIX2_GC5035_3X3;
     blackLevelPattern[R] = 0;
     blackLevelPattern[GR] = 0;
     blackLevelPattern[GB] = 0;
     blackLevelPattern[B] = 0;
     maxAnalogSensitivity = 800;
-    orientation = FRONT_ROTATION;
+    orientation = BACK_ROTATION;
     profileHueSatMapDimensions[HUE] = 1;
     profileHueSatMapDimensions[SATURATION] = 2;
     profileHueSatMapDimensions[VALUE] = 1;
