@@ -3342,6 +3342,7 @@ ExynosCameraSensor3L6Base::ExynosCameraSensor3L6Base(__unused int sensorId) : Ex
     pictureSizeLutMax           = sizeof(PICTURE_SIZE_LUT_3L6)                   / (sizeof(int) * SIZE_OF_LUT);
     pictureFullSizeLutMax       = sizeof(PICTURE_FULL_SIZE_LUT_3L6)              / (sizeof(int) * SIZE_OF_LUT);
     videoSizeLutMax             = sizeof(VIDEO_SIZE_LUT_3L6)                     / (sizeof(int) * SIZE_OF_LUT);
+    videoSizeLutHighSpeed60Max  = sizeof(VIDEO_SIZE_LUT_3L6) / (sizeof(int) * SIZE_OF_LUT);
     videoSizeLutHighSpeed120Max = sizeof(VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_3L6)   / (sizeof(int) * SIZE_OF_LUT);
     videoSizeLutHighSpeed240Max = sizeof(VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_3L6)   / (sizeof(int) * SIZE_OF_LUT);
     vtcallSizeLutMax            = sizeof(VTCALL_SIZE_LUT_3L6)                    / (sizeof(int) * SIZE_OF_LUT);
@@ -3353,6 +3354,7 @@ ExynosCameraSensor3L6Base::ExynosCameraSensor3L6Base(__unused int sensorId) : Ex
     pictureSizeLut              = PICTURE_SIZE_LUT_3L6;
     pictureFullSizeLut          = PICTURE_FULL_SIZE_LUT_3L6;
     videoSizeLut                = VIDEO_SIZE_LUT_3L6;
+    videoSizeLutHighSpeed60     = VIDEO_SIZE_LUT_3L6;
     videoSizeLutHighSpeed120    = VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_3L6;
     videoSizeLutHighSpeed240    = VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_3L6;
     vtcallSizeLut               = VTCALL_SIZE_LUT_3L6;
@@ -3423,7 +3425,7 @@ ExynosCameraSensor3L6Base::ExynosCameraSensor3L6Base(__unused int sensorId) : Ex
     controlModesLength = ARRAY_LENGTH(AVAILABLE_CONTROL_MODES);
     max3aRegions[AE] = 1;
     max3aRegions[AWB] = 1;
-    max3aRegions[AF] = 1;
+    max3aRegions[AF] = 0;
     sceneModeOverrides = SCENE_MODE_OVERRIDES;
     aeLockAvailable = ANDROID_CONTROL_AE_LOCK_AVAILABLE_TRUE;
     awbLockAvailable = ANDROID_CONTROL_AWB_LOCK_AVAILABLE_TRUE;
@@ -3459,7 +3461,7 @@ ExynosCameraSensor3L6Base::ExynosCameraSensor3L6Base(__unused int sensorId) : Ex
     focalLength = 2.92f;
     focalLengthIn35mmLength = 25;
     hyperFocalDistance = 1.0f / 3.6f;
-    minimumFocusDistance = 1.0f / 0.1f;
+    minimumFocusDistance = 0.0f;
     if (minimumFocusDistance > 0.0f) {
         afModes = AVAILABLE_AF_MODES;
         afModesLength = ARRAY_LENGTH(AVAILABLE_AF_MODES);
@@ -3476,8 +3478,8 @@ ExynosCameraSensor3L6Base::ExynosCameraSensor3L6Base(__unused int sensorId) : Ex
     lensPosition[X_3D] = 20.0f;
     lensPosition[Y_3D] = 20.0f;
     lensPosition[Z_3D] = 0.0f;
-    opticalStabilization = AVAILABLE_OPTICAL_STABILIZATION;
-    opticalStabilizationLength = ARRAY_LENGTH(AVAILABLE_OPTICAL_STABILIZATION);
+    opticalStabilization = AVAILABLE_OPTICAL_STABILIZATION_BACK;
+    opticalStabilizationLength = ARRAY_LENGTH(AVAILABLE_OPTICAL_STABILIZATION_BACK);
 
     /* Android Noise Reduction Static Metadata */
     noiseReductionModes = AVAILABLE_NOISE_REDUCTION_MODES;
@@ -3493,17 +3495,17 @@ ExynosCameraSensor3L6Base::ExynosCameraSensor3L6Base(__unused int sensorId) : Ex
 
     /* Android Scaler Static Metadata */
     zoomSupport = true;
-    maxZoomRatio = MAX_ZOOM_RATIO_FRONT;
-    maxZoomRatioVendor = MAX_ZOOM_RATIO_FRONT;
+    maxZoomRatio = MAX_ZOOM_RATIO;
+    maxZoomRatioVendor = MAX_ZOOM_RATIO_VENDOR;
     stallDurations = AVAILABLE_STALL_DURATIONS;
     stallDurationsLength = ARRAY_LENGTH(AVAILABLE_STALL_DURATIONS);
     croppingType = ANDROID_SCALER_CROPPING_TYPE_FREEFORM;
 
     /* Android Sensor Static Metadata */
-    sensitivityRange[MIN] = 40;
-    sensitivityRange[MAX] = 1250;
-    colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_RGGB;
-    exposureTimeRange[MIN] = 60000L;
+    sensitivityRange[MIN] = 50;
+    sensitivityRange[MAX] = 3200;
+    colorFilterArrangement = ANDROID_SENSOR_INFO_COLOR_FILTER_ARRANGEMENT_GRBG;
+    exposureTimeRange[MIN] = 42000L;
     exposureTimeRange[MAX] = 100000000L;
     maxFrameDuration = 142857142L;
     sensorPhysicalSize[WIDTH] = 3.982f;
@@ -3511,13 +3513,17 @@ ExynosCameraSensor3L6Base::ExynosCameraSensor3L6Base(__unused int sensorId) : Ex
     whiteLevel = 1023;
     timestampSource = ANDROID_SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME;
     referenceIlluminant1 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_D65;
-    referenceIlluminant2 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_DAYLIGHT;
+    referenceIlluminant2 = ANDROID_SENSOR_REFERENCE_ILLUMINANT1_STANDARD_A;
+    colorTransformMatrix1 = COLOR_MATRIX1_3L6_3X3;
+    colorTransformMatrix2 = COLOR_MATRIX2_3L6_3X3;
+    forwardMatrix1 = FORWARD_MATRIX1_3L6_3X3;
+    forwardMatrix2 = FORWARD_MATRIX2_3L6_3X3;
     blackLevelPattern[R] = 0;
     blackLevelPattern[GR] = 0;
     blackLevelPattern[GB] = 0;
     blackLevelPattern[B] = 0;
-    maxAnalogSensitivity = 800;
-    orientation = FRONT_ROTATION;
+    maxAnalogSensitivity = 640;
+    orientation = BACK_ROTATION;
     profileHueSatMapDimensions[HUE] = 1;
     profileHueSatMapDimensions[SATURATION] = 2;
     profileHueSatMapDimensions[VALUE] = 1;
