@@ -15,10 +15,6 @@
 
 namespace android {
 
-#define TOF_DEFAULT_CX 160.0
-#define TOF_DEFAULT_CY 120.0
-#define TOF_DEFAULT_F 272.0
-
 using ::android::hardware::camera::common::V1_0::helper::CameraMetadata;
 
 /*
@@ -54,7 +50,7 @@ private:
     Mutex m_lock;
     bool m_calibrated;
     float m_phaseOffset[2] = { 0, 0 };
-    double m_intrinsics[4] = { TOF_DEFAULT_CX, TOF_DEFAULT_CY, TOF_DEFAULT_F, TOF_DEFAULT_F };
+    double m_intrinsics[4]; /* cx, cy, fx, fy */
 };
 
 }; /* namespace android */

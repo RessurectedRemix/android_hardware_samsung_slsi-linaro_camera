@@ -23,17 +23,21 @@
 
 namespace android {
 
-/* IMX516 in its binned 320x240 mode: 10um pixels, two taps per pixel */
-static const int32_t TOF_WIDTH = 320;
-static const int32_t TOF_HEIGHT = 240;
+/*
+ * IMX516 (Note10+) in its binned 320x240 mode, IMX316 (S10 5G) in its native 240x180 mode, both with
+ * 10um pixels and two taps per pixel
+ */
+static const bool TOF_IS_IMX316 = BACK_4_CAMERA_SENSOR_NAME == SENSOR_NAME_IMX316;
+static const int32_t TOF_WIDTH = TOF_IS_IMX316 ? 240 : 320;
+static const int32_t TOF_HEIGHT = TOF_IS_IMX316 ? 180 : 240;
 static const float TOF_PIXEL_PITCH_MM = 0.01f;
-static const float TOF_FOCAL_LENGTH_MM = 2.72f;
-static const float TOF_APERTURE = 1.4f;
+static const float TOF_FOCAL_LENGTH_MM = TOF_IS_IMX316 ? 2.03f : 2.72f;
+static const float TOF_APERTURE = TOF_IS_IMX316 ? 1.2f : 1.4f;
 static const int64_t TOF_FRAME_DURATION_NS = 33333333;
-/* A frame holds 8 subframes: four phases at 20.15 MHz, then four at 100.75 MHz */
+/* A frame holds 8 subframes: four phases at the low frequency, then four at the high one */
 static const int TOF_RAW_WIDTH = TOF_WIDTH * 2;
 static const int TOF_RAW_HEIGHT = TOF_HEIGHT * 8;
-static const float TOF_FREQ_HZ[2] = { 20.15e6f, 100.75e6f };
+static const float TOF_FREQ_HZ[2] = { TOF_IS_IMX316 ? 20.0e6f : 20.15e6f, TOF_IS_IMX316 ? 100.0e6f : 100.75e6f };
 static const float TOF_MIN_AMPLITUDE = 20.0f;
 static const int TOF_BUFFERS = 4;
 static const int32_t TOF_MAX_POINTS = TOF_WIDTH * TOF_HEIGHT;
@@ -44,6 +48,9 @@ ExynosCameraTOF::ExynosCameraTOF(int serviceCameraId)
       m_defaultSettings(NULL),
       m_calibrated(false)
 {
+    m_intrinsics[0] = TOF_WIDTH / 2.0;
+    m_intrinsics[1] = TOF_HEIGHT / 2.0;
+    m_intrinsics[2] = m_intrinsics[3] = TOF_FOCAL_LENGTH_MM / TOF_PIXEL_PITCH_MM;
 }
 
 ExynosCameraTOF::~ExynosCameraTOF()
@@ -229,10 +236,10 @@ void ExynosCameraTOF::m_loadCalibration()
         MsgPack mp = { data + i + 6, data + i + 6 + length };
         for (uint32_t n = mp.length(); n--;) {
             int key = (int)mp.number();
-            if (key == 8) { /* intrinsics of the full 640x480 sensor: cx, cy, fx, fy */
+            if (key == 8) { /* intrinsics of the full sensor, the IMX516 has 640x480 pixels: cx, cy, fx, fy */
                 for (uint32_t m = mp.length(); m--;) {
                     int k = (int)mp.number();
-                    double v = mp.number() / 2;
+                    double v = mp.number() / (TOF_IS_IMX316 ? 1 : 2);
                     if (k >= 9 && k <= 12) m_intrinsics[k - 9] = v;
                 }
             } else if (key == 22) { /* per frequency phase offset model, the first term is the constant */
