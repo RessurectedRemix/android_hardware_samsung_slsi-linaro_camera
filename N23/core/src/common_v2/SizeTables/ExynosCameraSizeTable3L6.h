@@ -55,8 +55,8 @@ static int PREVIEW_SIZE_LUT_3L6[][SIZE_OF_LUT] =
 
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-     (4000 + 0) ,(2256 + 0),   /* [sensor ] */
-      4000      , 2256      ,   /* [bns    ] */
+     (4000 + 0) ,(3000 + 0),   /* [sensor ] */
+      4000      , 3000      ,   /* [bns    ] */
       4000      , 2256      ,   /* [bcrop  ] */
       2688      , 1512      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
@@ -119,8 +119,8 @@ static int PREVIEW_SIZE_LUT_3L6[][SIZE_OF_LUT] =
     },
     /* 18.5:9 (Single, Dual) */
     { SIZE_RATIO_18P5_9,
-     (4000 + 0) ,(2256 + 0),   /* [sensor ] */
-      4000      , 2256      ,   /* [bns    ] */
+     (4000 + 0) ,(3000 + 0),   /* [sensor ] */
+      4000      , 3000      ,   /* [bns    ] */
       4000      , 1946      ,   /* [bcrop  ] */
       2688      , 1306      ,   /* [bds    ] */
       2224      , 1080      ,   /* [target ] */
@@ -135,8 +135,8 @@ static int PREVIEW_SIZE_LUT_3L6_BNS[][SIZE_OF_LUT] =
 
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-     (4000 + 0) ,(2256 + 0),   /* [sensor ] */
-      4000      , 2256      ,   /* [bns    ] */
+     (4000 + 0) ,(3000 + 0),   /* [sensor ] */
+      4000      , 3000      ,   /* [bns    ] */
       4000      , 2256      ,   /* [bcrop  ] */
       1920      , 1080      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
@@ -199,8 +199,8 @@ static int PREVIEW_SIZE_LUT_3L6_BNS[][SIZE_OF_LUT] =
     },
     /* 18.5:9 (Single, Dual) */
     { SIZE_RATIO_18P5_9,
-     (4000 + 0) ,(2256 + 0),   /* [sensor ] */
-      4000      , 2256      ,   /* [bns    ] */
+     (4000 + 0) ,(3000 + 0),   /* [sensor ] */
+      4000      , 3000      ,   /* [bns    ] */
       4000      , 1946      ,   /* [bcrop  ] */
       2224      , 1080      ,   /* [bds    ] */
       2224      , 1080      ,   /* [target ] */
@@ -215,11 +215,11 @@ static int PICTURE_SIZE_LUT_3L6[][SIZE_OF_LUT] =
 
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-     (4000 + 0) ,(2256 + 0),   /* [sensor ] */
-      4000      , 2256      ,   /* [bns    ] */
+     (4000 + 0) ,(3000 + 0),   /* [sensor ] */
+      4000      , 3000      ,   /* [bns    ] */
       4000      , 2256      ,   /* [bcrop  ] */
       4000      , 2256      ,   /* [bds    ] */
-      4032      , 2268      ,   /* [target ] */
+      4000      , 2256      ,   /* [target ] */
     },
     /* 4:3 (Single, Dual) */
     { SIZE_RATIO_4_3,
@@ -227,7 +227,7 @@ static int PICTURE_SIZE_LUT_3L6[][SIZE_OF_LUT] =
       4000      , 3000      ,   /* [bns    ] */
       4000      , 3000      ,   /* [bcrop  ] */
       4000      , 3000      ,   /* [bds    ] */
-      4032      , 3024      ,   /* [target ] */
+      4000      , 3000      ,   /* [target ] */
     },
     /* 1:1 (Single, Dual) */
     { SIZE_RATIO_1_1,
@@ -235,15 +235,15 @@ static int PICTURE_SIZE_LUT_3L6[][SIZE_OF_LUT] =
       4000      , 3000      ,   /* [bns    ] */
       3000      , 3000      ,   /* [bcrop  ] */
       3000      , 3000      ,   /* [bds    ] */
-      3024      , 3024      ,   /* [target ] */
+      3000      , 3000      ,   /* [target ] */
     },
     /* 18.5:9 (Single, Dual) */
     { SIZE_RATIO_18P5_9,
-     (4000 + 0) ,(2256 + 0),   /* [sensor ] */
-      4000      , 2256      ,   /* [bns    ] */
+     (4000 + 0) ,(3000 + 0),   /* [sensor ] */
+      4000      , 3000      ,   /* [bns    ] */
       4000      , 1946      ,   /* [bcrop  ] */
       4000      , 1946      ,   /* [bds    ] */
-      4032      , 1960      ,   /* [target ] */
+      4000      , 1946      ,   /* [target ] */
     },
 };
 
@@ -255,8 +255,8 @@ static int VIDEO_SIZE_LUT_3L6[][SIZE_OF_LUT] =
 
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-     (4000 + 0) ,(2256 + 0),   /* [sensor ] */
-      4000      , 2256      ,   /* [bns    ] */
+     (4000 + 0) ,(3000 + 0),   /* [sensor ] */
+      4000      , 3000      ,   /* [bns    ] */
       4000      , 2256      ,   /* [bcrop  ] */
       2688      , 1512      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
@@ -319,8 +319,8 @@ static int VIDEO_SIZE_LUT_3L6[][SIZE_OF_LUT] =
     },
     /* 18.5:9 (Single, Dual) */
     { SIZE_RATIO_18P5_9,
-     (4000 + 0) ,(2256 + 0),   /* [sensor ] */
-      4000      , 2256      ,   /* [bns    ] */
+     (4000 + 0) ,(3000 + 0),   /* [sensor ] */
+      4000      , 3000      ,   /* [bns    ] */
       4000      , 1946      ,   /* [bcrop  ] */
       2688      , 1306      ,   /* [bds    ] */
       2224      , 1080      ,   /* [target ] */
@@ -431,8 +431,8 @@ static int VTCALL_SIZE_LUT_3L6[][SIZE_OF_LUT] =
 
     /* 16:9 (VT_Call) */
     { SIZE_RATIO_16_9,
-     (4000 + 0) ,(2256 + 0),   /* [sensor ] */
-      4000      , 2256      ,   /* [bns    ] */
+     (4000 + 0) ,(3000 + 0),   /* [sensor ] */
+      4000      , 3000      ,   /* [bns    ] */
       4000      , 2256      ,   /* [bcrop  ] */
       1920      , 1080      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
@@ -495,8 +495,8 @@ static int PREVIEW_FULL_SIZE_LUT_3L6[][SIZE_OF_LUT] =
 
     /* 16:9 (Single) */
     { SIZE_RATIO_16_9,
-     (4000 + 0) ,(2256 + 0),   /* [sensor ] */
-      4000      , 2256      ,   /* [bns    ] */
+     (4000 + 0) ,(3000 + 0),   /* [sensor ] */
+      4000      , 3000      ,   /* [bns    ] */
       4000      , 2256      ,   /* [bcrop  ] */
       2688      , 2016      ,   /* [bds    ] */
       1440      , 1080      ,   /* [target ] */
@@ -567,11 +567,11 @@ static int PICTURE_FULL_SIZE_LUT_3L6[][SIZE_OF_LUT] =
 
     /* 16:9 (Single) */
     { SIZE_RATIO_16_9,
-     (4000 + 0) ,(2256 + 0),   /* [sensor ] */
-      4000      , 2256      ,   /* [bns    ] */
+     (4000 + 0) ,(3000 + 0),   /* [sensor ] */
+      4000      , 3000      ,   /* [bns    ] */
       4000      , 2256      ,   /* [bcrop  ] */
       4000      , 2256      ,   /* [bds    ] */
-      4032      , 3024      ,   /* [target ] */
+      4000      , 2256      ,   /* [target ] */
     },
     /* 4:3 (Single) */
     { SIZE_RATIO_4_3,
@@ -579,7 +579,7 @@ static int PICTURE_FULL_SIZE_LUT_3L6[][SIZE_OF_LUT] =
       4000      , 3000      ,   /* [bns    ] */
       4000      , 3000      ,   /* [bcrop  ] */
       4000      , 3000      ,   /* [bds    ] */
-      4032      , 3024      ,   /* [target ] */
+      4000      , 3000      ,   /* [target ] */
     },
     /* 1:1 (Single, Dual) */
     { SIZE_RATIO_1_1,
@@ -587,7 +587,7 @@ static int PICTURE_FULL_SIZE_LUT_3L6[][SIZE_OF_LUT] =
       4000      , 3000      ,   /* [bns    ] */
       3000      , 3000      ,   /* [bcrop  ] */
       3000      , 3000      ,   /* [bds    ] */
-      4032      , 3024      ,   /* [target ] */
+      3000      , 3000      ,   /* [target ] */
     },
     /* 3:2 (Single) */
     { SIZE_RATIO_3_2,
@@ -595,7 +595,7 @@ static int PICTURE_FULL_SIZE_LUT_3L6[][SIZE_OF_LUT] =
       4000      , 3000      ,   /* [bns    ] */
       4000      , 2666      ,   /* [bcrop  ] */
       4000      , 2666      ,   /* [bds    ] */
-      4032      , 3024      ,   /* [target ] */
+      4000      , 2666      ,   /* [target ] */
     },
     /* 5:4 (Single) */
     { SIZE_RATIO_5_4,
@@ -603,7 +603,7 @@ static int PICTURE_FULL_SIZE_LUT_3L6[][SIZE_OF_LUT] =
       4000      , 3000      ,   /* [bns    ] */
       3750      , 3000      ,   /* [bcrop  ] */
       3750      , 3000      ,   /* [bds    ] */
-      4032      , 3024      ,   /* [target ] */
+      3750      , 3000      ,   /* [target ] */
     },
     /* 5:3 (Single) */
     { SIZE_RATIO_5_3,
@@ -611,7 +611,7 @@ static int PICTURE_FULL_SIZE_LUT_3L6[][SIZE_OF_LUT] =
       4000      , 3000      ,   /* [bns    ] */
       4000      , 2400      ,   /* [bcrop  ] */
       4000      , 2400      ,   /* [bds    ] */
-      4032      , 3024      ,   /* [target ] */
+      4000      , 2400      ,   /* [target ] */
     },
     /* 11:9 (Single) */
     { SIZE_RATIO_11_9,
@@ -619,7 +619,7 @@ static int PICTURE_FULL_SIZE_LUT_3L6[][SIZE_OF_LUT] =
       4000      , 3000      ,   /* [bns    ] */
       3666      , 3000      ,   /* [bcrop  ] */
       3666      , 3000      ,   /* [bds    ] */
-      4032      , 3024      ,   /* [target ] */
+      3666      , 3000      ,   /* [target ] */
     },
     /* Dummy (not used) */
     { SIZE_RATIO_9_16,
@@ -627,7 +627,7 @@ static int PICTURE_FULL_SIZE_LUT_3L6[][SIZE_OF_LUT] =
       4000      , 3000      ,   /* [bns    ] */
       1688      , 3000      ,   /* [bcrop  ] */
       1688      , 3000      ,   /* [bds    ] */
-      4032      , 3024      ,   /* [target ] */
+      1688      , 3000      ,   /* [target ] */
     },
 };
 
