@@ -53,8 +53,8 @@ static int PREVIEW_SIZE_LUT_IMX616[][SIZE_OF_LUT] =
 
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-      3264      , 1836      ,   /* [sensor ] */
-      3264      , 1836      ,   /* [bns    ] */
+      3264      , 2448      ,   /* [sensor ] */
+      3264      , 2448      ,   /* [bns    ] */
       3264      , 1836      ,   /* [bcrop  ] */
       2644      , 1488      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
@@ -109,8 +109,8 @@ static int PREVIEW_SIZE_LUT_IMX616[][SIZE_OF_LUT] =
     },
     /*	18.5:9 (Single) */
     { SIZE_RATIO_18P5_9,
-      3264      , 1836      ,   /* [sensor ] */
-      3264      , 1836      ,   /* [bns    ] */
+      3264      , 2448      ,   /* [sensor ] */
+      3264      , 2448      ,   /* [bns    ] */
       3264      , 1588      ,   /* [bcrop  ] */
       2644      , 1284      ,   /* [bds    ] */
       2224      , 1080      ,   /* [target ] */
@@ -125,8 +125,8 @@ static int DUAL_PREVIEW_SIZE_LUT_IMX616[][SIZE_OF_LUT] =
 
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-      3264      , 1836      ,   /* [sensor ] */
-      3264      , 1836      ,   /* [bns    ] */
+      3264      , 2448      ,   /* [sensor ] */
+      3264      , 2448      ,   /* [bns    ] */
       3264      , 1836      ,   /* [bcrop  ] */
       2644      , 1488      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
@@ -181,8 +181,8 @@ static int DUAL_PREVIEW_SIZE_LUT_IMX616[][SIZE_OF_LUT] =
     },
     /*	18.5:9 (Single) */
     { SIZE_RATIO_18P5_9,
-      3264      , 1836      ,   /* [sensor ] */
-      3264      , 1836      ,   /* [bns    ] */
+      3264      , 2448      ,   /* [sensor ] */
+      3264      , 2448      ,   /* [bns    ] */
       3264      , 1588      ,   /* [bcrop  ] */
       2644      , 1284      ,   /* [bds    ] */
       2224      , 1080      ,   /* [target ] */
@@ -192,8 +192,8 @@ static int DUAL_PREVIEW_SIZE_LUT_IMX616[][SIZE_OF_LUT] =
 static int PICTURE_SIZE_LUT_IMX616[][SIZE_OF_LUT] =
 {
     { SIZE_RATIO_16_9,
-      3264      , 1836      ,   /* [sensor ] */
-      3264      , 1836      ,   /* [bns    ] */
+      3264      , 2448      ,   /* [sensor ] */
+      3264      , 2448      ,   /* [bns    ] */
       3264      , 1836      ,   /* [bcrop  ] */
       3264      , 1836      ,   /* [bds    ] */
       3264      , 1836      ,   /* [target ] */
@@ -248,8 +248,8 @@ static int PICTURE_SIZE_LUT_IMX616[][SIZE_OF_LUT] =
     },
     /* 18.5:9 (Single) */
     { SIZE_RATIO_18P5_9,
-      3264      , 1836      ,   /* [sensor ] */
-      3264      , 1836      ,   /* [bns    ] */
+      3264      , 2448      ,   /* [sensor ] */
+      3264      , 2448      ,   /* [bns    ] */
       3264      , 1588      ,   /* [bcrop  ] */
       3264      , 1588      ,   /* [bds    ] */
       3264      , 1588      ,   /* [target ] */
@@ -260,8 +260,8 @@ static int VIDEO_SIZE_LUT_IMX616[][SIZE_OF_LUT] =
 {
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-      3264      , 1836      ,   /* [sensor ] */
-      3264      , 1836      ,   /* [bns    ] */
+      3264      , 2448      ,   /* [sensor ] */
+      3264      , 2448      ,   /* [bns    ] */
       3264      , 1836      ,   /* [bcrop  ] */
       1920      , 1080      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
@@ -316,8 +316,8 @@ static int VIDEO_SIZE_LUT_IMX616[][SIZE_OF_LUT] =
     },
     /*	18.5:9 (Single) */
     { SIZE_RATIO_18P5_9,
-      3264      , 1836      ,   /* [sensor ] */
-      3264      , 1836      ,   /* [bns    ] */
+      3264      , 2448      ,   /* [sensor ] */
+      3264      , 2448      ,   /* [bns    ] */
       3264      , 1588      ,   /* [bcrop  ] */
       2224      , 1080      ,   /* [bds    ] */
       2224      , 1080      ,   /* [target ] */
@@ -360,8 +360,8 @@ static int PREVIEW_FULL_SIZE_LUT_IMX616[][SIZE_OF_LUT] =
 {
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-      3264      , 1836      ,   /* [sensor ] */
-      3264      , 1836      ,   /* [bns    ] */
+      3264      , 2448      ,   /* [sensor ] */
+      3264      , 2448      ,   /* [bns    ] */
       3264      , 1836      ,   /* [bcrop  ] */
       2644      , 1488      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
@@ -420,8 +420,8 @@ static int PICTURE_FULL_SIZE_LUT_IMX616[][SIZE_OF_LUT] =
 {
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-      3264      , 1836      ,   /* [sensor ] */
-      3264      , 1836      ,   /* [bns    ] */
+      3264      , 2448      ,   /* [sensor ] */
+      3264      , 2448      ,   /* [bns    ] */
       3264      , 1836      ,   /* [bcrop  ] */
       3264      , 1836      ,   /* [bds    ] */
       3264      , 1836      ,   /* [target ] */
@@ -524,8 +524,8 @@ static int DUAL_VIDEO_SIZE_LUT_IMX616[][SIZE_OF_LUT] =
        BDS       = 1080p */
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-      3264      , 1836      ,   /* [sensor ] */
-      3264      , 1836      ,   /* [bns    ] */
+      3264      , 2448      ,   /* [sensor ] */
+      3264      , 2448      ,   /* [bns    ] */
       3264      , 1836      ,   /* [bcrop  ] */
       1920      , 1080      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
