@@ -196,8 +196,8 @@ bool ExynosCameraTOF::m_readSysfs(const char *name, char *value, size_t size)
 }
 
 /*
- * The front module runs its high frequency at 80 MHz when its mode is 0xCB46 and the transmit clock of the
- * kernel moves it to 83.2 MHz in some radio bands. The modes of the rear module all use 100 MHz.
+ * The front module runs its high frequency at 80 MHz in the 0xCB46 mode and the transmit clock of the kernel moves
+ * it to 83 MHz in some radio bands (register 0x1049, 0.74 MHz per step). The modes of the rear module all use 100 MHz.
  */
 void ExynosCameraTOF::m_loadFrequency()
 {
@@ -209,10 +209,10 @@ void ExynosCameraTOF::m_loadFrequency()
     bool tx83 = m_readSysfs("tof_freq", value, sizeof(value)) && atoi(value) == 83;
 
     if (mode == 0xCB46) {
-        m_freqHz[1] = tx83 ? 83.2e6f : 80.2e6f;
+        m_freqHz[1] = tx83 ? 83.0e6f : 80.0e6f;
         m_highModel = 2;
     } else if (tx83) {
-        m_freqHz[1] = 83.2e6f;
+        m_freqHz[1] = 83.0e6f;
     }
 }
 
