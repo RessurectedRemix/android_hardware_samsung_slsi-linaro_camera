@@ -196,6 +196,22 @@ bool ExynosCameraTOF::m_readSysfs(const char *name, char *value, size_t size)
 }
 
 /*
+ * A photodiode in the module measures the light of the laser while it runs. The stock HAL shuts the ToF down when
+ * its value leaves a range (1 to 139 for the IMX516, 1 to 249 for the IMX316), which means that the laser or its
+ * diffuser is broken. Stock averages the register over the 8 subframes of the embedded data of a frame. The
+ * register read through sysfs is a different measurement (about 600 on a working IMX516, 0 while the laser is
+ * off), so only a dead photodiode is detected here.
+ */
+bool ExynosCameraTOF::m_laserIsSafe()
+{
+    char value[16];
+
+    if (!m_readSysfs("tof_check_pd", value, sizeof(value))) return false;
+
+    return atoi(value) >= 1;
+}
+
+/*
  * The front module runs its high frequency at 80 MHz in the 0xCB46 mode and the transmit clock of the kernel moves
  * it to 83 MHz in some radio bands (register 0x1049, 0.74 MHz per step). The modes of the rear module all use 100 MHz.
  */
@@ -370,6 +386,8 @@ status_t ExynosCameraTOF::m_captureFrame(uint16_t *dst, android_depth_points *po
     ExynosCameraBuffer lBuf[TOF_BUFFERS], bBuf[TOF_BUFFERS], done;
     status_t ret = NO_ERROR;
     int idx = 0, started = 0;
+
+    if (m_laserBroken) return -ENODEV;
     unsigned int leaderBpp[2] = {0, 0};
     unsigned int bayerBpp[2] = {(unsigned int)getBayerLineSize(TOF_RAW_WIDTH, format), 0};
 
@@ -437,6 +455,13 @@ status_t ExynosCameraTOF::m_captureFrame(uint16_t *dst, android_depth_points *po
 
     for (int i = 0; i < TOF_BUFFERS; i++) {
         if ((ret = bayer->polling()) != NO_ERROR || (ret = bayer->getBuffer(&done, &idx)) != NO_ERROR) break;
+        /* The laser is on for sure from the second frame on */
+        if (i > 0 && !m_laserIsSafe()) {
+            ALOGE("%s: laser photodiode out of range, closing the ToF", __FUNCTION__);
+            m_laserBroken = true;
+            ret = -ENODEV;
+            break;
+        }
     }
     if (ret == NO_ERROR) {
         m_loadFrequency();

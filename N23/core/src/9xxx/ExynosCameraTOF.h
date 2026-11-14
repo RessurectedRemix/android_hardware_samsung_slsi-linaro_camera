@@ -43,6 +43,7 @@ private:
     int m_cameraId() const { return m_front ? CAMERA_ID_FRONT_TOF : CAMERA_ID_BACK_TOF; }
     bool m_readSysfs(const char *name, char *value, size_t size);
     void m_loadFrequency();
+    bool m_laserIsSafe();
     void m_loadCalibration();
     void m_computeDepth(const uint16_t *raw, uint16_t *depth, android_depth_points *points);
     status_t m_captureFrame(uint16_t *dst, android_depth_points *points);
@@ -57,6 +58,7 @@ private:
     float m_phaseOffset[2] = { 0, 0 };
     float m_freqHz[2];
     int m_highModel = 1; /* calibration model of the high frequency */
+    bool m_laserBroken = false;
     double m_intrinsics[4]; /* cx, cy, fx, fy */
 };
 
