@@ -148,6 +148,11 @@ public:
     ExynosCameraSensorGM2(int sensorId);
 };
 
+struct ExynosCameraSensorHI1336 : public ExynosCameraSensorHI1336Base {
+public:
+    ExynosCameraSensorHI1336(int sensorId);
+};
+
 /* Helpper functions */
 struct ExynosCameraSensorInfoBase *createExynosCameraSensorInfo(int cameraId, int serviceCameraId = 0);
 struct HAL_CameraInfo_t *getExynosCameraVendorDeviceInfoByServiceCamId(int serviceCameraId);
