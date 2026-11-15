@@ -268,6 +268,10 @@ struct ExynosCameraSensorInfoBase *createExynosCameraSensorInfo(int cameraId, __
         sensorInfo = new ExynosCameraSensor16885C(sensorId);
         snprintf(sensorInfo->name, sizeof(sensorInfo->name), "16885C");
         break;
+    case SENSOR_NAME_S5KGM2:
+        sensorInfo = new ExynosCameraSensorGM2(sensorId);
+        snprintf(sensorInfo->name, sizeof(sensorInfo->name), "S5KGM2");
+        break;
     default:
         android_printAssert(NULL, LOG_TAG, "[CAM_ID(%d)]-ASSERT(%s[%d]):Unknown sensorId %d",
                 cameraId, __FUNCTION__, __LINE__, sensorId);
@@ -540,6 +544,11 @@ ExynosCameraSensor2X5SP::ExynosCameraSensor2X5SP(int sensorId) : ExynosCameraSen
 ExynosCameraSensor4HA::ExynosCameraSensor4HA(int sensorId) : ExynosCameraSensor4HABase(sensorId)
 {
     /* Use ExynosCameraSensorS5K4HABase Constructor */
+};
+
+ExynosCameraSensorGM2::ExynosCameraSensorGM2(int sensorId) : ExynosCameraSensorGM2Base(sensorId)
+{
+    /* Use ExynosCameraSensorGM2Base Constructor */
 };
 
 /* Convert Id to the one for HAL. Refer to the enum CAMERA_ID in ExynosCameraSensorInfoBase.h  */
