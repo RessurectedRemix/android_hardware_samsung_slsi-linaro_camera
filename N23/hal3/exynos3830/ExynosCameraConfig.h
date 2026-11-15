@@ -676,12 +676,13 @@ enum CAMERA_SERV_ID {
 #endif
 
 /* EEPROM */
-#define SENSOR_FW_GET_FROM_FILE
+/* The calibration is applied by the kernel / ISP firmware */
+//#define SENSOR_FW_GET_FROM_FILE
 #define SENSOR_FW_EEPROM_SIZE   (16 * 1024) // 16K
 
-#define SENSOR_FW_PATH_BACK "/data/vendor/camera/gm1_eeprom_data.bin"
-#define SENSOR_FW_PATH_BACK_1 "/data/vendor/camera/5e9_eeprom_data.bin"
-#define SENSOR_FW_PATH_FRONT "/data/vendor/camera/2x5_otp_cal_data.bin"
+#define SENSOR_FW_PATH_BACK "/sys/class/camera/rear/rear_camfw"
+#define SENSOR_FW_PATH_BACK_1 "/sys/class/camera/rear/rear2_camfw"
+#define SENSOR_FW_PATH_FRONT "/sys/class/camera/front/front_camfw"
 #define SENSOR_FW_PATH_FRONT_1 "/sys/class/camera/front/front2_camfw"
 
 /* flashlight control */
