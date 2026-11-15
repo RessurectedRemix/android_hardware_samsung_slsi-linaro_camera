@@ -118,6 +118,7 @@ enum PD_IMAGE_SIZE_LUT_INDEX {
 #include "ExynosCameraSizeTableGC5035.h"
 #include "ExynosCameraSizeTableGM2.h"
 #include "ExynosCameraSizeTableHI1336.h"
+#include "ExynosCameraSizeTableGC02M1.h"
 #include "ExynosCameraSizeTableIMX682.h"
 
 }; /* namespace android */

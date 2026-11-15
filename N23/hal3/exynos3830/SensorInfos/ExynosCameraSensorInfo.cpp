@@ -276,6 +276,10 @@ struct ExynosCameraSensorInfoBase *createExynosCameraSensorInfo(int cameraId, __
         sensorInfo = new ExynosCameraSensorHI1336(sensorId);
         snprintf(sensorInfo->name, sizeof(sensorInfo->name), "HI1336");
         break;
+    case SENSOR_NAME_GC02M1:
+        sensorInfo = new ExynosCameraSensorGC02M1(sensorId);
+        snprintf(sensorInfo->name, sizeof(sensorInfo->name), "GC02M1");
+        break;
     default:
         android_printAssert(NULL, LOG_TAG, "[CAM_ID(%d)]-ASSERT(%s[%d]):Unknown sensorId %d",
                 cameraId, __FUNCTION__, __LINE__, sensorId);
@@ -558,6 +562,17 @@ ExynosCameraSensorGM2::ExynosCameraSensorGM2(int sensorId) : ExynosCameraSensorG
 ExynosCameraSensorHI1336::ExynosCameraSensorHI1336(int sensorId) : ExynosCameraSensorHI1336Base(sensorId)
 {
     /* Use ExynosCameraSensorHI1336Base Constructor */
+};
+
+ExynosCameraSensorGC02M1::ExynosCameraSensorGC02M1(int sensorId) : ExynosCameraSensorGC02M1Base(sensorId)
+{
+    /*
+     * The stock HAL has no flash on the macro camera and its tuning has no
+     * flash calibration: with the flash on, captures come out magenta.
+     */
+    flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+    aeModes = AVAILABLE_AE_MODES_NOFLASH;
+    aeModesLength = ARRAY_LENGTH(AVAILABLE_AE_MODES_NOFLASH);
 };
 
 /* Convert Id to the one for HAL. Refer to the enum CAMERA_ID in ExynosCameraSensorInfoBase.h  */

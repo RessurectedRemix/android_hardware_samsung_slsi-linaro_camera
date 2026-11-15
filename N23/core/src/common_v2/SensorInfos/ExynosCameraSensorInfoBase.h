@@ -813,6 +813,11 @@ public:
     ExynosCameraSensorHI1336Base(int sensorId);
 };
 
+struct ExynosCameraSensorGC02M1Base : public ExynosCameraSensorInfoBase {
+public:
+    ExynosCameraSensorGC02M1Base(int sensorId);
+};
+
 struct ExynosCameraSensorIMX616Base : public ExynosCameraSensorInfoBase {
 public:
     ExynosCameraSensorIMX616Base(int sensorId);
