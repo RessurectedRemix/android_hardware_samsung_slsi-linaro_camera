@@ -256,6 +256,13 @@ struct ExynosCameraSensorInfoBase *createExynosCameraSensorInfo(int cameraId, __
         sensorInfo = new ExynosCameraSensorGM1SP(sensorId);
         snprintf(sensorInfo->name, sizeof(sensorInfo->name), "GM1SP");
         break;
+#ifdef USE_CAMERA_EXYNOS3830_META
+    /* Samsung kernels use 208-210 for the SR846, SR556 and GC5035 */
+    case SENSOR_NAME_SR846:
+        sensorInfo = new ExynosCameraSensorSR846(sensorId);
+        snprintf(sensorInfo->name, sizeof(sensorInfo->name), "SR846");
+        break;
+#else
     case SENSOR_NAME_OV12A10:
         sensorInfo = new ExynosCameraSensor12A10(sensorId);
         snprintf(sensorInfo->name, sizeof(sensorInfo->name), "12A10");
@@ -268,6 +275,7 @@ struct ExynosCameraSensorInfoBase *createExynosCameraSensorInfo(int cameraId, __
         sensorInfo = new ExynosCameraSensor16885C(sensorId);
         snprintf(sensorInfo->name, sizeof(sensorInfo->name), "16885C");
         break;
+#endif
     case SENSOR_NAME_S5KGM2:
         sensorInfo = new ExynosCameraSensorGM2(sensorId);
         snprintf(sensorInfo->name, sizeof(sensorInfo->name), "S5KGM2");
@@ -593,6 +601,11 @@ static void setUltraWideLensInfo(struct ExynosCameraSensorInfoBase *info)
 }
 
 ExynosCameraSensor4HA::ExynosCameraSensor4HA(int sensorId) : ExynosCameraSensor4HABase(sensorId)
+{
+    setUltraWideLensInfo(this);
+};
+
+ExynosCameraSensorSR846::ExynosCameraSensorSR846(int sensorId) : ExynosCameraSensor4HABase(sensorId)
 {
     setUltraWideLensInfo(this);
 };

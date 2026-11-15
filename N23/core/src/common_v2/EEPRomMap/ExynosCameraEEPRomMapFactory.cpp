@@ -71,13 +71,16 @@ ExynosCameraEEPRomMap *ExynosCameraEEPRomMapFactory::newEEPRomMap(int cameraId)
     case SENSOR_NAME_S5K2X5SP:
         newEEPRom = new ExynosCameraEEPRomMap2X5SP(cameraId);
         break;
+/* Samsung exynos3830 kernels use 208-210 for the SR846, SR556 and GC5035 */
+#ifndef USE_CAMERA_EXYNOS3830_META
 	case SENSOR_NAME_OV12A10:
 	     newEEPRom = new ExynosCameraEEPRomMapOV12A10(cameraId);
         break;
 	case SENSOR_NAME_OV12A10FF:
 		newEEPRom = new ExynosCameraEEPRomMapOV12A10FF(cameraId);
 		break;
-#ifndef USE_CAMERA_EXYNOS9820_F62_META
+#endif
+#if !defined(USE_CAMERA_EXYNOS9820_F62_META) && !defined(USE_CAMERA_EXYNOS3830_META)
 	case SENSOR_NAME_OV16885C:
 		newEEPRom = new ExynosCameraEEPRomMapOV16885C(cameraId);
 		break;

@@ -158,6 +158,12 @@ public:
     ExynosCameraSensorGC02M1(int sensorId);
 };
 
+/* Same modes as the S5K4HA, the a21s uses either as its ultra wide */
+struct ExynosCameraSensorSR846 : public ExynosCameraSensor4HABase {
+public:
+    ExynosCameraSensorSR846(int sensorId);
+};
+
 /* Helpper functions */
 struct ExynosCameraSensorInfoBase *createExynosCameraSensorInfo(int cameraId, int serviceCameraId = 0);
 struct HAL_CameraInfo_t *getExynosCameraVendorDeviceInfoByServiceCamId(int serviceCameraId);
