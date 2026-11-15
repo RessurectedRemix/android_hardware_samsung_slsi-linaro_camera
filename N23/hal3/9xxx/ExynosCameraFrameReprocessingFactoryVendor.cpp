@@ -739,7 +739,16 @@ status_t ExynosCameraFrameReprocessingFactory::m_setupConfig(void)
 #ifdef SUPPORT_VIRTUALFD_REPROCESSING
     m_deviceInfo[pipeId].virtualNodeNum[getNodeType(PIPE_MCSC0_REPROCESSING)] = virtualNodeMCSC[MCSC_PORT_0];
 #endif
+#if defined(NUM_OF_MCSC_OUTPUT_PORTS) && (NUM_OF_MCSC_OUTPUT_PORTS == 1)
+    /*
+     * The single MCSC output is also the JPEG source (YUV_STALL_USAGE_PICTURE),
+     * which needs an internal buffer. Service buffers of YUV stall streams are
+     * still set on the frame before.
+     */
+    m_deviceInfo[pipeId].bufferManagerType[nodeType] = BUFFER_MANAGER_ION_TYPE;
+#else
     m_deviceInfo[pipeId].bufferManagerType[nodeType] = BUFFER_MANAGER_SERVICE_GRALLOC_TYPE;
+#endif
     if (getFactoryType() == FRAME_FACTORY_TYPE_REMOSAIC_REPROCESSING)
         strncpy(m_deviceInfo[pipeId].nodeName[nodeType], "REMOSAIC_REPROCESSING_MCSC_CAPTURE_YUV_0", EXYNOS_CAMERA_NAME_STR_SIZE - 1);
     else

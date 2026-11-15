@@ -242,6 +242,22 @@ void updateNodeGroupInfo(
             params->getYuvVendorSize(&mcscSize[yuvIndex].w, &mcscSize[yuvIndex].h, i, ispSize);
         }
 
+#if defined(NUM_OF_MCSC_OUTPUT_PORTS) && (NUM_OF_MCSC_OUTPUT_PORTS == 1)
+        /*
+         * Without an MCSC JPEG port the YUV stall port produces the JPEG
+         * source (YUV_STALL_USAGE_PICTURE), it has to output the picture size.
+         */
+        /* The node group is filled before the frame gets its YUV stall usage */
+        if (configurations->getModeValue(CONFIGURATION_YUV_STALL_PORT_USAGE) == YUV_STALL_USAGE_PICTURE) {
+            int stallPort = configurations->getModeValue(CONFIGURATION_YUV_STALL_PORT);
+
+            if (stallPort >= MCSC_PORT_0 && stallPort < MCSC_PORT_3) {
+                configurations->getSize(CONFIGURATION_PICTURE_SIZE,
+                                        (uint32_t *)&mcscSize[stallPort].w, (uint32_t *)&mcscSize[stallPort].h);
+            }
+        }
+#endif
+
         params->getSize(HW_INFO_HW_YUV_INPUT_SIZE, (uint32_t*)&yuvInputSize.w, (uint32_t*)&yuvInputSize.h, 0);
 
 #ifdef SUPPORT_MULTI_STREAM_CAPTURE

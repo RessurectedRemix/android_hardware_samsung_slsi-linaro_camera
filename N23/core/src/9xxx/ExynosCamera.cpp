@@ -8922,6 +8922,8 @@ status_t ExynosCamera::m_handleCaptureFramePlugin(ExynosCameraFrameSP_sptr_t fra
 #endif
 
     case PIPE_VRA_REPROCESSING:
+    /* The M2M MCSC leads when the ISP and the MCSC are not connected OTF */
+    case PIPE_MCSC_REPROCESSING:
 #if defined(USE_SW_MCSC_REPROCESSING) && (USE_SW_MCSC_REPROCESSING == true)
     case PIPE_SW_MCSC_REPEOCESSING:
 #endif

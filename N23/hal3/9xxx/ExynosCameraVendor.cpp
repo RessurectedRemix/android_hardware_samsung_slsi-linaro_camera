@@ -1933,7 +1933,16 @@ status_t ExynosCamera::m_createCaptureFrameFunc(void)
     request->getFactoryAddrList(FRAME_FACTORY_TYPE_REPROCESSING, &captureFactoryAddrList);
     CLOGD("[R%d F%d] Create CaptureFrame of request", request->getKey(), request->getFrameCount());
 
+#if defined(NUM_OF_MCSC_OUTPUT_PORTS) && (NUM_OF_MCSC_OUTPUT_PORTS == 1)
+    /*
+     * There is no MCSC JPEG port with a single MCSC output: the JPEG source
+     * has to come from the MCSC output port (YUV stall port 0).
+     */
+    m_configurations->setModeValue(CONFIGURATION_YUV_STALL_PORT, 0);
+    m_configurations->setModeValue(CONFIGURATION_YUV_STALL_PORT_USAGE, YUV_STALL_USAGE_PICTURE);
+#else
     m_configurations->setModeValue(CONFIGURATION_YUV_STALL_PORT_USAGE, YUV_STALL_USAGE_DSCALED);
+#endif
 
 #ifdef DEBUG_FUSION_CAPTURE_DUMP
     captureNum++;
@@ -4295,6 +4304,10 @@ status_t ExynosCamera::m_captureFrameHandler(ExynosCameraRequestSP_sprt_t reques
             streamRequested[id % HAL_STREAM_ID_MAX] = true;
 
             if (yuvStallPortUsage == YUV_STALL_USAGE_PICTURE) {
+#if defined(NUM_OF_M2M_MCSC_OUTPUT_PORTS) && (NUM_OF_M2M_MCSC_OUTPUT_PORTS == 1)
+                /* The ISP capture output is the input of the M2M MCSC */
+                targetfactory->setRequest(PIPE_ISPC_REPROCESSING, true);
+#endif
                 pipeId = yuvStallPort + PIPE_MCSC0_REPROCESSING;
                 targetfactory->setRequest(pipeId, true);
                 dsInputPortId = yuvStallPort + MCSC_PORT_MAX;
@@ -6540,6 +6553,12 @@ status_t ExynosCamera::configureStreams(camera3_stream_configuration *stream_lis
         }
         m_getOnePortId(NULL, NULL, &onePortId, &secondPortId);
     }
+
+    /*
+     * The JPEG source is the MCSC output port (YUV_STALL_USAGE_PICTURE), set
+     * it before the reprocessing factory sizes its MCSC capture node.
+     */
+    m_configurations->setModeValue(CONFIGURATION_YUV_STALL_PORT, 0);
 #endif
     m_configurations->setOnePortId(onePortId);
     m_configurations->setSecondPortId(secondPortId);
