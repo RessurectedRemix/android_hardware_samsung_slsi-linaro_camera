@@ -76,11 +76,21 @@ public:
                 V4L2_PIX_2_HAL_PIXEL_FORMAT(dstRect.colorFormat),
                 0);
 
-        csc_set_src_buffer(m_csc,
-                (void **)srcBuffer.fd, CSC_MEMORY_TYPE);
+        /*
+         * libcsc takes the dma-buf fds as an array of pointer-sized values,
+         * so widen each int fd instead of reinterpreting the int array
+         * (on 64-bit that would pack fd[0]/fd[1] into one slot).
+         */
+        void *srcAddr[3] = {};
+        void *dstAddr[3] = {};
+        for (int i = 0; i < 3; i++) {
+            srcAddr[i] = (void *)(intptr_t)srcBuffer.fd[i];
+            dstAddr[i] = (void *)(intptr_t)dstBuffer.fd[i];
+        }
 
-        csc_set_dst_buffer(m_csc,
-                (void **)dstBuffer.fd, CSC_MEMORY_TYPE);
+        csc_set_src_buffer(m_csc, srcAddr, CSC_MEMORY_TYPE);
+
+        csc_set_dst_buffer(m_csc, dstAddr, CSC_MEMORY_TYPE);
 
         if (csc_convert_with_rotation(m_csc, rotation, flipHorizontal, flipVertical) != 0) {
             ALOGE("[gscWrapper][%d] csc_convert() fail", m_gscNum);
