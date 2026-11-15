@@ -694,13 +694,13 @@ enum CAMERA_SERV_ID {
 #define SENSOR_FW_PATH_FRONT_1 "/sys/class/camera/front/front2_camfw"
 
 /* flashlight control */
-#define TORCH_REAR_FILE_PATH "/sys/class/leds/fled-s2mu107/fled_mode"
+#define TORCH_REAR_FILE_PATH "/sys/class/camera/flash/rear_flash"
 #define TORCH_FRONT_FILE_PATH "/sys/class/camera/flash/front_torch_flash"
 #define TORCH_REAR2_FILE_PATH "/sys/class/camera/flash/rear_torch_flash2"
 #define TORCH_REAR3_FILE_PATH "/sys/class/camera/flash/rear_torch_flash3"
 
-#define FLASH_ON_VAL "1 1"
-#define FLASH_OFF_VAL "1 0"
+/* Torch strength levels 1-5 as the s2mu106 driver takes them (flashlight_current) */
+#define TORCH_STRENGTH_VALUES { 1001, 1002, 1004, 1006, 1009 }
 #define SUPPORT_LIMITED_HW_LEVEL_FALSH
 
 /* factory led calibration */
