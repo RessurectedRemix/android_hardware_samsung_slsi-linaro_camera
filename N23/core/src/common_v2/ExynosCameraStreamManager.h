@@ -122,6 +122,7 @@ public:
     void     dumpYuvStreamId();
     int      getYuvStreamIdList(int *streamMap);
     int      getYuvStreamId(int outputPortId);
+    status_t swapYuvOutputPortId(int portA, int portB);
     int      getOutputPortId(int streamId);
     int      getPhysCameraID(int streamId);
 

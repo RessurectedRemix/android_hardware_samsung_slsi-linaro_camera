@@ -6527,6 +6527,20 @@ status_t ExynosCamera::configureStreams(camera3_stream_configuration *stream_lis
 
     int onePortId = -1, secondPortId = -1;
     m_getOnePortId(NULL, NULL, &onePortId, &secondPortId);
+#if defined(NUM_OF_MCSC_OUTPUT_PORTS) && (NUM_OF_MCSC_OUTPUT_PORTS == 1)
+    /*
+     * The MCSC has a single output (port 0). Move the stream that has to come
+     * out of the MCSC to port 0, the other one is scaled by the SW MCSC.
+     */
+    if (onePortId > 0) {
+        ret = m_streamManager->swapYuvOutputPortId(onePortId, 0);
+        if (ret != NO_ERROR) {
+            CLOGE("Failed to move the MCSC stream to port 0. ret %d", ret);
+            return ret;
+        }
+        m_getOnePortId(NULL, NULL, &onePortId, &secondPortId);
+    }
+#endif
     m_configurations->setOnePortId(onePortId);
     m_configurations->setSecondPortId(secondPortId);
     CLOGD("set onePortId(%d), secondPortId(%d)", onePortId, secondPortId);

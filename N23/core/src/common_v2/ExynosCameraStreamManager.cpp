@@ -600,6 +600,41 @@ status_t ExynosCameraStreamManager::m_decreaseInputStreamCount(int streamId)
     return NO_ERROR;
 }
 
+/*
+ * Exchange the output ports of the YUV streams on portA and portB.
+ * Used when the MCSC has a single output, which has to produce the
+ * stream on port 0.
+ */
+status_t ExynosCameraStreamManager::swapYuvOutputPortId(int portA, int portB)
+{
+    if (portA < 0 || portA >= ExynosCameraParameters::YUV_OUTPUT_PORT_ID_MAX
+        || portB < 0 || portB >= ExynosCameraParameters::YUV_OUTPUT_PORT_ID_MAX) {
+        ALOGE("ERR(%s[%d]):Invalid outputPortId %d %d", __FUNCTION__, __LINE__, portA, portB);
+        return BAD_VALUE;
+    }
+
+    if (portA == portB)
+        return NO_ERROR;
+
+    int streamIdA = m_yuvStreamIdMap[portA];
+    int streamIdB = m_yuvStreamIdMap[portB];
+    ExynosCameraStream *stream = NULL;
+
+    if (streamIdA >= 0 && getStream(streamIdA, &stream) == NO_ERROR && stream != NULL)
+        stream->setOutputPortId(portB);
+    stream = NULL;
+    if (streamIdB >= 0 && getStream(streamIdB, &stream) == NO_ERROR && stream != NULL)
+        stream->setOutputPortId(portA);
+
+    m_yuvStreamIdMap[portA] = streamIdB;
+    m_yuvStreamIdMap[portB] = streamIdA;
+
+    ALOGD("DEBUG(%s[%d]):YUV port %d <-> %d (stream %d <-> %d)",
+            __FUNCTION__, __LINE__, portA, portB, streamIdA, streamIdB);
+
+    return NO_ERROR;
+}
+
 status_t ExynosCameraStreamManager::m_setYuvStreamId(int outputPortId, int streamId)
 {
     if (outputPortId < 0 || outputPortId >= ExynosCameraParameters::YUV_OUTPUT_PORT_ID_MAX) {
