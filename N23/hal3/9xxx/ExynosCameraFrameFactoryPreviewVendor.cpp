@@ -176,7 +176,9 @@ ExynosCameraFrameSP_sptr_t ExynosCameraFrameFactoryPreview::createNewFrame(uint3
             frame->setFlipVertical(pipeId, flipVertical);
             requestEntityCount++;
             for(int i = PIPE_MCSC0 ; i < PIPE_MCSC5; i++) {
-                if (m_configurations->getSecondPortId() == i - PIPE_MCSC0) {
+                if (m_configurations->getSecondPortId() == i - PIPE_MCSC0
+                    || (m_configurations->getSwMcscFullFov() == true
+                        && m_configurations->getOnePortId() == i - PIPE_MCSC0)) {
                     pipeId = i;
                     newEntity[pipeId] = new ExynosCameraFrameEntity(pipeId, ENTITY_TYPE_INPUT_OUTPUT, ENTITY_BUFFER_FIXED);
                     frame->addSiblingEntity(NULL, newEntity[pipeId]);

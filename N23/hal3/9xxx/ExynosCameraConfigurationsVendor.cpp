@@ -47,6 +47,7 @@ void ExynosCameraConfigurations::m_vendorSpecificConstructor(void)
 
     m_onePortId = -1;
     m_secondPortId = -1;
+    m_swMcscFullFov = false;
 
     for (int i = 0; i < 2; i++) {
         m_ledCurrent[i] = m_staticInfo->ledCurrent;

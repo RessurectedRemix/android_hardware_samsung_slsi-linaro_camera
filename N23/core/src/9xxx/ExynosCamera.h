@@ -522,6 +522,7 @@ private:
                                             ExynosCameraFrameFactory *factory,
                                             int srcPipeId, NODE_TYPE srcNodeType,
                                             int dstPipeId);
+    status_t    m_setSwMcscFullFov(void);
     /* helper functions for request */
     status_t    m_pushServiceRequest(camera3_capture_request *request, ExynosCameraRequestSP_dptr_t req,
                                                 bool skipRequest = false);

@@ -3218,6 +3218,41 @@ status_t ExynosCameraFrameFactoryPreview::m_fillNodeGroupInfo(ExynosCameraFrameS
                         ratioCropSize.x, ratioCropSize.y, ratioCropSize.w, ratioCropSize.h,
                         outputSize.x, outputSize.y, outputSize.w, outputSize.h);
 
+#if defined(NUM_OF_MCSC_OUTPUT_PORTS) && (NUM_OF_MCSC_OUTPUT_PORTS == 1)
+                /*
+                 * The MCSC output is the full field of view frame (HW YUV size),
+                 * scale the stream of the first port from it as well.
+                 */
+                if (m_configurations->getSwMcscFullFov() == true) {
+                    int oneW = 0, oneH = 0;
+                    m_configurations->getSize(CONFIGURATION_YUV_SIZE, (uint32_t *)&oneW, (uint32_t *)&oneH, onePortId);
+
+                    ret = getCropRectAlign(inputSize.w, inputSize.h, oneW, oneH,
+                                            &ratioCropSize.x, &ratioCropSize.y, &ratioCropSize.w, &ratioCropSize.h,
+                                            CAMERA_MCSC_ALIGN, 2, 1.0f);
+                    if (ret != NO_ERROR) {
+                        CLOGE2("getCropRectAlign failed. MCSC in_crop %dx%d, MCSC%d out_size %dx%d",
+                                inputSize.w, inputSize.h, onePortId, oneW, oneH);
+                        ratioCropSize.x = 0;
+                        ratioCropSize.y = 0;
+                        ratioCropSize.w = inputSize.w;
+                        ratioCropSize.h = inputSize.h;
+                    }
+
+                    node_group_info_sw_mcsc.capture[onePortId].request = m_request[INDEX(nodePipeId)];
+                    node_group_info_sw_mcsc.capture[onePortId].vid = (FIMC_IS_VIDEO_M0P_NUM + onePortId) - FIMC_IS_VIDEO_BAS_NUM;
+                    node_group_info_sw_mcsc.capture[onePortId].pixelformat = swMCSCyuvFormat[onePortId];
+                    node_group_info_sw_mcsc.capture[onePortId].input.cropRegion[0] = ratioCropSize.x;
+                    node_group_info_sw_mcsc.capture[onePortId].input.cropRegion[1] = ratioCropSize.y;
+                    node_group_info_sw_mcsc.capture[onePortId].input.cropRegion[2] = ratioCropSize.w;
+                    node_group_info_sw_mcsc.capture[onePortId].input.cropRegion[3] = ratioCropSize.h;
+                    node_group_info_sw_mcsc.capture[onePortId].output.cropRegion[0] = 0;
+                    node_group_info_sw_mcsc.capture[onePortId].output.cropRegion[1] = 0;
+                    node_group_info_sw_mcsc.capture[onePortId].output.cropRegion[2] = oneW;
+                    node_group_info_sw_mcsc.capture[onePortId].output.cropRegion[3] = oneH;
+                }
+#endif
+
                 updateNodeGroupInfo(
                         PIPE_SW_MCSC,
                         frame,

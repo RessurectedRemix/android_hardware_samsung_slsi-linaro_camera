@@ -18,6 +18,7 @@
 /* #define LOG_NDEBUG 0 */
 #define LOG_TAG "ExynosCameraSec"
 #include <log/log.h>
+#include <algorithm>
 
 #include "ExynosCamera.h"
 #include "fimc-is-metadata.h"
@@ -8043,6 +8044,15 @@ status_t ExynosCamera::configureStreams(camera3_stream_configuration *stream_lis
 #endif
     }
 
+#if defined(NUM_OF_MCSC_OUTPUT_PORTS) && (NUM_OF_MCSC_OUTPUT_PORTS == 1) \
+    && defined(USE_SW_MCSC) && (USE_SW_MCSC == true)
+    ret = m_setSwMcscFullFov();
+    if (ret != NO_ERROR) {
+        CLOGE("Failed to m_setSwMcscFullFov. ret %d", ret);
+        return ret;
+    }
+#endif
+
     /* Check the validation of stream configuration */
     ret = m_checkStreamInfo();
     if (ret != NO_ERROR) {
@@ -8896,6 +8906,11 @@ status_t ExynosCamera::m_previewFrameHandler(ExynosCameraRequestSP_sprt_t reques
 
 #if defined(USE_SW_MCSC) && (USE_SW_MCSC == true)
     if (secondPortId > -1 && request->hasStreamExact(m_streamManager->getYuvStreamId(secondPortId))) {
+        targetfactory->setRequest(PIPE_SW_MCSC, true);
+    }
+    /* With a full field of view MCSC output, the SW_MCSC also produces the first stream */
+    if (m_configurations->getSwMcscFullFov() == true && onePortId > -1
+        && request->hasStreamExact(m_streamManager->getYuvStreamId(onePortId))) {
         targetfactory->setRequest(PIPE_SW_MCSC, true);
     }
 #endif
@@ -12243,7 +12258,8 @@ status_t ExynosCamera::m_handlePreviewFrame(ExynosCameraFrameSP_sptr_t frame, in
             } else
 #endif
             {
-                int leaderPipeId = PIPE_ISP;
+                /* with a full field of view MCSC output, the SW_MCSC scaled the stream too */
+                int leaderPipeId = m_configurations->getSwMcscFullFov() ? pipeId : PIPE_ISP;
                 dstPos = factory->getNodeType(onePipeId);
                 ret = frame->getDstBuffer(leaderPipeId, &buffer, dstPos);
                 if (ret != NO_ERROR || buffer.index < 0) {
@@ -12285,7 +12301,10 @@ status_t ExynosCamera::m_handlePreviewFrame(ExynosCameraFrameSP_sptr_t frame, in
                     }
                 }
             }
-        } else {
+        }
+
+        if (request->hasStreamExact(streamId) == false
+            || m_configurations->getSwMcscFullFov() == true) {
             /* if MCSC output is internal buffer, put src buffer */
             buffer.index = -2;
             ret = frame->getSrcBuffer(pipeId, &buffer);
@@ -19178,7 +19197,7 @@ status_t ExynosCamera::m_setupPreviewFactoryBuffers(const ExynosCameraRequestSP_
                  */
                 if (m_configurations->getSecondPortId() > -1){
                     int onePortStreamId =  m_streamManager->getYuvStreamId(m_configurations->getOnePortId());
-                    if (onePortStreamId == streamId) {
+                    if (onePortStreamId == streamId && m_configurations->getSwMcscFullFov() == false) {
                         if (flagIspMcscM2M == true && IS_OUTPUT_NODE(factory, PIPE_MCSC) == true) {
                             leaderPipeId = PIPE_MCSC;
                         } else if (flag3aaIspM2M == true && IS_OUTPUT_NODE(factory, PIPE_ISP) == true) {
@@ -19280,7 +19299,7 @@ status_t ExynosCamera::m_setupPreviewFactoryBuffers(const ExynosCameraRequestSP_
                      *                                                                                                          */
                     if (m_configurations->getSecondPortId() > -1) {
                         int onePortStreamId =  m_streamManager->getYuvStreamId(m_configurations->getOnePortId());
-                        if (onePortStreamId == streamId) {
+                        if (onePortStreamId == streamId && m_configurations->getSwMcscFullFov() == false) {
                             if (flagIspMcscM2M == true && IS_OUTPUT_NODE(factory, PIPE_MCSC) == true) {
                                 leaderPipeId = PIPE_MCSC;
                             } else if (flag3aaIspM2M == true && IS_OUTPUT_NODE(factory, PIPE_ISP) == true) {
@@ -19363,7 +19382,7 @@ status_t ExynosCamera::m_setupPreviewFactoryBuffers(const ExynosCameraRequestSP_
                      */
                     if (m_configurations->getSecondPortId() > -1) {
                         int onePortStreamId =  m_streamManager->getYuvStreamId(m_configurations->getOnePortId());
-                        if (onePortStreamId == streamId) {
+                        if (onePortStreamId == streamId && m_configurations->getSwMcscFullFov() == false) {
                             if (flagIspMcscM2M == true && IS_OUTPUT_NODE(factory, PIPE_MCSC) == true) {
                                 leaderPipeId = PIPE_MCSC;
                             } else if (flag3aaIspM2M == true && IS_OUTPUT_NODE(factory, PIPE_ISP) == true) {
@@ -23294,6 +23313,11 @@ status_t ExynosCamera::m_setVendorBuffers()
         format = m_configurations->getYuvFormat(m_configurations->getOnePortId());
         planeCount =  getYuvPlaneCount(format) + 1;
         m_configurations->getSize(CONFIGURATION_YUV_SIZE, (uint32_t *)&width, (uint32_t *)&height, m_configurations->getOnePortId());
+        if (m_configurations->getSwMcscFullFov() == true) {
+            /* the MCSC output is the full field of view frame */
+            m_parameters[m_cameraId]->getSize(HW_INFO_HW_YUV_SIZE, (uint32_t *)&width, (uint32_t *)&height,
+                                              m_configurations->getOnePortId());
+        }
         if (streamId == HAL_STREAM_ID_PREVIEW) {
             buffer_count = m_exynosconfig->current->bufInfo.num_request_preview_buffers;
         } else if (streamId == HAL_STREAM_ID_VIDEO){
@@ -24596,6 +24620,85 @@ status_t ExynosCamera::m_handleCombinePreviewFrame(ExynosCameraFrameSP_sptr_t fr
 #endif
 
 #if defined(USE_SW_MCSC) && (USE_SW_MCSC == true)
+/*
+ * The SW_MCSC scales the second YUV stream from the MCSC output of the first
+ * one. When the first stream has a narrower field of view than the second one
+ * (e.g. a 16:9 video next to a 4:3 preview), the second stream would be a crop
+ * of it. Make the MCSC output an internal frame with the field of view of the
+ * bayer crop instead, large enough for both streams, and scale both from it.
+ */
+status_t ExynosCamera::m_setSwMcscFullFov(void)
+{
+    int onePortId = m_configurations->getOnePortId();
+    int secondPortId = m_configurations->getSecondPortId();
+    uint32_t oneW = 0, oneH = 0, secondW = 0, secondH = 0;
+    ExynosRect bnsSize, bcropSize;
+    status_t ret = NO_ERROR;
+
+    m_configurations->setSwMcscFullFov(false);
+
+    if (onePortId < 0 || secondPortId < 0)
+        return NO_ERROR;
+
+    m_configurations->getSize(CONFIGURATION_YUV_SIZE, &oneW, &oneH, onePortId);
+    m_configurations->getSize(CONFIGURATION_YUV_SIZE, &secondW, &secondH, secondPortId);
+    m_parameters[m_cameraId]->getPreviewBayerCropSize(&bnsSize, &bcropSize, false);
+
+    if (oneW == 0 || oneH == 0 || secondW == 0 || secondH == 0
+        || bcropSize.w <= 0 || bcropSize.h <= 0) {
+        return NO_ERROR;
+    }
+
+    /* aspect ratios differ by more than 1% */
+    auto ratioDiffers = [](uint64_t w1, uint64_t h1, uint64_t w2, uint64_t h2) {
+        int64_t diff = (int64_t)(w1 * h2) - (int64_t)(w2 * h1);
+        return (uint64_t)(diff < 0 ? -diff : diff) * 100 > w2 * h1;
+    };
+
+    /* The MCSC output already covers the field of view of the second stream */
+    if (ratioDiffers(oneW, oneH, bcropSize.w, bcropSize.h) == false
+        || ratioDiffers(oneW, oneH, secondW, secondH) == false) {
+        return NO_ERROR;
+    }
+
+    /* Width of a frame with the bayer crop ratio from which the stream is a full resolution crop */
+    auto fullFovWidth = [&bcropSize](uint64_t w, uint64_t h) {
+        if (w * bcropSize.h >= h * bcropSize.w)
+            return w;
+        return (h * bcropSize.w + bcropSize.h - 1) / bcropSize.h;
+    };
+
+    uint32_t fullW = (uint32_t)std::max(fullFovWidth(oneW, oneH), fullFovWidth(secondW, secondH));
+
+    /*
+     * Do not upscale in the MCSC (e.g. the 2MP macro sensor for 1080p), the
+     * SW_MCSC upscales instead. The MCSC shares the MFCMSCL block with the MFC,
+     * and MCSC upscaling makes the MFC fail to open encoder instances (int_err 52).
+     */
+    ExynosRect bdsSize;
+    m_parameters[m_cameraId]->getPreviewBdsSize(&bdsSize, false);
+    if (bdsSize.w > 0 && fullW > (uint32_t)bdsSize.w)
+        fullW = bdsSize.w;
+
+    fullW -= fullW % CAMERA_MCSC_ALIGN;
+    uint32_t fullH = (uint32_t)((uint64_t)fullW * bcropSize.h / bcropSize.w);
+    fullH -= fullH % 2;
+
+    ret = m_parameters[m_cameraId]->checkHwYuvSize(fullW, fullH, onePortId);
+    if (ret != NO_ERROR) {
+        CLOGE("Failed to checkHwYuvSize. size %dx%d outputPortId %d", fullW, fullH, onePortId);
+        return ret;
+    }
+
+    m_configurations->setSwMcscFullFov(true);
+
+    CLOGD("MCSC output %dx%d for YUV %d (%dx%d) and YUV %d (%dx%d), bayer crop %dx%d",
+            fullW, fullH, onePortId, oneW, oneH, secondPortId, secondW, secondH,
+            bcropSize.w, bcropSize.h);
+
+    return NO_ERROR;
+}
+
 status_t ExynosCamera::m_handleSwmcscPreviewFrame(ExynosCameraFrameSP_sptr_t frame,
                                                    ExynosCameraFrameFactory *factory,
                                                    int srcPipeId, NODE_TYPE srcNodeType, int dstPipeId)

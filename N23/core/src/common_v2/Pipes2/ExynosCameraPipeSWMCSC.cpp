@@ -298,7 +298,20 @@ status_t ExynosCameraPipeSWMCSC::m_runScalerParallel(ExynosCameraFrameSP_sptr_t 
         if (frame->getRequest(pipeId) == false && node_group_info.capture[pipeId - base].request == false)
             continue;
 
-        if ((m_configurations->getOnePortId() > -1) &&
+        if (m_reprocessing == false && m_configurations->getSwMcscFullFov() == true) {
+            /*
+             * The MCSC output is an internal full field of view frame, every
+             * YUV stream of the request is scaled from it. Only those have a
+             * service buffer.
+             */
+            ExynosCameraBuffer serviceBuffer;
+            serviceBuffer.index = -1;
+            if (node_group_info.capture[pipeId - base].request == false
+                || frame->getDstBuffer(getPipeId(), &serviceBuffer, i) != NO_ERROR
+                || serviceBuffer.index < 0) {
+                continue;
+            }
+        } else if ((m_configurations->getOnePortId() > -1) &&
                 (pipeId == (m_configurations->getOnePortId() % ExynosCameraParameters::YUV_MAX) + PIPE_MCSC0)) {
             CLOGV("[F%d] pipeId(%d) is not output of SWMCSC", frame->getFrameCount(), pipeId);
             continue;
@@ -541,7 +554,23 @@ status_t ExynosCameraPipeSWMCSC::m_handleGscDoneFrame()
             continue;
         }
 
-        if ((m_configurations->getOnePortId() > -1) &&
+        if (m_reprocessing == false && m_configurations->getSwMcscFullFov() == true) {
+            /*
+             * The MCSC output is an internal full field of view frame, every
+             * YUV stream of the request is scaled from it. Only those have a
+             * service buffer.
+             */
+            ExynosCameraBuffer serviceBuffer;
+            serviceBuffer.index = -1;
+            if (node_group_info.capture[pipeId - base].request == false
+                || requestFrame->getDstBuffer(getPipeId(), &serviceBuffer, i) != NO_ERROR
+                || serviceBuffer.index < 0) {
+                /* the frame has an entity for every SW_MCSC output, complete the unused one */
+                if (requestFrame->searchEntityByPipeId(pipeId) != NULL)
+                    requestFrame->setEntityState(pipeId, ENTITY_STATE_COMPLETE);
+                continue;
+            }
+        } else if ((m_configurations->getOnePortId() > -1) &&
                 (pipeId == (m_configurations->getOnePortId() % ExynosCameraParameters::YUV_MAX) + PIPE_MCSC0)) {
             CLOGV("[F%d] pipeId(%d) is not output of SWMCSC", requestFrame->getFrameCount(), pipeId);
             continue;

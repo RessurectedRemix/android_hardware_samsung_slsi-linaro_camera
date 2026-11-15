@@ -591,6 +591,12 @@ public:
     int32_t         getOnePortId(void) {return m_onePortId;};
     void            setSecondPortId(int32_t portId) {m_secondPortId = portId;};
     int32_t         getSecondPortId(void) {return m_secondPortId;};
+    /*
+     * With a single MCSC output: the MCSC writes a full field of view frame to
+     * an internal buffer and the SW_MCSC scales every YUV stream from it.
+     */
+    void            setSwMcscFullFov(bool enable) {m_swMcscFullFov = enable;};
+    bool            getSwMcscFullFov(void) {return m_swMcscFullFov;};
 
     /* Sets ExposureTime for capture */
     void            setCaptureExposureTime(uint64_t exposureTime);
@@ -747,6 +753,7 @@ private:
     int                         m_temperature;
     int32_t                     m_onePortId;
     int32_t                     m_secondPortId;
+    bool                        m_swMcscFullFov;
 };
 
 }; /* namespace android */
