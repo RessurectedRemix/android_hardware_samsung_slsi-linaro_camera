@@ -701,7 +701,12 @@ enum CAMERA_SERV_ID {
 
 /* Torch strength levels 1-5 as the s2mu106 driver takes them (flashlight_current) */
 #define TORCH_STRENGTH_VALUES { 1001, 1002, 1004, 1006, 1009 }
-#define SUPPORT_LIMITED_HW_LEVEL_FALSH
+/*
+ * Treats STILL_CAPTURE as PREVIEW unless the request has a YUV callback
+ * stream, so the main flash of a JPEG capture never starts and the frame
+ * selector waits for it forever.
+ */
+//#define SUPPORT_LIMITED_HW_LEVEL_FALSH
 
 /* factory led calibration */
 #define LED_CALIBRATION_FILE_PATH "/mnt/vendor/persist/camera/ledcal/rear"
