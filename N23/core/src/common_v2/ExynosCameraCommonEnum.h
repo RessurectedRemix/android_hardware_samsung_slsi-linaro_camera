@@ -93,6 +93,7 @@ typedef enum
     SENSOR_NAME_S5K2P6           = 58,
     SENSOR_NAME_S5K3L6           = 59,
     SENSOR_NAME_S5K2X5           = 60,
+    SENSOR_NAME_S5KGM2           = 61,
 
     /* 101~200: SONY sensors */
     SENSOR_NAME_IMX135           = 101,
@@ -126,6 +127,11 @@ typedef enum
     SENSOR_NAME_OV12A10FF        = 209,
     SENSOR_NAME_OV16885C         = 210,
     SENSOR_NAME_GC5035           = 210,   /* F62, other platforms use the id for the OV16885C */
+    /* Samsung exynos3830 kernels (exynos_is_dt.h); 208 is the OV12A10 elsewhere */
+    SENSOR_NAME_SR846            = 208,
+    SENSOR_NAME_HI1336           = 211,
+    SENSOR_NAME_GC02M1           = 214,
+    SENSOR_NAME_HI846            = 215,
 
     /* 256~: currently not used */
     SENSOR_NAME_CUSTOM           = 301,
