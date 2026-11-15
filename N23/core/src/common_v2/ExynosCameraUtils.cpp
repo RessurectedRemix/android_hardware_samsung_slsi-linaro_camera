@@ -2331,13 +2331,31 @@ int getSensorIdFromFile(int camId)
         }
 #if defined(SENSOR_NAME_PATH_SECURE)
 #endif
-#ifdef USE_DUAL_CAMERA
+#ifdef SENSOR_NAME_PATH_BACK_2
+    } else if (camId == CAMERA_ID_BACK_3) {
+        fp = fopen(SENSOR_NAME_PATH_BACK_2, "r");
+        if (fp == NULL) {
+            ALOGE("ERR(%s[%d]):failed to open sysfs entry", __FUNCTION__, __LINE__);
+            goto err;
+        }
+#endif
+#ifdef SENSOR_NAME_PATH_BACK_3
+    } else if (camId == CAMERA_ID_BACK_4) {
+        fp = fopen(SENSOR_NAME_PATH_BACK_3, "r");
+        if (fp == NULL) {
+            ALOGE("ERR(%s[%d]):failed to open sysfs entry", __FUNCTION__, __LINE__);
+            goto err;
+        }
+#endif
+#if defined(USE_DUAL_CAMERA) || defined(SENSOR_NAME_PATH_BACK_2)
     } else if (camId == CAMERA_ID_BACK_2) {
         fp = fopen(SENSOR_NAME_PATH_BACK_1, "r");
         if (fp == NULL) {
             ALOGE("ERR(%s[%d]):failed to open sysfs entry", __FUNCTION__, __LINE__);
             goto err;
         }
+#endif
+#if defined(USE_DUAL_CAMERA) || defined(SENSOR_NAME_PATH_FRONT_1)
     } else if (camId == CAMERA_ID_FRONT_2) {
         fp = fopen(SENSOR_NAME_PATH_FRONT_1, "r");
         if (fp == NULL) {

@@ -641,7 +641,8 @@ enum CAMERA_SERV_ID {
 #define USE_CAMERA2_USE_FENCE
 #define USE_SW_FENCE
 
-//#define SENSOR_NAME_GET_FROM_FILE
+/* Samsung kernels report the probed sensor of each slot in sysfs */
+#define SENSOR_NAME_GET_FROM_FILE
 
 /* #define RESERVED_MEMORY_ENABLE */
 #define RESERVED_BUFFER_COUNT_MAX       (0)
@@ -670,7 +671,14 @@ enum CAMERA_SERV_ID {
 
 #ifdef SENSOR_NAME_GET_FROM_FILE
 #define SENSOR_NAME_PATH_BACK "/sys/class/camera/rear/rear_sensorid"
-#define SENSOR_NAME_PATH_BACK_1 "/sys/class/camera/rear/rear2_sensorid"
+/*
+ * Samsung names the sysfs nodes after the camera, not the sensor slot:
+ * rear2 is the ultra wide (CAMERA_ID_BACK_3), rear3 the depth sensor
+ * (CAMERA_ID_BACK_2) and rear4 the macro (CAMERA_ID_BACK_4).
+ */
+#define SENSOR_NAME_PATH_BACK_1 "/sys/class/camera/rear/rear3_sensorid"
+#define SENSOR_NAME_PATH_BACK_2 "/sys/class/camera/rear/rear2_sensorid"
+#define SENSOR_NAME_PATH_BACK_3 "/sys/class/camera/rear/rear4_sensorid"
 #define SENSOR_NAME_PATH_FRONT "/sys/class/camera/front/front_sensorid"
 #define SENSOR_NAME_PATH_SECURE "/sys/class/camera/secure/secure_sensorid"
 #endif
