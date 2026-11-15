@@ -549,9 +549,52 @@ ExynosCameraSensor2X5SP::ExynosCameraSensor2X5SP(int sensorId) : ExynosCameraSen
     supportedCapabilities |= (CAPABILITIES_RAW) | (CAPABILITIES_YUV_REPROCESSING);
 };
 
+/*
+ * The a21s uses the S5K4HA or the SR846 behind the same ultra wide lens.
+ * Values of the stock a21s HAL.
+ */
+static void setUltraWideLensInfo(struct ExynosCameraSensorInfoBase *info)
+{
+    info->lensFacing = ANDROID_LENS_FACING_BACK;
+    info->orientation = BACK_ROTATION;
+
+    info->aperture = 2.28f;
+    info->fNumber = 2.2f;
+    info->focalLength = 1.42f;
+    info->focalLengthIn35mmLength = 13;
+
+    /* fixed focus */
+    info->hyperFocalDistance = 0.0f;
+    info->minimumFocusDistance = 0.0f;
+    info->afModes = AVAILABLE_AF_MODES_FIXED;
+    info->afModesLength = ARRAY_LENGTH(AVAILABLE_AF_MODES_FIXED);
+    info->focusDistanceCalibration = ANDROID_LENS_INFO_FOCUS_DISTANCE_CALIBRATION_UNCALIBRATED;
+    info->max3aRegions[AF] = 0;
+
+    info->flashAvailable = ANDROID_FLASH_INFO_AVAILABLE_FALSE;
+    info->aeModes = AVAILABLE_AE_MODES_NOFLASH;
+    info->aeModesLength = ARRAY_LENGTH(AVAILABLE_AE_MODES_NOFLASH);
+
+    info->sensitivityRange[MIN] = 40;
+    info->sensitivityRange[MAX] = 1600;
+    info->exposureTimeRange[MIN] = 39000L;
+    info->exposureTimeRange[MAX] = 125000000L;
+    info->sensorPhysicalSize[WIDTH] = 3.656f;
+    info->sensorPhysicalSize[HEIGHT] = 2.742f;
+
+    info->horizontalViewAngle[SIZE_RATIO_16_9] = 105.0f;
+    info->horizontalViewAngle[SIZE_RATIO_4_3] = 105.0f;
+    info->horizontalViewAngle[SIZE_RATIO_1_1] = 88.0f;
+    info->horizontalViewAngle[SIZE_RATIO_3_2] = 105.0f;
+    info->horizontalViewAngle[SIZE_RATIO_5_4] = 105.0f;
+    info->horizontalViewAngle[SIZE_RATIO_5_3] = 105.0f;
+    info->horizontalViewAngle[SIZE_RATIO_11_9] = 105.0f;
+    info->verticalViewAngle = 88.0f;
+}
+
 ExynosCameraSensor4HA::ExynosCameraSensor4HA(int sensorId) : ExynosCameraSensor4HABase(sensorId)
 {
-    /* Use ExynosCameraSensorS5K4HABase Constructor */
+    setUltraWideLensInfo(this);
 };
 
 ExynosCameraSensorGM2::ExynosCameraSensorGM2(int sensorId) : ExynosCameraSensorGM2Base(sensorId)
