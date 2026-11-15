@@ -226,6 +226,8 @@ public:
 
     virtual int                            getStreamIdwithBufferIdx(int bufferIndex);
     virtual bool                           hasStream(int streamIdx);
+    /* exact stream id match, also for re-defined ids (id + HAL_STREAM_ID_MAX) */
+    virtual bool                           hasStreamExact(int streamId);
     virtual int                            getStreamIdwithStreamIdx(int index);
     virtual int                            getBufferIndex(int streamId);
 

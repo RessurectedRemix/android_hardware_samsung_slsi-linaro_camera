@@ -8344,6 +8344,39 @@ void ExynosCamera::m_getOnePortId(ExynosCameraRequestSP_sprt_t request, bool *is
         onePortId = -1;
         secondPortId = -1;
     }
+
+#if defined(NUM_OF_MCSC_OUTPUT_PORTS) && (NUM_OF_MCSC_OUTPUT_PORTS == 1)
+    /*
+     * The type based pairing above misses two streams of the same type
+     * (e.g. two GPU_TEXTURE streams, both classified as PREVIEW). With a
+     * single MCSC output every other YUV stream has to come from the SW_MCSC,
+     * so pair the remaining one here: the larger stream comes out of the
+     * MCSC and the smaller one is scaled from it.
+     */
+    if (onePortId > -1 && secondPortId < 0) {
+        for (int port = ExynosCameraParameters::YUV_0; port < ExynosCameraParameters::YUV_MAX; port++) {
+            if (port == onePortId || m_streamManager->getYuvStreamId(port) < 0)
+                continue;
+
+            ExynosCameraStream *streamA = NULL, *streamB = NULL;
+            uint32_t wA = 0, hA = 0, wB = 0, hB = 0;
+            m_streamManager->getStream(m_streamManager->getYuvStreamId(onePortId), &streamA);
+            m_streamManager->getStream(m_streamManager->getYuvStreamId(port), &streamB);
+            if (streamA != NULL)
+                streamA->getSize(&wA, &hA);
+            if (streamB != NULL)
+                streamB->getSize(&wB, &hB);
+
+            if (wB * hB > wA * hA) {
+                secondPortId = onePortId;
+                onePortId = port;
+            } else {
+                secondPortId = port;
+            }
+            break;
+        }
+    }
+#endif
 #else
     //NOTE: could be multiple CALLBACK streams
     //Priority1: HAL_STREAM_ID_PREVIEW
@@ -8862,7 +8895,7 @@ status_t ExynosCamera::m_previewFrameHandler(ExynosCameraRequestSP_sprt_t reques
 #endif
 
 #if defined(USE_SW_MCSC) && (USE_SW_MCSC == true)
-    if (secondPortId > -1 && request->hasStream(m_streamManager->getYuvStreamId(secondPortId))) {
+    if (secondPortId > -1 && request->hasStreamExact(m_streamManager->getYuvStreamId(secondPortId))) {
         targetfactory->setRequest(PIPE_SW_MCSC, true);
     }
 #endif
@@ -12149,7 +12182,7 @@ status_t ExynosCamera::m_handlePreviewFrame(ExynosCameraFrameSP_sptr_t frame, in
         /* send yuv stream result of SW_MCSC output from secondPortId */
         int secondPipeId = (m_configurations->getSecondPortId() % ExynosCameraParameters::YUV_MAX) + PIPE_MCSC0;
         streamId = m_streamManager->getYuvStreamId(m_configurations->getSecondPortId());
-        if (request->hasStream(streamId)) {
+        if (request->hasStreamExact(streamId)) {
 #ifdef SUPPORT_HW_GDC
             if (m_configurations->isSupportedFunction(SUPPORTED_FUNCTION_GDC) == true
                     && (streamId == HAL_STREAM_ID_VIDEO)) {
@@ -12202,7 +12235,7 @@ status_t ExynosCamera::m_handlePreviewFrame(ExynosCameraFrameSP_sptr_t frame, in
         /* send yuv stream result of MCSC output from onePortId */
         int onePipeId = (m_configurations->getOnePortId() % ExynosCameraParameters::YUV_MAX) + PIPE_MCSC0;
         streamId = m_streamManager->getYuvStreamId(m_configurations->getOnePortId());
-        if (request->hasStream(streamId)) {
+        if (request->hasStreamExact(streamId)) {
 #ifdef SUPPORT_HW_GDC
             if (m_configurations->isSupportedFunction(SUPPORTED_FUNCTION_GDC) == true
                     && (streamId == HAL_STREAM_ID_VIDEO)) {
@@ -23256,7 +23289,8 @@ status_t ExynosCamera::m_setVendorBuffers()
 
 #if defined(USE_SW_MCSC) && (USE_SW_MCSC == true)
     if (m_configurations->getSecondPortId() > -1) {
-        int streamId =  m_streamManager->getYuvStreamId(m_configurations->getOnePortId());
+        /* a second stream of the same type is registered as id + HAL_STREAM_ID_MAX */
+        int streamId =  m_streamManager->getYuvStreamId(m_configurations->getOnePortId()) % HAL_STREAM_ID_MAX;
         format = m_configurations->getYuvFormat(m_configurations->getOnePortId());
         planeCount =  getYuvPlaneCount(format) + 1;
         m_configurations->getSize(CONFIGURATION_YUV_SIZE, (uint32_t *)&width, (uint32_t *)&height, m_configurations->getOnePortId());

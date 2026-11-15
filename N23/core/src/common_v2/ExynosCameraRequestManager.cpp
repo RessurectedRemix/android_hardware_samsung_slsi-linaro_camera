@@ -1134,6 +1134,17 @@ bool ExynosCameraRequest::hasStream(int streamIdx)
     return false;
 }
 
+bool ExynosCameraRequest::hasStreamExact(int streamId)
+{
+    for (int i = 0; i < m_numOfOutputBuffers; i++) {
+        if (m_streamIdList[i] == streamId) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 int ExynosCameraRequest::getStreamIdwithStreamIdx(int streamIdx)
 {
     if (streamIdx >= HAL_STREAM_ID_MAX) {
