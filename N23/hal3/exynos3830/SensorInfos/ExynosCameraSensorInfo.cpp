@@ -675,6 +675,11 @@ int getPhysicalIdFromInternalId(int id)
             serviceID = CAMERA_SERVICE_ID_BACK_3;
 #endif
             break;
+        case CAMERA_ID_BACK_4:
+#ifdef  CAMERA_OPEN_ID_REAR_4
+            serviceID = CAMERA_SERVICE_ID_BACK_4;
+#endif
+            break;
 
         default:
             return -1;
