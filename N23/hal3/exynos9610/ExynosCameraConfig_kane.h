@@ -46,8 +46,10 @@
  ******************************/
 #define CAMERA_OPEN_ID_REAR_0       0
 #define CAMERA_OPEN_ID_FRONT_1      1
+#ifndef CAMERA_OPEN_ID_REAR_2
 #define CAMERA_OPEN_ID_REAR_2
-#ifdef MOT_9609_SENSORS_TROIKA
+#endif
+#if defined(MOT_9609_SENSORS_TROIKA) && !defined(CAMERA_OPEN_ID_REAR_3)
 #define CAMERA_OPEN_ID_REAR_3
 #endif
 //#define CAMERA_OPEN_ID_REAR_3
