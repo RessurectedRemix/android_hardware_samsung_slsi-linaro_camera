@@ -19677,6 +19677,15 @@ status_t ExynosCamera::m_setupCaptureFactoryInternalBuffers(ExynosCameraFrameSP_
             } else {
                 leaderPipeId = PIPE_ISP_REPROCESSING;
             }
+
+            /*
+             * With the ISP and the MCSC connected M2M, the MCSC nodes belong
+             * to the MCSC pipe. A buffer set on the ISP is never used nor
+             * returned, and the MCSC pipe gets another one for each capture.
+             */
+            if (components.parameters->getHwConnectionMode(PIPE_ISP_REPROCESSING, PIPE_MCSC_REPROCESSING) == HW_CONNECTION_MODE_M2M) {
+                leaderPipeId = PIPE_MCSC_REPROCESSING;
+            }
         }
         bufTag.pipeId[0] = yuvStallPipeId;
         bufTag.managerType = BUFFER_MANAGER_ION_TYPE;
