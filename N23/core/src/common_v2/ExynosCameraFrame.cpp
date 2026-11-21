@@ -2324,8 +2324,11 @@ status_t ExynosCameraFrame::m_init()
     m_updateResult = false;
 
     m_scenario.clear();
-    m_flipHorizontalMap.clear();
-    m_flipVerticalMap.clear();
+    {
+        Mutex::Autolock lock(m_flipLock);
+        m_flipHorizontalMap.clear();
+        m_flipVerticalMap.clear();
+    }
 
     for (int i = 0; i < RESULT_UPDATE_TYPE_MAX; i++) {
         m_resultUpdatePipeId[i] = MAX_PIPE_NUM;
@@ -2476,27 +2479,36 @@ status_t ExynosCameraFrame::getRotation(uint32_t pipeId)
 
 status_t ExynosCameraFrame::setFlipHorizontal(uint32_t pipeId, int flipHorizontal)
 {
-    status_t ret = NO_ERROR;
+    Mutex::Autolock lock(m_flipLock);
     m_flipHorizontalMap[pipeId] = flipHorizontal;
 
-    return ret;
+    return NO_ERROR;
 }
 
 int ExynosCameraFrame::getFlipHorizontal(uint32_t pipeId)
 {
-    return m_flipHorizontalMap[pipeId];
+    /* Do not use operator[], a lookup must not insert into the map while
+     * another pipe thread may be modifying it. */
+    Mutex::Autolock lock(m_flipLock);
+    auto it = m_flipHorizontalMap.find(pipeId);
+
+    return it != m_flipHorizontalMap.end() ? it->second : 0;
 }
 
 status_t ExynosCameraFrame::setFlipVertical(uint32_t pipeId, int flipVertical)
 {
-    status_t ret = NO_ERROR;
+    Mutex::Autolock lock(m_flipLock);
     m_flipVerticalMap[pipeId] = flipVertical;
-    return ret;
+
+    return NO_ERROR;
 }
 
 int ExynosCameraFrame::getFlipVertical(uint32_t pipeId)
 {
-    return m_flipVerticalMap[pipeId];
+    Mutex::Autolock lock(m_flipLock);
+    auto it = m_flipVerticalMap.find(pipeId);
+
+    return it != m_flipVerticalMap.end() ? it->second : 0;
 }
 
 void ExynosCameraFrame::setPPScenario(int pipeId, int scenario)
@@ -2958,27 +2970,37 @@ bool ExynosCameraFrame::getNeedDynamicBayer(void)
 
 void ExynosCameraFrame::setServiceBufferPipeId(int32_t streamId, int32_t pipeId)
 {
+    Mutex::Autolock lock(m_serviceBufferLock);
     m_streamIdPipeIdMap[streamId] = pipeId;
 }
 
 int32_t ExynosCameraFrame::getServiceBufferPipeId(int32_t streamId)
 {
-    return m_streamIdPipeIdMap[streamId];
+    /* A lookup must not insert, see getFlipHorizontal() */
+    Mutex::Autolock lock(m_serviceBufferLock);
+    auto it = m_streamIdPipeIdMap.find(streamId);
+
+    return it != m_streamIdPipeIdMap.end() ? it->second : 0;
 }
 
 bool ExynosCameraFrame::hasServiceBuffer(int32_t streamId)
 {
+    Mutex::Autolock lock(m_serviceBufferLock);
     return m_streamIdPipeIdMap.count(streamId);
 }
 
 void ExynosCameraFrame::setServiceBufferPosition(int32_t streamId, int32_t pos)
 {
+    Mutex::Autolock lock(m_serviceBufferLock);
     m_streamIdPosMap[streamId] = pos;
 }
 
 int32_t ExynosCameraFrame::getServiceBufferPosition(int32_t streamId)
 {
-    return m_streamIdPosMap[streamId];
+    Mutex::Autolock lock(m_serviceBufferLock);
+    auto it = m_streamIdPosMap.find(streamId);
+
+    return it != m_streamIdPosMap.end() ? it->second : 0;
 }
 
 void ExynosCameraFrame::copySizeInfo(ExynosCameraFrameSP_sptr_t otherFrame)

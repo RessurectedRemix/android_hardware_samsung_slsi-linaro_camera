@@ -905,6 +905,8 @@ private:
     map<int, int>               m_scenario;
     mutable Mutex               m_scenarioLock;
 
+    /* Set and read by different pipe threads */
+    mutable Mutex               m_flipLock;
     map<int, int>               m_flipHorizontalMap;
     map<int, int>               m_flipVerticalMap;
 
@@ -959,6 +961,8 @@ private:
     enum DUAL_OPERATION_MODE    m_dualOperationMode;
     bool                        m_isFallback;
     int32_t                     m_displayCameraId;
+    /* Set and read by different pipe threads */
+    mutable Mutex                        m_serviceBufferLock;
     std::unordered_map<int32_t, int32_t> m_streamIdPosMap;
     std::unordered_map<int32_t, int32_t> m_streamIdPipeIdMap;
     std::map<int32_t /* cameraId  */, FrameSizeInfoMap_t> m_frameSizeInfoMap;
