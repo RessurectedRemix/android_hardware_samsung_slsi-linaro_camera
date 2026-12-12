@@ -2613,6 +2613,44 @@ struct camera2_shot_ext {
     struct camera2_shot_ext_user    user;
 };
 
+/*
+ * The kernel (fimc-is2, include/fimc-is-metadata.h) and the ISP firmware share
+ * this layout up to and including "shot": struct camera2_shot_ext is 38520 bytes
+ * there, the same as in every stock Exynos9820/9825 camera HAL. The members
+ * after "shot" (vra_ext, thermal, user) are HAL-only: the kernel never reads
+ * or writes them, they ride along in the HAL's own buffers and copies.
+ *
+ * Fail the build if a change here moves anything the kernel can see. The F62
+ * uses a different layout (USE_CAMERA_EXYNOS9820_F62_META), which the kernel
+ * does not have yet, so it is not checked.
+ */
+#ifndef USE_CAMERA_EXYNOS9820_F62_META
+#include <stddef.h>
+#ifdef __cplusplus
+#define CAMERA2_KERNEL_ABI_ASSERT(cond)	static_assert(cond, "camera metadata ABI differs from the kernel: " #cond)
+#else
+#define CAMERA2_KERNEL_ABI_ASSERT(cond)	_Static_assert(cond, "camera metadata ABI differs from the kernel: " #cond)
+#endif
+
+CAMERA2_KERNEL_ABI_ASSERT(sizeof(struct camera2_stream) == 52);
+CAMERA2_KERNEL_ABI_ASSERT(sizeof(struct camera2_node_group) == 572);
+CAMERA2_KERNEL_ABI_ASSERT(sizeof(struct camera2_ctl) == 9728);
+CAMERA2_KERNEL_ABI_ASSERT(sizeof(struct camera2_dm) == 6528);
+CAMERA2_KERNEL_ABI_ASSERT(sizeof(struct camera2_uctl) == 5032);
+CAMERA2_KERNEL_ABI_ASSERT(sizeof(struct camera2_udm) == 15296);
+CAMERA2_KERNEL_ABI_ASSERT(sizeof(struct camera2_shot) == 36592);
+
+CAMERA2_KERNEL_ABI_ASSERT(offsetof(struct camera2_shot_ext, setfile) == 52);
+CAMERA2_KERNEL_ABI_ASSERT(offsetof(struct camera2_shot_ext, node_group) == 56);
+CAMERA2_KERNEL_ABI_ASSERT(offsetof(struct camera2_shot_ext, drc_bypass) == 628);
+CAMERA2_KERNEL_ABI_ASSERT(offsetof(struct camera2_shot_ext, hfd) == 664);
+CAMERA2_KERNEL_ABI_ASSERT(offsetof(struct camera2_shot_ext, binning_ratio_x) == 1756);
+CAMERA2_KERNEL_ABI_ASSERT(offsetof(struct camera2_shot_ext, timeZone) == 1848);
+CAMERA2_KERNEL_ABI_ASSERT(offsetof(struct camera2_shot_ext, shot) == 1928);
+/* the kernel's struct camera2_shot_ext ends here (1928 + 36592) */
+CAMERA2_KERNEL_ABI_ASSERT(offsetof(struct camera2_shot_ext, vra_ext) == 38520);
+#endif /* !USE_CAMERA_EXYNOS9820_F62_META */
+
 #define CAM_LENS_CMD        (0x1 << 0x0)
 #define CAM_SENSOR_CMD      (0x1 << 0x1)
 #define CAM_FLASH_CMD       (0x1 << 0x2)
