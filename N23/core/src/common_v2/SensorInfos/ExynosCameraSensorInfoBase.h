@@ -237,6 +237,9 @@ typedef enum CAMERA_INDEX {
 #if defined(CAMERA_OPEN_ID_REAR_4)
     CAMERA_INDEX_REAR_4,
 #endif
+#if defined(CAMERA_OPEN_ID_FRONT_2)
+    CAMERA_INDEX_FRONT_2,
+#endif
 #if defined(CAMERA_OPEN_ID_LCAM_0)
     CAMERA_INDEX_LCAM_0,
 #endif
