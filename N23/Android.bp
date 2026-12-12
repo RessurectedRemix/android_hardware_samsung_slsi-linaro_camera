@@ -635,3 +635,12 @@ camera_cc_library_shared {
     },
     proprietary: true,
 }
+
+// The same HAL under a platform independent name, for hw_get_module() to find
+// through ro.hardware.camera=linaro on every Exynos9820 and Exynos9825 device
+// (camera.target_board_platform above is named after TARGET_BOARD_PLATFORM).
+cc_library_shared {
+    name: "camera.linaro",
+    defaults: ["exynos_camera_defaults"],
+    proprietary: true,
+}
