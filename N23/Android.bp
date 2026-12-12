@@ -208,7 +208,7 @@ cc_defaults {
 }
 
 cc_library_shared {
-    name: "libexynoscamera3",
+    name: "libexynoscamera3_linaro",
     defaults: ["exynos_camera_cflag_defaults"],
     proprietary: true,
 
@@ -516,7 +516,7 @@ cc_defaults {
         "libnativewindow",
         "libutilscallstack",
         "libcamera_metadata",
-        "libexynoscamera3",
+        "libexynoscamera3_linaro",
         "libbase",
     ],
 
