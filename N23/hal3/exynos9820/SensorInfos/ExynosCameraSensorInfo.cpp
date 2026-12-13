@@ -400,9 +400,19 @@ ExynosCameraSensorIMX333_2L2::ExynosCameraSensorIMX333_2L2(int sensorId) : Exyno
     /* Use ExynosCameraSensorIMX333_2L2Base Constructor */
 };
 
+/*
+ * The S5K2L4 module has a mechanical dual aperture (f/1.5 and f/2.4) driven by
+ * the OIS MCU. Samsung's HAL publishes both stops through
+ * ANDROID_LENS_INFO_AVAILABLE_APERTURES; without the list the HAL reports one
+ * fixed f-number and apps never see the variable aperture.
+ */
+static float s_sensor2L4AvailableApertures[] = {1.5f, 2.4f};
+
 ExynosCameraSensor2L4::ExynosCameraSensor2L4(int serviceCameraId, int sensorId) : ExynosCameraSensor2L4Base(serviceCameraId, sensorId)
 {
     /* Use ExynosCameraSensor2L4Base Constructor */
+    availableApertureValues = s_sensor2L4AvailableApertures;
+    availableApertureValuesLength = sizeof(s_sensor2L4AvailableApertures) / sizeof(s_sensor2L4AvailableApertures[0]);
     supportedCapabilities |= (CAPABILITIES_PRIVATE_REPROCESSING | CAPABILITIES_RAW |
                               CAPABILITIES_CONSTRAINED_HIGH_SPEED_VIDEO);
 };

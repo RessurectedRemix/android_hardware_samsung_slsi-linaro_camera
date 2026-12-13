@@ -1496,7 +1496,8 @@ void ExynosCameraParameters::m_setExifChangedAttribute(exif_attribute_t *exifInf
     uint32_t aperture_num = 0;
     float aperture_f = 0.0f;
 
-    if (m_staticInfo->availableApertureValues == NULL) {
+    if (m_staticInfo->availableApertureValues == NULL || shot->dm.lens.aperture <= 0) {
+        /* No variable aperture, or the firmware did not report the active stop */
         aperture_num = exifInfo->fnumber.num;
     } else {
         aperture_f = ((float) shot->dm.lens.aperture / 100);
