@@ -547,6 +547,8 @@ ExynosCameraSensor5E9::ExynosCameraSensor5E9(int sensorId) : ExynosCameraSensor5
 ExynosCameraSensor4HA::ExynosCameraSensor4HA(int sensorId) : ExynosCameraSensor4HABase(sensorId)
 {
     /* Use ExynosCameraSensorS5K4HABase Constructor */
+    /* Secondary front camera (beyond2lte); the base class reports a rear one */
+    lensFacing = ANDROID_LENS_FACING_FRONT;
 };
 
 ExynosCameraSensor3L2::ExynosCameraSensor3L2(int sensorId) : ExynosCameraSensor3L2Base(sensorId)

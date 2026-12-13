@@ -6212,17 +6212,32 @@ ExynosCameraSensor2T7SXBase::ExynosCameraSensor2T7SXBase(int sensorId) : ExynosC
 
 ExynosCameraSensor4HABase::ExynosCameraSensor4HABase(__unused int sensorId) : ExynosCameraSensorInfoBase()
 {
+#ifdef USE_CAMERA_EXYNOS9820_META
+    /* Largest mode of the Exynos9820 kernel: 3104x2326, no margin */
+    maxSensorW = 3104;
+    maxSensorH = 2326;
+    maxPreviewW = 3104;
+    maxPreviewH = 2326;
+    maxPictureW = 3104;
+    maxPictureH = 2326;
+#else
     maxSensorW = 3280;
     maxSensorH = 2458;
     maxPreviewW = 3280;
     maxPreviewH = 2458;
     maxPictureW = 3264;
     maxPictureH = 2448;
+#endif
     maxThumbnailW = 512;
     maxThumbnailH = 384;
 
+#ifdef USE_CAMERA_EXYNOS9820_META
+    sensorMarginW = 0;
+    sensorMarginH = 0;
+#else
     sensorMarginW = 16;
     sensorMarginH = 10;
+#endif
     sensorArrayRatio = SIZE_RATIO_4_3;
 
     bnsSupport = false;
