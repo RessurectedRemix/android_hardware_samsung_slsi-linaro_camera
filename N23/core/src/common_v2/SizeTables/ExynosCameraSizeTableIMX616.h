@@ -477,44 +477,44 @@ static int PICTURE_FULL_SIZE_LUT_IMX616[][SIZE_OF_LUT] =
 };
 
 static int VTCALL_SIZE_LUT_IMX616[][SIZE_OF_LUT] = {
-    /* Binning   = 2
+    /* The F62 kernel has no 1988x1120, 1824x1368 or 1824x1824 mode of this sensor, and a size it
+       does not know can not be selected: use the full mode like the preview table does. */
+    /* Binning   = OFF
        BNS ratio = 1.0
-       BDS       = ON */
+       BDS       = 1824p */
 
     /* 16:9 (VT_Call) */
     { SIZE_RATIO_16_9,
-      1988      , 1120     ,   /* [sensor ] */
-      1988      , 1120     ,   /* [bns    ] */
-      1988      , 1120     ,   /* [bcrop  ] */
-      1324      ,  746     ,   /* [bds    ] */
-      1280      ,  720     ,   /* [target ] */
+      3264      , 2448      ,   /* [sensor ] */
+      3264      , 2448      ,   /* [bns    ] */
+      3264      , 2448      ,   /* [bcrop  ] */
+      2432      , 1824      ,   /* [bds    ] */
+      1280      , 720       ,   /* [target ] */
     },
     /* 4:3 (VT_Call) */
-    /* Bcrop size 1152*864 -> 1280*960, for flicker algorithm */
     { SIZE_RATIO_4_3,
-      1824      ,  1368    ,   /* [sensor ] */
-      1824      ,  1368    ,   /* [bns    ] */
-      1824      ,  1368    ,   /* [bcrop  ] */
-      1216      ,   912    ,   /* [bds    ] */
-      640       ,   480    ,   /* [target ] */
+      3264      , 2448      ,   /* [sensor ] */
+      3264      , 2448      ,   /* [bns    ] */
+      3264      , 2448      ,   /* [bcrop  ] */
+      2432      , 1824      ,   /* [bds    ] */
+      640       , 480       ,   /* [target ] */
     },
     /* 1:1 (VT_Call) */
     { SIZE_RATIO_1_1,
-      1824      ,  1824     ,   /* [sensor ] */
-      1824      ,  1824     ,   /* [bns    ] */
-      1824      ,  1824     ,   /* [bcrop  ] */
-      1824      ,  1824     ,   /* [bds    ] */
-      1080      ,  1080     ,   /* [target ] */
+      3264      , 2448      ,   /* [sensor ] */
+      3264      , 2448      ,   /* [bns    ] */
+      3264      , 2448      ,   /* [bcrop  ] */
+      2432      , 1824      ,   /* [bds    ] */
+      1080      , 1080      ,   /* [target ] */
     },
     /* 11:9 (VT_Call) */
-    /* Bcrop size 1056*864 -> 1168*960, for flicker algorithm */
     { SIZE_RATIO_11_9,
-      1824      ,  1368     ,   /* [sensor ] */
-      1824      ,  1368     ,   /* [bns    ] */
-      1496      ,  1224     ,   /* [bcrop  ] */
-      1496      ,  1224     ,   /* [bds    ] */
-      1168      ,   960     ,   /* [target ] */
-    }
+      3264      , 2448      ,   /* [sensor ] */
+      3264      , 2448      ,   /* [bns    ] */
+      3264      , 2448      ,   /* [bcrop  ] */
+      2432      , 1824      ,   /* [bds    ] */
+      1168      , 960       ,   /* [target ] */
+    },
 };
 
 static int DUAL_VIDEO_SIZE_LUT_IMX616[][SIZE_OF_LUT] =
