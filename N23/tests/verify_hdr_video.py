@@ -53,6 +53,14 @@ def validate_pq_metadata(side_data):
     return errors
 
 
+def validate_hdr10plus(frames):
+    """Require parsed ST 2094-40 metadata on a decoded video frame."""
+    if not any(entry.get('side_data_type') == 'HDR Dynamic Metadata SMPTE2094-40 (HDR10+)'
+               for frame in frames for entry in frame.get('side_data_list', [])):
+        return ['no HDR10+ dynamic metadata found in sampled frames']
+    return []
+
+
 def self_test():
     stream = dict(codec_name='hevc', profile='Main 10', width=3840, height=2160,
                   color_primaries='bt2020', color_space='bt2020nc',
@@ -79,13 +87,21 @@ def self_test():
                      blue_x='180/50000', blue_y='190/50000',
                      white_point_x='80/50000', white_point_y='90/50000')
     assert validate_pq_metadata([synthetic])
+    stock = dict(mastering, red_x='34000/50000', red_y='16000/50000',
+                 green_x='13250/50000', green_y='34500/50000',
+                 blue_x='7500/50000', blue_y='3000/50000')
+    assert not validate_pq_metadata([stock])
+    assert validate_hdr10plus([])
+    assert validate_hdr10plus([{'side_data_list': [mastering]}])
+    assert not validate_hdr10plus([{'side_data_list': [
+        {'side_data_type': 'HDR Dynamic Metadata SMPTE2094-40 (HDR10+)'}]}])
     print('HDR signalling and mastering metadata self-test passed')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('video', nargs='?')
-    parser.add_argument('--profile', choices=('hlg', 'pq'), default='hlg')
+    parser.add_argument('--profile', choices=('hlg', 'pq', 'hdr10plus'), default='hlg')
     parser.add_argument('--self-test', action='store_true')
     args = parser.parse_args()
     if args.self_test:
@@ -102,15 +118,18 @@ def main():
         print(f'Unable to inspect video: {exc}')
         return 2
     errors = validate(stream, 'arib-std-b67' if args.profile == 'hlg' else 'smpte2084')
-    if args.profile == 'pq':
+    if args.profile in ('pq', 'hdr10plus'):
         try:
             frames = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0',
                                      '-read_intervals', '%+2', '-show_frames', '-of', 'json',
                                      args.video], check=True, capture_output=True, text=True)
             side_data = list(stream.get('side_data_list', []))
-            for frame in json.loads(frames.stdout).get('frames', []):
+            decoded_frames = json.loads(frames.stdout).get('frames', [])
+            for frame in decoded_frames:
                 side_data.extend(frame.get('side_data_list', []))
             errors.extend(validate_pq_metadata(side_data))
+            if args.profile == 'hdr10plus':
+                errors.extend(validate_hdr10plus(decoded_frames))
         except (OSError, subprocess.CalledProcessError, ValueError, TypeError) as exc:
             print(f'Unable to inspect HDR10 frame metadata: {exc}')
             return 2
