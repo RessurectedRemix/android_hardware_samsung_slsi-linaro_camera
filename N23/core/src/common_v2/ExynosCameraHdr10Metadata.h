@@ -2,8 +2,39 @@
 #ifndef EXYNOS_CAMERA_HDR10_METADATA_H
 #define EXYNOS_CAMERA_HDR10_METADATA_H
 
+#include <cstddef>
+
 namespace android {
 namespace exynos9820_hdr {
+
+/*
+ * A single-frame HDR buffer has two image planes, a video metadata
+ * plane, a camera metadata plane, and optionally a debug plane.
+ * Do not call getMetaPlaneIndex(): it aborts on invalid metadata size.
+ */
+template <std::size_t N>
+inline int findVideoMetaPlane(int planeCount, bool hasMetaPlane,
+                             bool hasDebugInfoPlane,
+                             const unsigned int (&sizes)[N],
+                             unsigned int cameraMetaSize,
+                             unsigned int videoMetaSize,
+                             std::size_t requiredVideoMetaSize)
+{
+    const int trailing = hasDebugInfoPlane ? 3 : 2;
+    // Two image planes plus the trailing metadata planes.
+    if (!hasMetaPlane || planeCount != 2 + trailing ||
+            static_cast<std::size_t>(planeCount) > N)
+        return -1;
+
+    const int cameraIndex = planeCount - (hasDebugInfoPlane ? 2 : 1);
+    const int videoIndex = cameraIndex - 1;
+    if (sizes[cameraIndex] != cameraMetaSize ||
+            sizes[videoIndex] != videoMetaSize ||
+            sizes[videoIndex] < requiredVideoMetaSize)
+        return -1;
+
+    return videoIndex;
+}
 
 /*
  * Fixed mastering-display values from the stock d1 libexynoscamera3.so
