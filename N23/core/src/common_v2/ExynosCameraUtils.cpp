@@ -25,6 +25,7 @@
 #include "ExynosCameraConfigurations.h"
 #if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
 #include "ExynosCameraWdrModes.h"
+#include "ExynosCameraHdr10Metadata.h"
 #include <limits>
 #endif
 #include <utils/CallStack.h>
@@ -3310,10 +3311,16 @@ status_t updateHDRBuffer(ExynosCameraBuffer *dstBuf)
         return BAD_VALUE;
 
     if (dstBuf->size[videoMetaPlaneIndex] != EXYNOS_CAMERA_VIDEO_META_PLANE_SIZE) {
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+        ALOGE("%s: invalid HDR metadata plane %d size %u",
+              __FUNCTION__, videoMetaPlaneIndex, dstBuf->size[videoMetaPlaneIndex]);
+        return BAD_VALUE;
+#else
         android_printAssert(NULL, LOG_TAG,
                         "ASSERT(%s):Invalid access to video meta plane. planeIndex %d size %d",
                         __FUNCTION__, videoMetaPlaneIndex, dstBuf->size[videoMetaPlaneIndex]);
         return -BAD_VALUE;
+#endif
     }
 
     videoMeta = (ExynosVideoMeta *)dstBuf->addr[videoMetaPlaneIndex];
@@ -3321,11 +3328,11 @@ status_t updateHDRBuffer(ExynosCameraBuffer *dstBuf)
         return INVALID_OPERATION;
 
 #if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
-    // The 9820 firmware interface does not expose verified mastering-display
-    // or content-light metadata here. Never publish the legacy test values.
-    // Keep HDR10 unavailable until a genuine metadata source is wired in.
-    ALOGE("Exynos9820 HDR10 static metadata source is unavailable");
-    return INVALID_OPERATION;
+    // Match the stock d1 mastering-display defaults. This is not a
+    // measurement of scene luminance or evidence of the ISP transfer.
+    videoMeta->eType = VIDEO_INFO_TYPE_HDR_STATIC;
+    exynos9820_hdr::setStockMasteringInfo(videoMeta->sHdrStaticInfo);
+    return NO_ERROR;
 #else
     videoMeta->eType = VIDEO_INFO_TYPE_HDR_STATIC;
     videoMeta->sHdrStaticInfo.mID = 0; /* structure defined by Google, so do not know the meaning of mID. */
