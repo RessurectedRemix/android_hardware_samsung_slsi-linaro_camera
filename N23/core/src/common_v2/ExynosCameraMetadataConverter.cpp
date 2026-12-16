@@ -1928,6 +1928,13 @@ status_t ExynosCameraMetadataConverter::translateControlControlData(ExynosCamera
 
     /* ANDROID_CONTROL_AE_TARGET_FPS_RANGE */
     entry = settings->find(ANDROID_CONTROL_AE_TARGET_FPS_RANGE);
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META) && defined(EXYNOS9820_HDR10_PROBE)
+    if (m_configurations->getMode(CONFIGURATION_HDR_RECORDING_MODE) &&
+            (entry.count != 2 || entry.data.i32[0] != 30 || entry.data.i32[1] != 30)) {
+        CLOGE("Experimental HDR10 requires a fixed 30 fps capture request");
+        return BAD_VALUE;
+    }
+#endif
     if (entry.count > 0) {
         int32_t prev_fps[2] = {0, };
         uint32_t max_fps, min_fps;
@@ -2324,6 +2331,11 @@ status_t ExynosCameraMetadataConverter::translateControlControlData(ExynosCamera
 
 #if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
     const bool hdrRecording = m_configurations->getMode(CONFIGURATION_HDR_RECORDING_MODE);
+    if (hdrRecording && (dst->ctl.aa.aeTargetFpsRange[0] != 30 ||
+            dst->ctl.aa.aeTargetFpsRange[1] != 30)) {
+        CLOGE("Native HDR10 requires an active fixed 30 fps range");
+        return BAD_VALUE;
+    }
     if (hdrRecording && (physCamID >= 0 || m_camIdInfo->numOfSensors != 1
             || !m_configurations->getMode(CONFIGURATION_RECORDING_MODE)
             || !parameters->getSensorStaticInfo()->sceneHDRSupport

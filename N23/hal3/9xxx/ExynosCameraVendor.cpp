@@ -33,6 +33,10 @@
 
 #include "ExynosCameraResourceManager.h"
 
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+#include "ExynosCameraWdrModes.h"
+#endif
+
 #ifdef USES_OFFLINE_CAPTURE
 #include "OfflineProcessing/ExynosCameraOfflineCapture.h"
 #endif
@@ -5567,6 +5571,18 @@ status_t ExynosCamera::m_setStreamInfo(camera3_stream_configuration *streamList)
     m_rawStreamExist = false;
     m_configurations->setMode(CONFIGURATION_YSUM_RECORDING_MODE, false);
     m_configurations->setMode(CONFIGURATION_HDR_RECORDING_MODE, false);
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META) && defined(EXYNOS9820_HDR10_PROBE)
+    // configureStreams has already validated the single explicit PQ stream.
+    const bool hdrProbe = streamList->num_streams == 1 &&
+            streamList->streams[0] != NULL &&
+            streamList->streams[0]->data_space == HAL_DATASPACE_HDR10_REC;
+    if (hdrProbe) {
+        m_configurations->setMode(CONFIGURATION_HDR_RECORDING_MODE, true);
+        m_configurations->setModeValue(CONFIGURATION_RECORDING_FPS, 30);
+        if (m_configurations->checkPreviewFpsRange(30, 30) != NO_ERROR)
+            return BAD_VALUE;
+    }
+#endif
 
     for (size_t i = 0; i < streamList->num_streams; i++) {
         camera3_stream_t *newStream = streamList->streams[i];
@@ -5644,7 +5660,14 @@ status_t ExynosCamera::m_setStreamInfo(camera3_stream_configuration *streamList)
     } else {
         {
             if (m_videoStreamExist == true) {
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+                // HDR metadata replaces the YSUM type in the private
+                // metadata ABI; do not write both types onto one buffer.
+                m_configurations->setMode(CONFIGURATION_YSUM_RECORDING_MODE,
+                        !m_configurations->getMode(CONFIGURATION_HDR_RECORDING_MODE));
+#else
                 m_configurations->setMode(CONFIGURATION_YSUM_RECORDING_MODE, true);
+#endif
                 highSpeedMode = (recordingFps == 60) ? CONFIG_MODE::HIGHSPEED_60 : CONFIG_MODE::NORMAL;
             } else {
                 highSpeedMode = CONFIG_MODE::NORMAL;
@@ -6299,8 +6322,6 @@ status_t ExynosCamera::configureStreams(camera3_stream_configuration *stream_lis
     int streamPixelFormat = 0;
     camera_pixel_size pixelSize = CAMERA_PIXEL_SIZE_8BIT;
     int outputPortId = 0;
-    bool needMmap = false;
-    bool existVideoMeta = false;
     bool videoStreamExistChanged = false;
 #ifdef USE_DUAL_CAMERA
     bool isDualMode = m_configurations->getMode(CONFIGURATION_DUAL_MODE);
@@ -6362,8 +6383,40 @@ status_t ExynosCamera::configureStreams(camera3_stream_configuration *stream_lis
         if (stream->stream_type == CAMERA3_STREAM_OUTPUT
             && (transfer == HAL_DATASPACE_TRANSFER_ST2084
                 || transfer == HAL_DATASPACE_TRANSFER_HLG)) {
+#ifdef EXYNOS9820_HDR10_PROBE
+            camera_metadata_ro_entry_t fps = {};
+            const bool fixed30 = stream_list->session_parameters != NULL &&
+                    find_camera_metadata_ro_entry(stream_list->session_parameters,
+                        ANDROID_CONTROL_AE_TARGET_FPS_RANGE, &fps) == 0 &&
+                    fps.count == 2 && fps.data.i32[0] == 30 && fps.data.i32[1] == 30;
+            const bool encoderOnly =
+                    (stream->usage & GRALLOC1_CONSUMER_USAGE_VIDEO_ENCODER) &&
+                    !(stream->usage & (GRALLOC1_CONSUMER_USAGE_GPU_TEXTURE |
+                                       GRALLOC1_CONSUMER_USAGE_HWCOMPOSER));
+            if (stream_list->num_streams == 1 && fixed30 && encoderOnly &&
+                    stream_list->operation_mode == CAMERA3_STREAM_CONFIGURATION_NORMAL_MODE &&
+                    stream->data_space == HAL_DATASPACE_HDR10_REC &&
+                    stream->format == HAL_PIXEL_FORMAT_IMPLEMENTATION_DEFINED &&
+                    stream->rotation == CAMERA3_STREAM_ROTATION_0 &&
+                    (!stream->physical_camera_id || !stream->physical_camera_id[0]) &&
+                    m_camIdInfo.numOfSensors == 1 &&
+                    m_parameters[m_cameraId]->getSensorStaticInfo()->sensorId == SENSOR_NAME_SAK2L4 &&
+                    m_parameters[m_cameraId]->getSensorStaticInfo()->sceneHDRSupport &&
+                    exynos9820_wdr::supportsFullSizeRecording(exynos9820_wdr::Sensor::SAK2L4,
+                            stream->width, stream->height, 30)) {
+                CLOGI("Experimental UHD30 PQ encoder-only probe");
+                continue;
+            }
+#endif
             CLOGE("Native HDR video output is not validated: stream %zu format %#x dataspace %#x",
                   i, stream->format, stream->data_space);
+            return BAD_VALUE;
+        }
+        // Do not silently substitute an 8-bit format for an explicit
+        // private 10-bit request with unspecified/SDR dataspace.
+        if (stream->stream_type == CAMERA3_STREAM_OUTPUT &&
+                stream->format == HAL_PIXEL_FORMAT_EXYNOS_YCbCr_P010_M) {
+            CLOGE("Unvalidated explicit P010_M stream %zu", i);
             return BAD_VALUE;
         }
     }
@@ -6607,6 +6660,9 @@ status_t ExynosCamera::configureStreams(camera3_stream_configuration *stream_lis
         width = newStream->width;
         height = newStream->height;
         bufConfig.needMmap = (newStream->usage & (GRALLOC_USAGE_SW_READ_OFTEN | GRALLOC_USAGE_SW_WRITE_OFTEN));
+        // These describe this stream only, not the preceding stream in the list.
+        const bool needMmap = bufConfig.needMmap;
+        bool existVideoMeta = false;
 
         CLOGI("list_index %zu streamId %d", i, id);
         CLOGD("stream_type %d", newStream->stream_type);
@@ -6947,9 +7003,8 @@ status_t ExynosCamera::configureStreams(camera3_stream_configuration *stream_lis
                 }
 #endif
 
-                needMmap = bufConfig.needMmap;
-
-                if (m_configurations->getMode(CONFIGURATION_HDR_RECORDING_MODE) == true) {
+                if (streamPlaneCount == 3 &&
+                        (newStream->usage & ExynosGraphicBufferUsage::VIDEO_PRIVATE_DATA)) {
                     existVideoMeta = true;
                 }
 
@@ -7134,8 +7189,8 @@ status_t ExynosCamera::configureStreams(camera3_stream_configuration *stream_lis
                 }
 #endif
 
-                if ((m_configurations->getMode(CONFIGURATION_YSUM_RECORDING_MODE) == true)
-                        || (m_configurations->getMode(CONFIGURATION_HDR_RECORDING_MODE) == true)) {
+                if (streamPlaneCount == 3 &&
+                        (newStream->usage & ExynosGraphicBufferUsage::VIDEO_PRIVATE_DATA)) {
                     existVideoMeta = true;
                 }
 
@@ -7302,7 +7357,8 @@ status_t ExynosCamera::configureStreams(camera3_stream_configuration *stream_lis
                     return ret;
                 }
 
-                if (m_configurations->getMode(CONFIGURATION_HDR_RECORDING_MODE) == true) {
+                if (streamPlaneCount == 3 &&
+                        (newStream->usage & ExynosGraphicBufferUsage::VIDEO_PRIVATE_DATA)) {
                     existVideoMeta = true;
                 }
 
@@ -12979,24 +13035,43 @@ status_t ExynosCamera::m_sendYuvStreamResult(ExynosCameraFrameSP_sptr_t frame,
 
         if ((m_configurations->getMode(CONFIGURATION_YSUM_RECORDING_MODE) == true)
             && (streamId % HAL_STREAM_ID_MAX == HAL_STREAM_ID_VIDEO)
-            && (request->getStreamBufferStatus(streamId) == CAMERA3_BUFFER_STATUS_OK)) {
+            && (streamBuffer->status == CAMERA3_BUFFER_STATUS_OK)) {
             struct ysum_data ysumdata;
             request->getYsumValue(&ysumdata);
             ret = updateYsumBuffer(&ysumdata, buffer);
             if (ret != NO_ERROR) {
                 CLOGE("updateYsumBuffer fail, bufferIndex(%d), ret(%d)", buffer->index, ret);
-                return ret;
+                request->setStreamBufferStatus(streamId, CAMERA3_BUFFER_STATUS_ERROR);
+                streamBuffer->status = CAMERA3_BUFFER_STATUS_ERROR;
+                ret = m_checkStreamBufferStatus(request, stream, &streamBuffer->status);
+                if (ret != NO_ERROR)
+                    CLOGE("Failed to notify YSUM buffer error: %d", ret);
             }
         }
 
         if ((m_configurations->getMode(CONFIGURATION_HDR_RECORDING_MODE) == true)
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+            && (streamId % HAL_STREAM_ID_MAX == HAL_STREAM_ID_VIDEO)
+#else
             && ((streamId % HAL_STREAM_ID_MAX == HAL_STREAM_ID_PREVIEW)
                 || (streamId % HAL_STREAM_ID_MAX == HAL_STREAM_ID_VIDEO))
-            && (request->getStreamBufferStatus(streamId) == CAMERA3_BUFFER_STATUS_OK)) {
+#endif
+            && (streamBuffer->status == CAMERA3_BUFFER_STATUS_OK)) {
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+            ret = m_configurations->getMode(CONFIGURATION_NATIVE_WDR_ACTIVE) ?
+                    updateHDRBuffer(buffer) : INVALID_OPERATION;
+#else
             ret = updateHDRBuffer(buffer);
+#endif
             if (ret != NO_ERROR) {
                 CLOGE("updateHDRBuffer fail, bufferIndex(%d), ret(%d)", buffer->index, ret);
-                return ret;
+                // Even a failed metadata write must return this buffer to the
+                // framework and release the buffer supplier entry below.
+                request->setStreamBufferStatus(streamId, CAMERA3_BUFFER_STATUS_ERROR);
+                streamBuffer->status = CAMERA3_BUFFER_STATUS_ERROR;
+                ret = m_checkStreamBufferStatus(request, stream, &streamBuffer->status);
+                if (ret != NO_ERROR)
+                    CLOGE("Failed to notify HDR buffer error: %d", ret);
             }
         }
 

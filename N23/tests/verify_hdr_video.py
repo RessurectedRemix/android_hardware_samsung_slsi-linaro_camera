@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Check UHD30 HEVC HDR signalling; does not prove sensor dynamic range."""
 import argparse
+import array
+import sys
 import json
 import subprocess
 from fractions import Fraction
@@ -61,6 +63,49 @@ def validate_hdr10plus(frames):
     return []
 
 
+def validate_cadence(frames):
+    """Check presentation timestamps, not just a container average."""
+    try:
+        times = [Fraction(frame['best_effort_timestamp_time']) for frame in frames]
+    except (KeyError, ValueError, TypeError, ZeroDivisionError):
+        return ['missing or malformed frame presentation timestamps']
+    if len(times) < 30:
+        return ['fewer than 30 decoded frames; use a recording of at least 3 seconds']
+    gaps = [b - a for a, b in zip(times, times[1:])]
+    if any(gap <= 0 or gap > Fraction(1, 20) for gap in gaps):
+        return ['non-monotonic timestamps or a frame gap greater than 50 ms']
+    rate = Fraction(len(times) - 1) / (times[-1] - times[0])
+    if not Fraction(299, 10) <= rate <= Fraction(301, 10):
+        return [f'sampled frame cadence is {float(rate):.3f} fps, expected 30 fps']
+    return []
+
+
+def inspect_p010_luma(data, width, height, stride):
+    """Inspect raw, pre-encoder little-endian P010 luma, without padding."""
+    if width <= 0 or height <= 0 or stride < width * 2 or stride % 2:
+        raise ValueError('invalid luma geometry or byte stride')
+    if len(data) != stride * height:
+        raise ValueError('input must contain exactly one raw luma plane')
+    words = array.array('H')
+    words.frombytes(data)
+    if sys.byteorder != 'little':
+        words.byteswap()
+    pitch = stride // 2
+    samples = (words[y * pitch + x] for y in range(height) for x in range(width))
+    padding_bits = 0
+    low_precision_bits = 0
+    distinct = set()
+    for word in samples:
+        padding_bits += bool(word & 63)
+        low_precision_bits += bool((word >> 6) & 3)
+        distinct.add(word >> 6)
+    if padding_bits:
+        return ['nonzero low six padding bits: input is not correctly packed P010']
+    if not low_precision_bits or len(distinct) <= 256:
+        return ['sample lacks evidence of greater-than-8-bit luma precision; use a calibrated ramp']
+    return []
+
+
 def self_test():
     stream = dict(codec_name='hevc', profile='Main 10', width=3840, height=2160,
                   color_primaries='bt2020', color_space='bt2020nc',
@@ -95,7 +140,18 @@ def self_test():
     assert validate_hdr10plus([{'side_data_list': [mastering]}])
     assert not validate_hdr10plus([{'side_data_list': [
         {'side_data_type': 'HDR Dynamic Metadata SMPTE2094-40 (HDR10+)'}]}])
-    print('HDR signalling and mastering metadata self-test passed')
+    frames = [{'best_effort_timestamp_time': str(Fraction(i, 30))}
+              for i in range(60)]
+    assert not validate_cadence(frames)
+    assert validate_cadence(frames[:2])
+    assert validate_cadence(frames[:20] + frames[21:])
+    assert validate_cadence([dict(f, best_effort_timestamp_time='0') for f in frames])
+    ramp = b''.join((value << 6).to_bytes(2, 'little') for value in range(1024))
+    assert not inspect_p010_luma(ramp, 1024, 1, 2048)
+    assert inspect_p010_luma(b''.join((value << 8).to_bytes(2, 'little')
+                                    for value in range(256)), 256, 1, 512)
+    assert inspect_p010_luma(b'\x01\x00' * 1024, 1024, 1, 2048)
+    print('HDR signalling, mastering metadata, cadence and raw P010 self-tests passed')
 
 
 def main():
@@ -103,6 +159,9 @@ def main():
     parser.add_argument('video', nargs='?')
     parser.add_argument('--profile', choices=('hlg', 'pq', 'hdr10plus'), default='hlg')
     parser.add_argument('--self-test', action='store_true')
+    parser.add_argument('--raw-luma', help='one 3840x2160 pre-encoder P010 luma plane')
+    parser.add_argument('--raw-stride', type=int, default=7680,
+                        help='raw luma byte stride (default: 7680)')
     args = parser.parse_args()
     if args.self_test:
         self_test()
@@ -118,28 +177,34 @@ def main():
         print(f'Unable to inspect video: {exc}')
         return 2
     errors = validate(stream, 'arib-std-b67' if args.profile == 'hlg' else 'smpte2084')
-    if args.profile in ('pq', 'hdr10plus'):
-        try:
-            frames = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0',
-                                     '-read_intervals', '%+2', '-show_frames', '-of', 'json',
-                                     args.video], check=True, capture_output=True, text=True)
+    try:
+        frames = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0',
+                                 '-read_intervals', '%+2', '-show_frames', '-of', 'json',
+                                 args.video], check=True, capture_output=True, text=True)
+        decoded_frames = json.loads(frames.stdout).get('frames', [])
+        errors.extend(validate_cadence(decoded_frames))
+        if args.profile in ('pq', 'hdr10plus'):
             side_data = list(stream.get('side_data_list', []))
-            decoded_frames = json.loads(frames.stdout).get('frames', [])
             for frame in decoded_frames:
                 side_data.extend(frame.get('side_data_list', []))
             errors.extend(validate_pq_metadata(side_data))
             if args.profile == 'hdr10plus':
                 errors.extend(validate_hdr10plus(decoded_frames))
-        except (OSError, subprocess.CalledProcessError, ValueError, TypeError) as exc:
-            print(f'Unable to inspect HDR10 frame metadata: {exc}')
-            return 2
+        if args.raw_luma:
+            with open(args.raw_luma, 'rb') as raw:
+                errors.extend(inspect_p010_luma(raw.read(), 3840, 2160, args.raw_stride))
+    except (OSError, subprocess.CalledProcessError, ValueError, TypeError) as exc:
+        print(f'Unable to inspect frames or raw luma: {exc}')
+        return 2
     print(json.dumps(stream, indent=2))
     for error in errors:
         print(f'FAIL: {error}')
     if errors:
         return 1
     print('PASS: UHD30 HEVC Main 10 and HDR colour signalling')
-    print('This does not validate sensor WDR, actual sample precision, metadata accuracy or image quality.')
+    if args.raw_luma:
+        print('Raw P010 packing and luma precision heuristic passed; not a transfer-function measurement.')
+    print('This does not prove native sensor WDR, calibrated transfer, metadata accuracy or image quality.')
     return 0
 
 

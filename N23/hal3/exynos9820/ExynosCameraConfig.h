@@ -35,6 +35,10 @@
 #ifndef USE_VENDOR_SPECIFIC_CONFIG_HEADER
 
 #define SUPPORT_64BITS
+
+/* Lab-only direct-HAL PQ test. Leave disabled in shipping builds:
+ * WDR sensor support is not proof of a native PQ ISP output. */
+// #define EXYNOS9820_HDR10_PROBE
 #ifndef CAMERA_DATA_PATH
 #define CAMERA_DATA_PATH "/data/vendor/camera/"
 #endif

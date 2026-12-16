@@ -3274,13 +3274,27 @@ status_t updateYsumBuffer(struct ysum_data *ysumdata, ExynosCameraBuffer *dstBuf
         return NO_ERROR;
     }
 
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+    const int videoMetaPlaneIndex = exynos9820_hdr::findVideoMetaPlane(
+            dstBuf->planeCount, dstBuf->hasMetaPlane, dstBuf->hasDebugInfoPlane,
+            dstBuf->size, EXYNOS_CAMERA_META_PLANE_SIZE,
+            EXYNOS_CAMERA_VIDEO_META_PLANE_SIZE, sizeof(ExynosVideoMeta));
+    if (videoMetaPlaneIndex < 0) {
+        ALOGE("%s: invalid YSUM metadata layout, planeCount %d",
+              __FUNCTION__, dstBuf->planeCount);
+        return BAD_VALUE;
+    }
+#else
     int videoMetaPlaneIndex = dstBuf->getMetaPlaneIndex() - 1;
+    if (videoMetaPlaneIndex < 0 || videoMetaPlaneIndex >= EXYNOS_CAMERA_BUFFER_MAX_PLANES)
+        return BAD_VALUE;
     if (dstBuf->size[videoMetaPlaneIndex] != EXYNOS_CAMERA_VIDEO_META_PLANE_SIZE) {
         android_printAssert(NULL, LOG_TAG,
                         "ASSERT(%s):Invalid access to video met plane. planeIndex %d size %d",
                         __FUNCTION__, videoMetaPlaneIndex, dstBuf->size[videoMetaPlaneIndex]);
         return -BAD_VALUE;
     }
+#endif
 
     videoMeta = (ExynosVideoMeta *)dstBuf->addr[videoMetaPlaneIndex];
 

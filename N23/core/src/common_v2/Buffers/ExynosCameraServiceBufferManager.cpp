@@ -729,17 +729,21 @@ status_t ServiceExynosCameraBufferManager::m_checkBufferInfo(const buffer_handle
     case 3:
         planeIndex -= 1;
 
-        /* In the preview stream,
-           if video meta plane size (gmeta.size2) get 0 from gralloc,
-           the below code get size to check buffer size */
-        if (!gmeta.size2) {
-            if (m_allocator->getActualFormat() == HAL_PIXEL_FORMAT_EXYNOS_YCbCr_P010_M
-                && ExynosGraphicBufferMeta::get_video_metadata(handle)) {
-                gmeta.size2 = ExynosGraphicBufferMeta::get_metadata_size(handle);
+        /* P010_M has two image planes. Its third plane is the allocator's
+         * private video metadata; Gralloc4 can use a shared attribute FD. */
+        if (m_allocator->getActualFormat() == HAL_PIXEL_FORMAT_EXYNOS_YCbCr_P010_M) {
+            const int metadataFd = ExynosGraphicBufferMeta::get_video_metadata_fd(handle);
+            const uint64_t metadataSize = gmeta.size2 ? gmeta.size2 :
+                    ExynosGraphicBufferMeta::get_metadata_size(handle);
+            if (metadataFd < 0 || !ExynosGraphicBufferMeta::get_video_metadata(handle)
+                    || metadataSize < buffer->size[planeIndex]) {
+                CLOGE("[B%d P%d]Invalid P010 video metadata: fd %d size %ju, required %d",
+                        buffer->index, planeIndex, metadataFd,
+                        static_cast<uintmax_t>(metadataSize), buffer->size[planeIndex]);
+                return BAD_VALUE;
             }
-        }
-
-        if ((unsigned int)gmeta.size2 < buffer->size[planeIndex]) {
+            // The image-plane size checks below still apply.
+        } else if ((unsigned int)gmeta.size2 < buffer->size[planeIndex]) {
             isInvalidBuffer |= true;
             CLOGE("[B%d P%d]fd %d size %d < %d",
                     buffer->index, planeIndex,

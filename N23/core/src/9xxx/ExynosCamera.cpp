@@ -3939,8 +3939,11 @@ void ExynosCamera::m_updateSetfile(struct camera2_shot_ext *shot_ext,
     /* Internal frames may not contain the application's request metadata.
      * Keep their sensor control consistent with the active ISP setfile.
      */
-    if (m_configurations->getMode(CONFIGURATION_NATIVE_WDR_ACTIVE))
+    if (m_configurations->getMode(CONFIGURATION_NATIVE_WDR_ACTIVE)) {
         shot_ext->shot.uctl.isModeUd.wdr_mode = CAMERA_WDR_ON;
+        if (m_configurations->getMode(CONFIGURATION_HDR_RECORDING_MODE))
+            shot_ext->shot.ctl.aa.vendor_videoMode = AA_VIDEOMODE_ON_HDR10;
+    }
 #endif
 }
 

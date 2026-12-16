@@ -444,8 +444,9 @@ int ExynosCameraStreamAllocator::lock(
         break;
     case HAL_PIXEL_FORMAT_EXYNOS_YCbCr_P010_M:
         if (planeCount == 3) {
-            /* Use VideoMeta data */
-            grallocFd[2] = gmeta.fd2;
+            /* The third plane is private metadata, not a third image plane.
+             * Gralloc4 can store it in the shared attribute FD. */
+            grallocFd[2] = ExynosGraphicBufferMeta::get_video_metadata_fd(**bufHandle);
             grallocAddr[2] = ExynosGraphicBufferMeta::get_video_metadata(**bufHandle);
         }
         grallocFd[1] = gmeta.fd1;
