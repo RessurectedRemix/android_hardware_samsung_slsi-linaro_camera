@@ -6346,6 +6346,29 @@ status_t ExynosCamera::configureStreams(camera3_stream_configuration *stream_lis
         return BAD_VALUE;
     }
 
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+    /*
+     * Native sensor WDR and the dormant HDR recording buffer path are
+     * separate capabilities. Until the ISP transfer and 10-bit output
+     * have been validated, do not silently return SDR for an explicitly
+     * requested HDR output. Reject before tearing down an existing session.
+     */
+    for (size_t i = 0; i < stream_list->num_streams; i++) {
+        const camera3_stream_t *stream = stream_list->streams[i];
+        if (stream == NULL)
+            return BAD_VALUE;
+
+        const int transfer = stream->data_space & HAL_DATASPACE_TRANSFER_MASK;
+        if (stream->stream_type == CAMERA3_STREAM_OUTPUT
+            && (transfer == HAL_DATASPACE_TRANSFER_ST2084
+                || transfer == HAL_DATASPACE_TRANSFER_HLG)) {
+            CLOGE("Native HDR video output is not validated: stream %zu format %#x dataspace %#x",
+                  i, stream->format, stream->data_space);
+            return BAD_VALUE;
+        }
+    }
+#endif
+
     /* HACK :: restart frame factory */
     if (m_getState() > EXYNOS_CAMERA_STATE_INITIALIZE) {
         CLOGI("restart frame factory. state(%d)", m_getState());
