@@ -6,6 +6,7 @@
 
 using android::exynos9820_wdr::Sensor;
 using android::exynos9820_wdr::supportsNormalMode;
+using android::exynos9820_wdr::supportsFullSizeRecording;
 
 int main()
 {
@@ -40,5 +41,12 @@ int main()
     assert(!supportsNormalMode(Sensor::S5K3J1, 3968, 2232, 60));
     assert(!supportsNormalMode(Sensor::SAK2L4, 4032, 3024, 0));
     assert(!supportsNormalMode(static_cast<Sensor>(-1), 4032, 3024, 30));
+    assert(supportsFullSizeRecording(Sensor::SAK2L4, 3840, 2160, 30));
+    assert(!supportsFullSizeRecording(Sensor::S5K3J1, 3840, 2160, 30));
+    assert(!supportsFullSizeRecording(Sensor::SAK2L4, 3840, 2160, 60));
+    assert(!supportsFullSizeRecording(Sensor::SAK2L4, 3840, 2160, 24));
+    assert(!supportsFullSizeRecording(Sensor::SAK2L4, 2560, 1440, 30));
+    assert(!supportsFullSizeRecording(Sensor::SAK2L4, 1920, 1080, 30));
+    assert(!supportsFullSizeRecording(Sensor::SAK2L4, 4032, 2268, 30));
     return 0;
 }

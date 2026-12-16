@@ -1805,6 +1805,9 @@ void ExynosCameraParameters::m_getSetfileYuvRange(bool flagReprocessing, int *se
         else
             *setfile = fps60 ? ISS_SUB_SCENARIO_FHD_60FPS_WDR_ON :
                                ISS_SUB_SCENARIO_VIDEO_WDR_ON;
+        /* Keep the ISP scenario selected by the existing full-size BDS path. */
+        if (m_configurations->getMode(CONFIGURATION_FULL_SIZE_LUT_MODE))
+            *setfile |= static_cast<uint32_t>(FIMC_IS_SCENARIO_FULL_SIZE) << 16;
         *yuvRange = (!flagReprocessing && recording) ? YUV_LIMITED_RANGE : YUV_FULL_RANGE;
         return;
     }

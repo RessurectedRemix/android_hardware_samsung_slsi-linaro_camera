@@ -473,7 +473,6 @@ bool ExynosCameraParameters::isNativeWdrModeSupported(void)
         || (configMode == CONFIG_MODE::HIGHSPEED_60 && !recording)
         || m_configurations->getMode(CONFIGURATION_PIP_MODE)
         || m_configurations->getMode(CONFIGURATION_VISION_MODE)
-        || m_configurations->getMode(CONFIGURATION_FULL_SIZE_LUT_MODE)
         || m_configurations->getMode(CONFIGURATION_VIDEO_STABILIZATION_MODE)
         || m_configurations->getModeValue(CONFIGURATION_VT_MODE) != 0
         || m_configurations->getModeValue(CONFIGURATION_EXTEND_SENSOR_MODE) != EXTEND_SENSOR_MODE_NONE) {
@@ -534,9 +533,19 @@ bool ExynosCameraParameters::isNativeWdrModeSupported(void)
         return false;
     }
 
+    const bool fullSize = m_configurations->getMode(CONFIGURATION_FULL_SIZE_LUT_MODE);
+    if (fullSize && !recording)
+        return false;
+
     if (recording) {
         uint32_t videoW = 0, videoH = 0;
         m_configurations->getSize(CONFIGURATION_VIDEO_SIZE, &videoW, &videoH);
+        /* UHD expands the BDS output and selects the full-size ISP scenario.
+         * Permit only the existing rear UHD30 recording profile here; the
+         * sensor geometry and crop must still pass the checks below.
+         */
+        if (fullSize && !exynos9820_wdr::supportsFullSizeRecording(sensor, videoW, videoH, maxFps))
+            return false;
         if (videoW == 0 || videoH == 0
             || videoW > static_cast<uint32_t>(lut[BCROP_W])
             || videoH > static_cast<uint32_t>(lut[BCROP_H]))

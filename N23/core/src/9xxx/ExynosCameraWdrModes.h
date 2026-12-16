@@ -51,6 +51,15 @@ static inline bool supportsNormalMode(Sensor sensor, unsigned int width,
     return false;
 }
 
+/* Full-size BDS is required by the existing rear UHD30 recording path.
+ * Other full-size combinations remain excluded pending pipeline validation.
+ */
+static inline bool supportsFullSizeRecording(Sensor sensor, unsigned int width,
+                                             unsigned int height, unsigned int fps)
+{
+    return sensor == Sensor::SAK2L4 && width == 3840 && height == 2160 && fps == 30;
+}
+
 } // namespace exynos9820_wdr
 } // namespace android
 
