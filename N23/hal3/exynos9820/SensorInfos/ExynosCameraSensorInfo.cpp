@@ -338,6 +338,11 @@ struct ExynosCameraSensorInfoBase *createExynosCameraSensorInfo(int cameraId, __
     ////////////////////////////////////////////////
     // set common infomation
     sensorInfo->sensorId = sensorId;
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+    /* Only these sensors have verified normal-mode CIS WDR support. */
+    sensorInfo->sceneHDRSupport = sensorId == SENSOR_NAME_SAK2L4 ||
+                                  sensorId == SENSOR_NAME_S5K3J1;
+#endif
 
     // decide sensor gyro.
     sensorInfo->sensorGyroSupport = m_getSensorGyroSupport(cameraId);

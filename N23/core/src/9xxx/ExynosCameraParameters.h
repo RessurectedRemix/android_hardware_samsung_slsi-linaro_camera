@@ -557,6 +557,9 @@ public:
     void                setSetfileYuvRange(void);
     void                setSetfileYuvRange(bool flagReprocessing, int setfile, int yuvRange);
     status_t            checkSetfileYuvRange(void);
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+    bool                isNativeWdrModeSupported(void);
+#endif
 
     void                setUseSensorPackedBayer(bool enable);
     bool                getUsePureBayerRemosaicReprocessing(void);

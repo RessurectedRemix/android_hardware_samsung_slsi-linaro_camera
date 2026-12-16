@@ -581,7 +581,11 @@ status_t ExynosCameraMetadataConverter::constructStaticInfo(cameraId_Info *camId
     if (sensorStaticInfo->sceneModes != NULL) {
         i8Vector.clear();
         i8Vector.appendArray(sensorStaticInfo->sceneModes, sensorStaticInfo->sceneModesLength);
-        if (sensorStaticInfo->sceneHDRSupport) {
+        if (sensorStaticInfo->sceneHDRSupport
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+            && camIdInfo->numOfSensors == 1
+#endif
+        ) {
             i8Vector.add(ANDROID_CONTROL_SCENE_MODE_HDR);
         }
         ret = info.update(ANDROID_CONTROL_AVAILABLE_SCENE_MODES,
@@ -595,7 +599,11 @@ status_t ExynosCameraMetadataConverter::constructStaticInfo(cameraId_Info *camId
     if (sensorStaticInfo->sceneModeOverrides != NULL) {
         i8Vector.clear();
         i8Vector.appendArray(sensorStaticInfo->sceneModeOverrides, sensorStaticInfo->sceneModeOverridesLength);
-        if (sensorStaticInfo->sceneHDRSupport) {
+        if (sensorStaticInfo->sceneHDRSupport
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+            && camIdInfo->numOfSensors == 1
+#endif
+        ) {
             i8Vector.add(ANDROID_CONTROL_AE_MODE_ON);
             i8Vector.add(ANDROID_CONTROL_AWB_MODE_AUTO);
             i8Vector.add(ANDROID_CONTROL_AF_MODE_AUTO);
@@ -2313,6 +2321,30 @@ status_t ExynosCameraMetadataConverter::translateControlControlData(ExynosCamera
     m_configurations->setMode(CONFIGURATION_MANUAL_AE_CONTROL_MODE, m_isManualAeControl);
 
     translateVendorControlControlData(request, settings, dst_ext, prevMeta, physCamID);
+
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+    if (physCamID < 0 && m_camIdInfo->numOfSensors == 1
+        && parameters->getSensorStaticInfo()->sceneHDRSupport) {
+        const bool hdrScene = dst->ctl.aa.mode == AA_CONTROL_USE_SCENE_MODE
+                           && dst->ctl.aa.sceneMode == AA_SCENE_MODE_HDR;
+        const bool nativeWdr = hdrScene
+                && request->getNumOfInputBuffer() == 0
+                && dst->uctl.isModeUd.wdr_mode == CAMERA_WDR_OFF
+                && parameters->isNativeWdrModeSupported();
+
+        if (nativeWdr) {
+            dst->uctl.isModeUd.wdr_mode = CAMERA_WDR_ON;
+        } else if (hdrScene && dst->uctl.isModeUd.wdr_mode == CAMERA_WDR_OFF) {
+            /* Never forward an unsupported native HDR scene to the ISP. */
+            setMetaCtlSceneMode(dst_ext, AA_SCENE_MODE_FACE_PRIORITY);
+            CLOGW("Native WDR unavailable for the configured sensor mode");
+        }
+
+        m_configurations->setMode(CONFIGURATION_NATIVE_WDR_REQUEST, nativeWdr);
+        if (nativeWdr != m_configurations->getMode(CONFIGURATION_NATIVE_WDR_ACTIVE))
+            m_configurations->setRestartStream(true);
+    }
+#endif
 
     return OK;
 }

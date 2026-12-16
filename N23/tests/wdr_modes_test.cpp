@@ -1,0 +1,37 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Host test: c++ -std=c++11 -Wall -Wextra -Werror N23/tests/wdr_modes_test.cpp -o /tmp/wdr_modes_test && /tmp/wdr_modes_test
+ */
+#include "../core/src/9xxx/ExynosCameraWdrModes.h"
+#include <cassert>
+
+using android::exynos9820_wdr::Sensor;
+using android::exynos9820_wdr::supportsNormalMode;
+
+int main()
+{
+    const unsigned int rear[][2] = {
+        {4032, 3024}, {4032, 2268}, {4032, 1908}, {3024, 3024},
+    };
+    const unsigned int front[][2] = {
+        {3648, 2736}, {2736, 2736}, {3968, 2232}, {3968, 1880},
+        {2944, 2208}, {3216, 1808}, {3216, 1528}, {2208, 2208},
+    };
+    for (const auto &mode : rear) {
+        assert(supportsNormalMode(Sensor::SAK2L4, mode[0], mode[1], 30));
+        assert(supportsNormalMode(Sensor::SAK2L4, mode[0], mode[1], 24));
+        assert(!supportsNormalMode(Sensor::S5K3J1, mode[0], mode[1], 30));
+    }
+    for (const auto &mode : front) {
+        assert(supportsNormalMode(Sensor::S5K3J1, mode[0], mode[1], 30));
+        assert(!supportsNormalMode(Sensor::SAK2L4, mode[0], mode[1], 30));
+    }
+    assert(!supportsNormalMode(Sensor::SAK2L4, 4032, 1960, 30));
+    assert(!supportsNormalMode(Sensor::S5K3J1, 3968, 1928, 30));
+    assert(!supportsNormalMode(Sensor::SAK2L4, 2016, 1512, 30));
+    assert(!supportsNormalMode(Sensor::S5K3J1, 1824, 1368, 30));
+    assert(!supportsNormalMode(Sensor::SAK2L4, 4032, 2268, 60));
+    assert(!supportsNormalMode(Sensor::S5K3J1, 3968, 2232, 60));
+    assert(!supportsNormalMode(Sensor::SAK2L4, 4032, 3024, 0));
+    assert(!supportsNormalMode(static_cast<Sensor>(-1), 4032, 3024, 30));
+    return 0;
+}

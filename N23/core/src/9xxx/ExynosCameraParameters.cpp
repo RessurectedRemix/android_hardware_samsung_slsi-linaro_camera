@@ -1785,6 +1785,21 @@ void ExynosCameraParameters::m_getSetfileYuvRange(bool flagReprocessing, int *se
 
     m_configurations->getPreviewFpsRange(&minFps, &maxFps);
 
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+    /* Native WDR uses the normal still/video/capture scenarios already
+     * provided by the sensor's firmware. Do not mix them with 3DHDR or
+     * the multi-frame HDR capture modes.
+     */
+    if (m_configurations->getMode(CONFIGURATION_NATIVE_WDR_ACTIVE)) {
+        const bool recording = m_configurations->getMode(CONFIGURATION_RECORDING_MODE);
+        *setfile = flagReprocessing ? ISS_SUB_SCENARIO_STILL_CAPTURE_WDR_ON :
+                (recording ? ISS_SUB_SCENARIO_VIDEO_WDR_ON :
+                             ISS_SUB_SCENARIO_STILL_PREVIEW_WDR_ON);
+        *yuvRange = (!flagReprocessing && recording) ? YUV_LIMITED_RANGE : YUV_FULL_RANGE;
+        return;
+    }
+#endif
+
     if (m_configurations->getMode(CONFIGURATION_FULL_SIZE_LUT_MODE) == true) {
         currentScenario = FIMC_IS_SCENARIO_FULL_SIZE;
     }
@@ -2266,6 +2281,12 @@ bool ExynosCameraParameters::getFastenAeStableOn(void)
 bool ExynosCameraParameters::checkFastenAeStableEnable(void)
 {
     bool ret = false;
+
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+    /* Fast AE uses a different, potentially binned sensor mode. */
+    if (m_configurations->getMode(CONFIGURATION_NATIVE_WDR_ACTIVE))
+        return false;
+#endif
 
     if (isFastenAeStableSupported(m_cameraId) == true
         && m_configurations->getMode(CONFIGURATION_PIP_MODE) == false

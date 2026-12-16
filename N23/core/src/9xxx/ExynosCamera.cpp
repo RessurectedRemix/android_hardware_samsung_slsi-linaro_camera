@@ -3934,6 +3934,14 @@ void ExynosCamera::m_updateSetfile(struct camera2_shot_ext *shot_ext,
 
     parameters->getSetfileYuvRange(isCaptureFrame, &setfile, &yuvRange);
     shot_ext->setfile = setfile;
+
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+    /* Internal frames may not contain the application's request metadata.
+     * Keep their sensor control consistent with the active ISP setfile.
+     */
+    if (m_configurations->getMode(CONFIGURATION_NATIVE_WDR_ACTIVE))
+        shot_ext->shot.uctl.isModeUd.wdr_mode = CAMERA_WDR_ON;
+#endif
 }
 
 void ExynosCamera::m_setupSlaveCamIdForRequest(ExynosCameraRequestSP_sprt_t request)
@@ -7641,6 +7649,14 @@ status_t ExynosCamera::m_checkRestartStream(ExynosCameraRequestSP_sprt_t request
             return ret;
         }
 
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+        /* Commit the pending mode only after the old stream is stopped.
+         * Request conversion holds the new request out of the service
+         * queue while the restart flag is set.
+         */
+        m_configurations->setMode(CONFIGURATION_NATIVE_WDR_ACTIVE,
+                m_configurations->getMode(CONFIGURATION_NATIVE_WDR_REQUEST));
+#endif
         m_requestMgr->registerToServiceList(request);
         m_configurations->setRestartStream(false);
     }
