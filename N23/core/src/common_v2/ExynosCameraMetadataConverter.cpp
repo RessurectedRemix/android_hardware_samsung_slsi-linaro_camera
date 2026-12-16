@@ -2323,14 +2323,29 @@ status_t ExynosCameraMetadataConverter::translateControlControlData(ExynosCamera
     translateVendorControlControlData(request, settings, dst_ext, prevMeta, physCamID);
 
 #if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+    const bool hdrRecording = m_configurations->getMode(CONFIGURATION_HDR_RECORDING_MODE);
+    if (hdrRecording && (physCamID >= 0 || m_camIdInfo->numOfSensors != 1
+            || !m_configurations->getMode(CONFIGURATION_RECORDING_MODE)
+            || !parameters->getSensorStaticInfo()->sceneHDRSupport
+            || request->getNumOfInputBuffer() != 0
+            || !parameters->isNativeWdrModeSupported())) {
+        CLOGE("HDR10 recording requires a supported native WDR video mode");
+        return BAD_VALUE;
+    }
+
     if (physCamID < 0 && m_camIdInfo->numOfSensors == 1
         && parameters->getSensorStaticInfo()->sceneHDRSupport) {
         const bool hdrScene = dst->ctl.aa.mode == AA_CONTROL_USE_SCENE_MODE
                            && dst->ctl.aa.sceneMode == AA_SCENE_MODE_HDR;
-        const bool nativeWdr = hdrScene
+        // The existing HDR recording path is specifically HDR10/PQ.
+        // Do not use the normal video firmware control for that session.
+        if (hdrRecording)
+            dst->ctl.aa.vendor_videoMode = AA_VIDEOMODE_ON_HDR10;
+
+        const bool nativeWdr = hdrRecording || (hdrScene
                 && request->getNumOfInputBuffer() == 0
                 && dst->uctl.isModeUd.wdr_mode == CAMERA_WDR_OFF
-                && parameters->isNativeWdrModeSupported();
+                && parameters->isNativeWdrModeSupported());
 
         if (nativeWdr) {
             dst->uctl.isModeUd.wdr_mode = CAMERA_WDR_ON;
