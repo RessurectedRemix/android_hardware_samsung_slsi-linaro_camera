@@ -51,6 +51,13 @@ static inline bool supportsNormalMode(Sensor sensor, unsigned int width,
     return false;
 }
 
+/* Private P010_M allocates both image planes with a 16-pixel aligned
+ * width and 16-bit components (Gralloc4 setup_p010_sp). */
+static inline constexpr unsigned int p010MByteStride(unsigned int width)
+{
+    return ((width + 15U) & ~15U) * 2U;
+}
+
 /* Full-size BDS is required by the existing rear UHD30 recording path.
  * Other full-size combinations remain excluded pending pipeline validation.
  */

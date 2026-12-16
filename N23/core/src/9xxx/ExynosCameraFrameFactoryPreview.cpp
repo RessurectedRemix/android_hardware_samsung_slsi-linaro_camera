@@ -20,6 +20,9 @@
 #include <log/log.h>
 
 #include "ExynosCameraFrameFactoryPreview.h"
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+#include "ExynosCameraWdrModes.h"
+#endif
 
 namespace android {
 
@@ -1875,8 +1878,14 @@ status_t ExynosCameraFrameFactoryPreview::m_initPipes(uint32_t frameRate)
             // bytesPerPlane is passed to V4L2 as bytesperline, not pixels.
             if (yuvFormat[yuvIndex] == V4L2_PIX_FMT_NV12M_P010
                     && yuvPixelSize[yuvIndex] == CAMERA_PIXEL_SIZE_10BIT) {
-                pipeInfo[nodeType].bytesPerPlane[0] = yuvWidth[yuvIndex] * 2;
-                pipeInfo[nodeType].bytesPerPlane[1] = yuvWidth[yuvIndex] * 2;
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+                // Match the private P010_M Gralloc4 allocation width.
+                const unsigned int stride = exynos9820_wdr::p010MByteStride(yuvWidth[yuvIndex]);
+#else
+                const unsigned int stride = yuvWidth[yuvIndex] * 2;
+#endif
+                pipeInfo[nodeType].bytesPerPlane[0] = stride;
+                pipeInfo[nodeType].bytesPerPlane[1] = stride;
             } else {
                 pipeInfo[nodeType].bytesPerPlane[0] = yuvWidth[yuvIndex];
             }
@@ -1918,8 +1927,14 @@ status_t ExynosCameraFrameFactoryPreview::m_initPipes(uint32_t frameRate)
             // bytesPerPlane is passed to V4L2 as bytesperline, not pixels.
             if (yuvFormat[yuvIndex] == V4L2_PIX_FMT_NV12M_P010
                     && yuvPixelSize[yuvIndex] == CAMERA_PIXEL_SIZE_10BIT) {
-                pipeInfo[nodeType].bytesPerPlane[0] = yuvWidth[yuvIndex] * 2;
-                pipeInfo[nodeType].bytesPerPlane[1] = yuvWidth[yuvIndex] * 2;
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+                // Match the private P010_M Gralloc4 allocation width.
+                const unsigned int stride = exynos9820_wdr::p010MByteStride(yuvWidth[yuvIndex]);
+#else
+                const unsigned int stride = yuvWidth[yuvIndex] * 2;
+#endif
+                pipeInfo[nodeType].bytesPerPlane[0] = stride;
+                pipeInfo[nodeType].bytesPerPlane[1] = stride;
             } else {
                 pipeInfo[nodeType].bytesPerPlane[0] = yuvWidth[yuvIndex];
             }
@@ -1963,8 +1978,14 @@ status_t ExynosCameraFrameFactoryPreview::m_initPipes(uint32_t frameRate)
             // bytesPerPlane is passed to V4L2 as bytesperline, not pixels.
             if (yuvFormat[yuvIndex] == V4L2_PIX_FMT_NV12M_P010
                     && yuvPixelSize[yuvIndex] == CAMERA_PIXEL_SIZE_10BIT) {
-                pipeInfo[nodeType].bytesPerPlane[0] = yuvWidth[yuvIndex] * 2;
-                pipeInfo[nodeType].bytesPerPlane[1] = yuvWidth[yuvIndex] * 2;
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+                // Match the private P010_M Gralloc4 allocation width.
+                const unsigned int stride = exynos9820_wdr::p010MByteStride(yuvWidth[yuvIndex]);
+#else
+                const unsigned int stride = yuvWidth[yuvIndex] * 2;
+#endif
+                pipeInfo[nodeType].bytesPerPlane[0] = stride;
+                pipeInfo[nodeType].bytesPerPlane[1] = stride;
             } else {
                 pipeInfo[nodeType].bytesPerPlane[0] = yuvWidth[yuvIndex];
             }

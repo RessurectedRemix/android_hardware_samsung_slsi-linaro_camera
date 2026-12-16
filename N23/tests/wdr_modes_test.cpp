@@ -48,5 +48,12 @@ int main()
     assert(!supportsFullSizeRecording(Sensor::SAK2L4, 2560, 1440, 30));
     assert(!supportsFullSizeRecording(Sensor::SAK2L4, 1920, 1080, 30));
     assert(!supportsFullSizeRecording(Sensor::SAK2L4, 4032, 2268, 30));
+    using android::exynos9820_wdr::p010MByteStride;
+    static_assert(p010MByteStride(3840) == 7680, "UHD P010_M stride");
+    static_assert(p010MByteStride(2560) == 5120, "QHD P010_M stride");
+    static_assert(p010MByteStride(1920) == 3840, "FHD P010_M stride");
+    static_assert(p010MByteStride(1930) == 3872, "unaligned width must round up");
+    static_assert(p010MByteStride(16) == 32, "one alignment unit");
+    static_assert(p010MByteStride(17) == 64, "two alignment units");
     return 0;
 }
