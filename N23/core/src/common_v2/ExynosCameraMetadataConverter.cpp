@@ -2341,7 +2341,10 @@ status_t ExynosCameraMetadataConverter::translateControlControlData(ExynosCamera
         }
 
         m_configurations->setMode(CONFIGURATION_NATIVE_WDR_REQUEST, nativeWdr);
-        if (nativeWdr != m_configurations->getMode(CONFIGURATION_NATIVE_WDR_ACTIVE))
+        const bool wdr60 = nativeWdr &&
+                m_configurations->getConfigMode() == CONFIG_MODE::HIGHSPEED_60;
+        if (nativeWdr != m_configurations->getMode(CONFIGURATION_NATIVE_WDR_ACTIVE)
+            || wdr60 != m_configurations->getMode(CONFIGURATION_NATIVE_WDR_ACTIVE_60))
             m_configurations->setRestartStream(true);
     }
 #endif

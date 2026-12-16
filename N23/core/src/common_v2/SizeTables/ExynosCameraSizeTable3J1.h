@@ -109,8 +109,8 @@ static int PREVIEW_SIZE_LUT_3J1[][SIZE_OF_LUT] =
     },
     /*	18.5:9 (Single) */
     { SIZE_RATIO_18P5_9,
-      3968      , 1928      ,	/* [sensor ] */
-      3968      , 1928      ,	/* [bns    ] */
+      3968      , 2232      ,	/* [sensor ] */
+      3968      , 2232      ,	/* [bns    ] */
       3968      , 1928      ,	/* [bcrop  ] */
       2644      , 1284      ,	/* [bds    ] *//* w=2224, Increased for 16 pixel align */
       2224      , 1080      ,	/* [target ] */
@@ -248,8 +248,8 @@ static int PICTURE_SIZE_LUT_3J1[][SIZE_OF_LUT] =
     },
     /* 18.5:9 (Single) */
     { SIZE_RATIO_18P5_9,
-      3968      , 1928      ,	/* [sensor ] */
-      3968      , 1928      ,	/* [bns    ] */
+      3968      , 2232      ,	/* [sensor ] */
+      3968      , 2232      ,	/* [bns    ] */
       3968      , 1928      ,	/* [bcrop  ] */
       3968      , 1928      ,	/* [bds    ] */
       3648      , 1776      ,	/* [target ] */
@@ -316,8 +316,8 @@ static int VIDEO_SIZE_LUT_3J1[][SIZE_OF_LUT] =
     },
     /*	18.5:9 (Single) */
     { SIZE_RATIO_18P5_9,
-      3968      , 1928      ,	/* [sensor ] */
-      3968      , 1928      ,	/* [bns    ] */
+      3968      , 2232      ,	/* [sensor ] */
+      3968      , 2232      ,	/* [bns    ] */
       3968      , 1928      ,	/* [bcrop  ] */
       3968      , 1928      ,	/* [bds    ] *//* w=2224, Increased for 16 pixel align */
       2224      , 1080      ,	/* [target ] */
@@ -414,6 +414,14 @@ static int PREVIEW_FULL_SIZE_LUT_3J1[][SIZE_OF_LUT] =
       2112      , 1728      ,   /* [bds    ] */
       1312      , 1080      ,   /* [target ] *//* w=1320, Reduced for 16 pixel align */
     },
+    /* 18.5:9: retain the existing crop inside a supported sensor mode. */
+    { SIZE_RATIO_18P5_9,
+      3968      , 2232      ,   /* [sensor ] */
+      3968      , 2232      ,   /* [bns    ] */
+      3968      , 1928      ,   /* [bcrop  ] */
+      2644      , 1284      ,   /* [bds    ] */
+      2224      , 1080      ,   /* [target ] */
+    }
 };
 
 static int PICTURE_FULL_SIZE_LUT_3J1[][SIZE_OF_LUT] =
@@ -474,6 +482,14 @@ static int PICTURE_FULL_SIZE_LUT_3J1[][SIZE_OF_LUT] =
       2992      , 2448      ,   /* [bds    ] */
       2992      , 2448      ,   /* [target ] *//* w=1320, Reduced for 16 pixel align */
     },
+    /* 18.5:9: retain the existing crop inside a supported sensor mode. */
+    { SIZE_RATIO_18P5_9,
+      3968      , 2232      ,   /* [sensor ] */
+      3968      , 2232      ,   /* [bns    ] */
+      3968      , 1928      ,   /* [bcrop  ] */
+      3968      , 1928      ,   /* [bds    ] */
+      3648      , 1776      ,   /* [target ] */
+    }
 };
 
 static int VTCALL_SIZE_LUT_3J1[][SIZE_OF_LUT] = {

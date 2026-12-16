@@ -7654,8 +7654,10 @@ status_t ExynosCamera::m_checkRestartStream(ExynosCameraRequestSP_sprt_t request
          * Request conversion holds the new request out of the service
          * queue while the restart flag is set.
          */
-        m_configurations->setMode(CONFIGURATION_NATIVE_WDR_ACTIVE,
-                m_configurations->getMode(CONFIGURATION_NATIVE_WDR_REQUEST));
+        const bool nativeWdr = m_configurations->getMode(CONFIGURATION_NATIVE_WDR_REQUEST);
+        m_configurations->setMode(CONFIGURATION_NATIVE_WDR_ACTIVE, nativeWdr);
+        m_configurations->setMode(CONFIGURATION_NATIVE_WDR_ACTIVE_60,
+                nativeWdr && m_configurations->getConfigMode() == CONFIG_MODE::HIGHSPEED_60);
 #endif
         m_requestMgr->registerToServiceList(request);
         m_configurations->setRestartStream(false);

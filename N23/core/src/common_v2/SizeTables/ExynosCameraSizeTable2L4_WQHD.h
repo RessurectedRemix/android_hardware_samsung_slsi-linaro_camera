@@ -119,8 +119,8 @@ static int PREVIEW_SIZE_LUT_2L4[][SIZE_OF_LUT] =
     },
     /* 18.5:9 (Single, Dual) */
     { SIZE_RATIO_18P5_9,
-     (4032 + 0) ,(1960 + 0) ,   /* [sensor ] */
-      4032      , 1960      ,   /* [bns    ] */
+     (4032 + 0) ,(2268 + 0) ,   /* [sensor ] */
+      4032      , 2268      ,   /* [bns    ] */
       4032      , 1960      ,   /* [bcrop  ] */
       2688      , 1306      ,   /* [bds    ] */
       2224      , 1080      ,   /* [target ] */
@@ -239,8 +239,8 @@ static int PICTURE_SIZE_LUT_2L4[][SIZE_OF_LUT] =
     },
     /* 18.5:9 (Single, Dual) */
     { SIZE_RATIO_18P5_9,
-     (4032 + 0), (1960 + 0) ,   /* [sensor ] */
-      4032      , 1960      ,   /* [bns    ] */
+     (4032 + 0), (2268 + 0) ,   /* [sensor ] */
+      4032      , 2268      ,   /* [bns    ] */
       4032      , 1960      ,   /* [bcrop  ] */
       4032      , 1960      ,   /* [bds    ] */
       4032      , 1960      ,   /* [target ] */
@@ -319,8 +319,8 @@ static int VIDEO_SIZE_LUT_2L4[][SIZE_OF_LUT] =
     },
     /* 18.5:9 (Single, Dual) */
     { SIZE_RATIO_18P5_9,
-     (4032 + 0) ,(1960 + 0) ,   /* [sensor ] */
-      4032      , 1960      ,   /* [bns    ] */
+     (4032 + 0) ,(2268 + 0) ,   /* [sensor ] */
+      4032      , 2268      ,   /* [bns    ] */
       4032      , 1960      ,   /* [bcrop  ] */
       2688      , 1306      ,   /* [bds    ] */
       2224      , 1080      ,   /* [target ] */
@@ -556,6 +556,14 @@ static int PREVIEW_FULL_SIZE_LUT_2L4[][SIZE_OF_LUT] =
       4032      , 3024      ,   /* [bcrop  ] */
       2688      , 2016      ,   /* [bds    ] */
       1440      , 1080      ,   /* [target ] */
+    },
+    /* 18.5:9: crop from a kernel-supported full sensor mode. */
+    { SIZE_RATIO_18P5_9,
+      4032      , 3024      ,   /* [sensor ] */
+      4032      , 3024      ,   /* [bns    ] */
+      4032      , 1960      ,   /* [bcrop  ] */
+      2688      , 1306      ,   /* [bds    ] */
+      2224      , 1080      ,   /* [target ] */
     }
 };
 
@@ -628,6 +636,14 @@ static int PICTURE_FULL_SIZE_LUT_2L4[][SIZE_OF_LUT] =
       4032      , 3024      ,   /* [bcrop  ] */
       4032      , 3024      ,   /* [bds    ] */
       4032      , 3024      ,   /* [target ] */
+    },
+    /* 18.5:9: crop from a kernel-supported full sensor mode. */
+    { SIZE_RATIO_18P5_9,
+      4032      , 3024      ,   /* [sensor ] */
+      4032      , 3024      ,   /* [bns    ] */
+      4032      , 1960      ,   /* [bcrop  ] */
+      4032      , 1960      ,   /* [bds    ] */
+      4032      , 1960      ,   /* [target ] */
     }
 };
 

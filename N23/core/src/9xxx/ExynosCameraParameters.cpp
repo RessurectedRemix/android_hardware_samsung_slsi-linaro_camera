@@ -1792,9 +1792,19 @@ void ExynosCameraParameters::m_getSetfileYuvRange(bool flagReprocessing, int *se
      */
     if (m_configurations->getMode(CONFIGURATION_NATIVE_WDR_ACTIVE)) {
         const bool recording = m_configurations->getMode(CONFIGURATION_RECORDING_MODE);
-        *setfile = flagReprocessing ? ISS_SUB_SCENARIO_STILL_CAPTURE_WDR_ON :
-                (recording ? ISS_SUB_SCENARIO_VIDEO_WDR_ON :
-                             ISS_SUB_SCENARIO_STILL_PREVIEW_WDR_ON);
+        const bool uhd = m_configurations->getDynamicMode(DYNAMIC_UHD_RECORDING_MODE);
+        const bool fps60 = m_configurations->getMode(CONFIGURATION_NATIVE_WDR_ACTIVE_60);
+
+        if (flagReprocessing)
+            *setfile = ISS_SUB_SCENARIO_STILL_CAPTURE_WDR_ON;
+        else if (!recording)
+            *setfile = ISS_SUB_SCENARIO_STILL_PREVIEW_WDR_ON;
+        else if (uhd)
+            *setfile = fps60 ? ISS_SUB_SCENARIO_UHD_60FPS_WDR_ON :
+                               ISS_SUB_SCENARIO_UHD_30FPS_WDR_ON;
+        else
+            *setfile = fps60 ? ISS_SUB_SCENARIO_FHD_60FPS_WDR_ON :
+                               ISS_SUB_SCENARIO_VIDEO_WDR_ON;
         *yuvRange = (!flagReprocessing && recording) ? YUV_LIMITED_RANGE : YUV_FULL_RANGE;
         return;
     }

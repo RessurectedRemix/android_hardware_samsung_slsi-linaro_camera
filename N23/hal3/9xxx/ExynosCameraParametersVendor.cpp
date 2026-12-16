@@ -465,13 +465,15 @@ bool ExynosCameraParameters::isSupportedFunction(enum SUPPORTED_HW_FUNCTION_TYPE
 #if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
 bool ExynosCameraParameters::isNativeWdrModeSupported(void)
 {
+    const int configMode = m_configurations->getConfigMode();
+    const bool recording = m_configurations->getMode(CONFIGURATION_RECORDING_MODE);
     if (!m_staticInfo->sceneHDRSupport || !m_useSizeTable
         || m_camIdInfo->numOfSensors != 1
-        || m_configurations->getConfigMode() != CONFIG_MODE::NORMAL
+        || (configMode != CONFIG_MODE::NORMAL && configMode != CONFIG_MODE::HIGHSPEED_60)
+        || (configMode == CONFIG_MODE::HIGHSPEED_60 && !recording)
         || m_configurations->getMode(CONFIGURATION_PIP_MODE)
         || m_configurations->getMode(CONFIGURATION_VISION_MODE)
         || m_configurations->getMode(CONFIGURATION_FULL_SIZE_LUT_MODE)
-        || m_configurations->getDynamicMode(DYNAMIC_UHD_RECORDING_MODE)
         || m_configurations->getMode(CONFIGURATION_VIDEO_STABILIZATION_MODE)
         || m_configurations->getModeValue(CONFIGURATION_VT_MODE) != 0
         || m_configurations->getModeValue(CONFIGURATION_EXTEND_SENSOR_MODE) != EXTEND_SENSOR_MODE_NONE) {
@@ -497,6 +499,10 @@ bool ExynosCameraParameters::isNativeWdrModeSupported(void)
         maxFps = static_cast<uint32_t>(fps);
     }
 #endif
+
+    if ((configMode == CONFIG_MODE::HIGHSPEED_60 && maxFps != 60)
+        || (configMode == CONFIG_MODE::NORMAL && maxFps > 30))
+        return false;
 
     int lut[SIZE_LUT_INDEX_END] = {};
     if (m_getPreviewSizeList(lut) != NO_ERROR)
@@ -526,6 +532,24 @@ bool ExynosCameraParameters::isNativeWdrModeSupported(void)
         break;
     default:
         return false;
+    }
+
+    if (recording) {
+        uint32_t videoW = 0, videoH = 0;
+        m_configurations->getSize(CONFIGURATION_VIDEO_SIZE, &videoW, &videoH);
+        if (videoW == 0 || videoH == 0
+            || videoW > static_cast<uint32_t>(lut[BCROP_W])
+            || videoH > static_cast<uint32_t>(lut[BCROP_H]))
+            return false;
+
+        /* Firmware has separate UHD/QHD and FHD 60 fps WDR scenarios.
+         * The rear sensor exposes FHD and UHD at 60; front does not.
+         */
+        if (maxFps == 60 && !((videoW == 1920 && videoH == 1080)
+                            || (videoW == 3840 && videoH == 2160)))
+            return false;
+        if (sensor == Sensor::S5K3J1 && videoW == 3840 && videoH == 2160)
+            return false;
     }
 
     return exynos9820_wdr::supportsNormalMode(sensor, lut[SENSOR_W],

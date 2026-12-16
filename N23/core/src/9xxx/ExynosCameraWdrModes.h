@@ -17,12 +17,14 @@ struct Mode {
 };
 
 /* Match fimc-is-device-module-{2l4,3j1}.c and the corresponding CIS
- * WDR mode masks. Extended modes and the 60 fps pipeline are excluded:
- * this HAL path uses normal-mode 30 fps setfiles and buffer layouts.
+ * WDR mode masks. Extended modes are excluded. Only 2L4 mode 1 is
+ * WDR-capable at 60 fps; 3J1's 60 fps modes are not in its WDR mask.
  */
 static inline bool supportsNormalMode(Sensor sensor, unsigned int width,
                                       unsigned int height, unsigned int fps)
 {
+    if (fps == 60)
+        return sensor == Sensor::SAK2L4 && width == 4032 && height == 2268;
     if (fps == 0 || fps > 30)
         return false;
 

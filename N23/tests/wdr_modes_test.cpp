@@ -29,7 +29,14 @@ int main()
     assert(!supportsNormalMode(Sensor::S5K3J1, 3968, 1928, 30));
     assert(!supportsNormalMode(Sensor::SAK2L4, 2016, 1512, 30));
     assert(!supportsNormalMode(Sensor::S5K3J1, 1824, 1368, 30));
-    assert(!supportsNormalMode(Sensor::SAK2L4, 4032, 2268, 60));
+    assert(supportsNormalMode(Sensor::SAK2L4, 4032, 2268, 60));
+    assert(!supportsNormalMode(Sensor::SAK2L4, 4032, 3024, 60));
+    assert(!supportsNormalMode(Sensor::SAK2L4, 4032, 1908, 60));
+    assert(!supportsNormalMode(Sensor::SAK2L4, 3024, 3024, 60));
+    assert(!supportsNormalMode(Sensor::SAK2L4, 2016, 1134, 60));
+    assert(!supportsNormalMode(Sensor::SAK2L4, 4032, 2268, 120));
+    assert(!supportsNormalMode(Sensor::SAK2L4, 4032, 2268, 31));
+    assert(!supportsNormalMode(Sensor::S5K3J1, 3648, 2736, 60));
     assert(!supportsNormalMode(Sensor::S5K3J1, 3968, 2232, 60));
     assert(!supportsNormalMode(Sensor::SAK2L4, 4032, 3024, 0));
     assert(!supportsNormalMode(static_cast<Sensor>(-1), 4032, 3024, 30));
