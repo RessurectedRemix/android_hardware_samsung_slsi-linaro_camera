@@ -3301,8 +3301,13 @@ status_t updateYsumBuffer(struct ysum_data *ysumdata, ExynosCameraBuffer *dstBuf
 
 status_t updateHDRBuffer(ExynosCameraBuffer *dstBuf)
 {
+    if (dstBuf == NULL || dstBuf->batchSize != 1)
+        return BAD_VALUE;
+
     ExynosVideoMeta *videoMeta = NULL;
-    int videoMetaPlaneIndex = dstBuf->getMetaPlaneIndex() - 1;
+    const int videoMetaPlaneIndex = dstBuf->getMetaPlaneIndex() - 1;
+    if (videoMetaPlaneIndex < 0 || videoMetaPlaneIndex >= EXYNOS_CAMERA_BUFFER_MAX_PLANES)
+        return BAD_VALUE;
 
     if (dstBuf->size[videoMetaPlaneIndex] != EXYNOS_CAMERA_VIDEO_META_PLANE_SIZE) {
         android_printAssert(NULL, LOG_TAG,
@@ -3312,7 +3317,16 @@ status_t updateHDRBuffer(ExynosCameraBuffer *dstBuf)
     }
 
     videoMeta = (ExynosVideoMeta *)dstBuf->addr[videoMetaPlaneIndex];
+    if (videoMeta == NULL)
+        return INVALID_OPERATION;
 
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+    // The 9820 firmware interface does not expose verified mastering-display
+    // or content-light metadata here. Never publish the legacy test values.
+    // Keep HDR10 unavailable until a genuine metadata source is wired in.
+    ALOGE("Exynos9820 HDR10 static metadata source is unavailable");
+    return INVALID_OPERATION;
+#else
     videoMeta->eType = VIDEO_INFO_TYPE_HDR_STATIC;
     videoMeta->sHdrStaticInfo.mID = 0; /* structure defined by Google, so do not know the meaning of mID. */
     videoMeta->sHdrStaticInfo.sType1.mR.x = 140;
@@ -3345,6 +3359,7 @@ status_t updateHDRBuffer(ExynosCameraBuffer *dstBuf)
             videoMeta->sHdrStaticInfo.sType1.mMaxFrameAverageLightLevel);
 
     return NO_ERROR;
+#endif
 }
 
 void getV4l2Name(char* colorName, size_t length, int colorFormat)
