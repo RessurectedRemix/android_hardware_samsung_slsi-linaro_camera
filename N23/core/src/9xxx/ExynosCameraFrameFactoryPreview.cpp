@@ -1871,7 +1871,15 @@ status_t ExynosCameraFrameFactoryPreview::m_initPipes(uint32_t frameRate)
         } else
 #endif
         {
-            pipeInfo[nodeType].bytesPerPlane[0] = yuvWidth[yuvIndex];
+            // Gralloc4 P010 stores each component in a 16-bit word.
+            // bytesPerPlane is passed to V4L2 as bytesperline, not pixels.
+            if (yuvFormat[yuvIndex] == V4L2_PIX_FMT_NV12M_P010
+                    && yuvPixelSize[yuvIndex] == CAMERA_PIXEL_SIZE_10BIT) {
+                pipeInfo[nodeType].bytesPerPlane[0] = yuvWidth[yuvIndex] * 2;
+                pipeInfo[nodeType].bytesPerPlane[1] = yuvWidth[yuvIndex] * 2;
+            } else {
+                pipeInfo[nodeType].bytesPerPlane[0] = yuvWidth[yuvIndex];
+            }
         }
 #endif
 
@@ -1906,7 +1914,15 @@ status_t ExynosCameraFrameFactoryPreview::m_initPipes(uint32_t frameRate)
         } else
 #endif
         {
-            pipeInfo[nodeType].bytesPerPlane[0] = yuvWidth[yuvIndex];
+            // Gralloc4 P010 stores each component in a 16-bit word.
+            // bytesPerPlane is passed to V4L2 as bytesperline, not pixels.
+            if (yuvFormat[yuvIndex] == V4L2_PIX_FMT_NV12M_P010
+                    && yuvPixelSize[yuvIndex] == CAMERA_PIXEL_SIZE_10BIT) {
+                pipeInfo[nodeType].bytesPerPlane[0] = yuvWidth[yuvIndex] * 2;
+                pipeInfo[nodeType].bytesPerPlane[1] = yuvWidth[yuvIndex] * 2;
+            } else {
+                pipeInfo[nodeType].bytesPerPlane[0] = yuvWidth[yuvIndex];
+            }
         }
 #endif
 
@@ -1943,7 +1959,15 @@ status_t ExynosCameraFrameFactoryPreview::m_initPipes(uint32_t frameRate)
         } else
 #endif
         {
-            pipeInfo[nodeType].bytesPerPlane[0] = yuvWidth[yuvIndex];
+            // Gralloc4 P010 stores each component in a 16-bit word.
+            // bytesPerPlane is passed to V4L2 as bytesperline, not pixels.
+            if (yuvFormat[yuvIndex] == V4L2_PIX_FMT_NV12M_P010
+                    && yuvPixelSize[yuvIndex] == CAMERA_PIXEL_SIZE_10BIT) {
+                pipeInfo[nodeType].bytesPerPlane[0] = yuvWidth[yuvIndex] * 2;
+                pipeInfo[nodeType].bytesPerPlane[1] = yuvWidth[yuvIndex] * 2;
+            } else {
+                pipeInfo[nodeType].bytesPerPlane[0] = yuvWidth[yuvIndex];
+            }
         }
 #endif
 
