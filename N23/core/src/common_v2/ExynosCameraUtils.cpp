@@ -23,6 +23,10 @@
 #include "ExynosCameraStreamManager.h"
 #include "ExynosCameraRequestManager.h"
 #include "ExynosCameraConfigurations.h"
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+#include "ExynosCameraWdrModes.h"
+#include <limits>
+#endif
 #include <utils/CallStack.h>
 
 #include <sstream>
@@ -2021,6 +2025,26 @@ status_t getYuvPlaneSize(int format, unsigned int *size,
     unsigned int src_bpp = 0;
     unsigned int src_planes = 0;
     unsigned int compSize[EXYNOS_CAMERA_BUFFER_MAX_PLANES] = {0};
+
+#if defined(USE_CAMERA_EXYNOS9820_META) && !defined(USE_CAMERA_EXYNOS9820_F62_META)
+    if (format == V4L2_PIX_FMT_NV12M_P010 && pixelSize == CAMERA_PIXEL_SIZE_10BIT
+            && pixelCompInfo == NO_COMP) {
+        // Gralloc4 allocates private P010_M as two independent DMA-BUFs,
+        // with width and height rounded to 16 pixels before sizing.
+        const unsigned int maxSize = std::numeric_limits<unsigned int>::max();
+        if (!size || !width || !height || width > maxSize / 2 - 15
+                || height > maxSize - 15)
+            return BAD_VALUE;
+        const uint64_t lumaSize = static_cast<uint64_t>(exynos9820_wdr::p010MByteStride(width))
+                * exynos9820_wdr::p010MAlignedHeight(height);
+        if (lumaSize > maxSize)
+            return BAD_VALUE;
+        size[0] = static_cast<unsigned int>(lumaSize);
+        size[1] = size[0] / 2;
+        size[2] = 0;
+        return NO_ERROR;
+    }
+#endif
 
     if (getV4l2FormatInfo(format, &src_bpp, &src_planes, pixelSize) < 0){
         ALOGE("ERR(%s[%d]): invalid format(%x)", __FUNCTION__, __LINE__, format);

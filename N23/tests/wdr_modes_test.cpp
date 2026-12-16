@@ -55,5 +55,12 @@ int main()
     static_assert(p010MByteStride(1930) == 3872, "unaligned width must round up");
     static_assert(p010MByteStride(16) == 32, "one alignment unit");
     static_assert(p010MByteStride(17) == 64, "two alignment units");
+    using android::exynos9820_wdr::p010MAlignedHeight;
+    static_assert(p010MAlignedHeight(2160) == 2160, "UHD height");
+    static_assert(p010MAlignedHeight(1080) == 1088, "FHD allocation height");
+    static_assert(p010MByteStride(3840) * p010MAlignedHeight(2160) == 16588800,
+                  "UHD luma allocation");
+    static_assert(p010MByteStride(1920) * p010MAlignedHeight(1080) / 2 == 2088960,
+                  "FHD chroma allocation");
     return 0;
 }

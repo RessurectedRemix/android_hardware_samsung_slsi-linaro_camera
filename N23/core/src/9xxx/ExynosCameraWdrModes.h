@@ -58,6 +58,11 @@ static inline constexpr unsigned int p010MByteStride(unsigned int width)
     return ((width + 15U) & ~15U) * 2U;
 }
 
+static inline constexpr unsigned int p010MAlignedHeight(unsigned int height)
+{
+    return (height + 15U) & ~15U;
+}
+
 /* Full-size BDS is required by the existing rear UHD30 recording path.
  * Other full-size combinations remain excluded pending pipeline validation.
  */
