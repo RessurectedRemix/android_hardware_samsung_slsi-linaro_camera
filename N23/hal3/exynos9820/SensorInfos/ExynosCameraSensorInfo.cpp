@@ -408,11 +408,19 @@ ExynosCameraSensorIMX333_2L2::ExynosCameraSensorIMX333_2L2(int sensorId) : Exyno
  */
 static float s_sensor2L4AvailableApertures[] = {1.5f, 2.4f};
 
+/* RAW16 stream size, the full 4:3 mode. { width, height, minFrameDuration, ratioId } */
+static int s_sensor2L4RawOutputList[][SIZE_OF_RESOLUTION] =
+{
+    { 4032, 3024, 33331760, SIZE_RATIO_4_3 },
+};
+
 ExynosCameraSensor2L4::ExynosCameraSensor2L4(int serviceCameraId, int sensorId) : ExynosCameraSensor2L4Base(serviceCameraId, sensorId)
 {
     /* Use ExynosCameraSensor2L4Base Constructor */
     availableApertureValues = s_sensor2L4AvailableApertures;
     availableApertureValuesLength = sizeof(s_sensor2L4AvailableApertures) / sizeof(s_sensor2L4AvailableApertures[0]);
+    rawOutputList = s_sensor2L4RawOutputList;
+    rawOutputListMax = sizeof(s_sensor2L4RawOutputList) / (sizeof(int) * SIZE_OF_RESOLUTION);
     supportedCapabilities |= (CAPABILITIES_PRIVATE_REPROCESSING | CAPABILITIES_RAW |
                               CAPABILITIES_CONSTRAINED_HIGH_SPEED_VIDEO);
 };
