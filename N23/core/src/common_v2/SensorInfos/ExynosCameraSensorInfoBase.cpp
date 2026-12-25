@@ -2839,12 +2839,22 @@ ExynosCameraSensorIMX320_3H1Base::ExynosCameraSensorIMX320_3H1Base(__unused int 
 
 ExynosCameraSensor3J1Base::ExynosCameraSensor3J1Base(__unused int sensorId) : ExynosCameraSensorInfoBase()
 {
+#ifdef USE_CAMERA_EXYNOS9820_META
+    /* Full 4:3 mode of the Exynos9820 kernel, 4.451mm x 3.338mm */
+    maxSensorW = 3648;
+    maxSensorH = 2736;
+    maxPreviewW = 3648;
+    maxPreviewH = 2736;
+    maxPictureW = 3648;
+    maxPictureH = 2736;
+#else
     maxSensorW = 3968;
     maxSensorH = 2736;
     maxPreviewW = 3968;
     maxPreviewH = 2736;
     maxPictureW = 3968;
     maxPictureH = 2736;
+#endif
     maxThumbnailW = 512;
     maxThumbnailH = 384;
 

@@ -90,7 +90,11 @@ enum PD_IMAGE_SIZE_LUT_INDEX {
 #include "ExynosCameraSizeTable2L4_WQHD.h"
 #include "ExynosCameraSizeTable3P9_WQHD.h"
 #include "ExynosCameraSizeTable3M3.h"
+#ifdef USE_CAMERA_EXYNOS9820_META
+#include "ExynosCameraSizeTable3J1_exynos9820.h"
+#else
 #include "ExynosCameraSizeTable3J1.h"
+#endif
 #include "ExynosCameraSizeTable5F1.h"
 #include "ExynosCameraSizeTableRPB.h"
 #include "ExynosCameraSizeTable_2P7SQ_WQHD.h"
