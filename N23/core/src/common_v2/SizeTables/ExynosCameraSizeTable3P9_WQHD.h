@@ -343,22 +343,6 @@ static int VIDEO_SIZE_LUT_60FPS_HIGH_SPEED_3P9[][SIZE_OF_LUT] =
     },
 };
 
-static int VIDEO_SIZE_LUT_SSM_3P9[][SIZE_OF_LUT] =
-{
-    /* Binning   = ON
-       BNS ratio = 1.0
-       BDS       = ON */
-
-    /* HD_240 16:9 (Single) */
-    { SIZE_RATIO_16_9,
-     (1280 + 0) ,( 720 + 0) ,   /* [sensor ] */
-      1280      ,  720      ,   /* [bns    ] */
-      1280      ,  720      ,   /* [bcrop  ] */
-      1280      ,  720      ,   /* [bds    ] *//* UHD (3840x2160) special handling in ExynosCameraParameters class */
-      1280      ,  720      ,   /* [target ] */
-    },
-};
-
 static int VTCALL_SIZE_LUT_3P9[][SIZE_OF_LUT] =
 {
     /* Binning   = 2

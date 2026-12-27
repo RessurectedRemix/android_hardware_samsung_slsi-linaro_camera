@@ -612,12 +612,6 @@ static int GC5035_HIDDEN_PREVIEW_SIZE_LIST[][SIZE_OF_RESOLUTION] =
     { 2224, 1080, 16665880, SIZE_RATIO_18P5_9},
 };
 
-/* vendor static info : hidden picture size list */
-static int GC5035_HIDDEN_PICTURE_SIZE_LIST[][SIZE_OF_RESOLUTION] =
-{
-    { 4032, 1960, 50000000, SIZE_RATIO_18P5_9},
-};
-
 static int GC5035_FPS_RANGE_LIST[][2] =
 {
     {  15000,  15000},
@@ -629,26 +623,6 @@ static int GC5035_FPS_RANGE_LIST[][2] =
     {  15000,  30000},
     {  30000,  30000},
 //    {  60000,  60000},
-};
-
-/* vendor static info : width, height, min_fps, max_fps, vdis width, vdis height, recording limit time(sec) */
-static int GC5035_AVAILABLE_VIDEO_LIST[][7] =
-{
-#ifdef USE_UHD_RECORDING
-    { 3840, 2160, 60000, 60000, 0, 0, 300},
-    { 3840, 2160, 30000, 30000, 4032, 2268, 600},
-#endif
-#ifdef USE_WQHD_RECORDING
-    { 2560, 1440, 30000, 30000, 3072, 1728, 0},
-#endif
-    { 2224, 1080, 30000, 30000, 2672, 1296, 0},
-    { 1920, 1080, 60000, 60000, 2304, 1296, 600},
-    { 1920, 1080, 30000, 30000, 2304, 1296, 0},
-    { 1440, 1440, 30000, 30000, 0, 0, 0},
-    { 1280,  720, 30000, 30000, 1536, 864, 0},
-    {  640,  480, 30000, 30000, 0, 0, 0},
-    {  320,  240, 30000, 30000, 0, 0, 0},    /* For support the CameraProvider lib of Message app*/
-    {  176,  144, 30000, 30000, 0, 0, 0},    /* For support the CameraProvider lib of Message app*/
 };
 
 static camera_metadata_rational COLOR_MATRIX1_GC5035_3X3[] =

@@ -662,12 +662,6 @@ static int S5K3L6_HIDDEN_PREVIEW_SIZE_LIST[][SIZE_OF_RESOLUTION] =
     { 2224, 1080, 16665880, SIZE_RATIO_18P5_9},
 };
 
-/* vendor static info : hidden picture size list */
-static int S5K3L6_HIDDEN_PICTURE_SIZE_LIST[][SIZE_OF_RESOLUTION] =
-{
-    { 4032, 1960, 50000000, SIZE_RATIO_18P5_9},
-};
-
 /* For HAL3 */
 static int S5K3L6_HIGH_SPEED_VIDEO_LIST[][SIZE_OF_RESOLUTION] =
 {

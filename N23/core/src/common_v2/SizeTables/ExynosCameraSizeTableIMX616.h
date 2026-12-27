@@ -607,12 +607,6 @@ static int IMX616_HIDDEN_PREVIEW_SIZE_LIST[][SIZE_OF_RESOLUTION] =
     { 1440, 1440, 16665880, SIZE_RATIO_1_1}, /* for 1440*1440 recording*/
 };
 
-/* vendor static info : hidden picture size list */
-static int IMX616_HIDDEN_PICTURE_SIZE_LIST[][SIZE_OF_RESOLUTION] =
-{
-    { 3648, 1776, 50000000, SIZE_RATIO_18P5_9},
-};
-
 /* vendor static info : width, height, min_fps, max_fps, vdis width, vdis height, recording limit time(sec) */
 static int IMX616_AVAILABLE_VIDEO_LIST[][7] =
 {
