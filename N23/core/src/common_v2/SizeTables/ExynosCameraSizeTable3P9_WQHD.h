@@ -410,16 +410,16 @@ static int VTCALL_SIZE_LUT_3P9[][SIZE_OF_LUT] =
 static int FAST_AE_STABLE_SIZE_LUT_3P9[][SIZE_OF_LUT] =
 {
     /* Binning   = ON
-       BNS ratio = 4.0 / FPS = 120
+       BNS ratio = 4.0 / FPS = 112
        BDS       = ON */
 
     /* FAST_AE 4:3 (Single) */
     { SIZE_RATIO_4_3,
-     (1008 + 0) , (756 + 0) ,   /* [sensor ] */
-      1008      ,  756      ,   /* [bns    ] */
-      1008      ,  756      ,   /* [bcrop  ] */
-      1008      ,  756      ,   /* [bds    ] */
-      1008      ,  756      ,   /* [target ] */
+     (1152 + 0) , (864 + 0) ,   /* [sensor ] */
+      1152      ,  864      ,   /* [bns    ] */
+      1152      ,  864      ,   /* [bcrop  ] */
+      1152      ,  864      ,   /* [bds    ] */
+      1152      ,  864      ,   /* [target ] */
     },
 };
 

@@ -686,6 +686,7 @@ public:
     int    videoSizeLutHighSpeed240Max;
     int    videoSizeLutHighSpeed480Max;
     int    fastAeStableLutMax;
+    int    fastAeStableFps;             /* 0: use FASTEN_AE_FPS or FASTEN_AE_FPS_FRONT */
     int    previewFullSizeLutMax;
     int    pictureFullSizeLutMax;
     int    depthMapSizeLutMax;

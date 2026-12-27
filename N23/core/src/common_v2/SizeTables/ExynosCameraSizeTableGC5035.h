@@ -394,7 +394,7 @@ static int VTCALL_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
 static int FAST_AE_STABLE_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
 {
     /* Binning   = ON
-       BNS ratio = 4.0 / FPS = 120
+       BNS ratio = 4.0 / FPS = 60
        BDS       = ON */
 
     /* FAST_AE 4:3 (Single) */

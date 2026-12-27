@@ -137,6 +137,7 @@ status_t ExynosCameraFrameFactoryPreview::fastenAeStable(int32_t numFrames, Exyn
     } else {
         sensorFrameRate = FASTEN_AE_FPS;
     }
+    sensorFrameRate = m_parameters->getFastenAeStableFps(sensorFrameRate);
 
     /* 1. Initialize pipes */
     m_parameters->getFastenAeStableSensorSize(&hwSensorW, &hwSensorH, index);

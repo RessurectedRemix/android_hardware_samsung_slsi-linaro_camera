@@ -309,6 +309,7 @@ ExynosCameraSensorInfoBase::ExynosCameraSensorInfoBase()
     videoSizeLutHighSpeed480Max = 0;
     vtcallSizeLutMax            = 0;
     fastAeStableLutMax          = 0;
+    fastAeStableFps             = 0;
     depthMapSizeLutMax          = 0;
     yuvReprocessingInputListMax = 0;
     rawOutputListMax            = 0;
@@ -2153,6 +2154,7 @@ ExynosCameraSensor3P9Base::ExynosCameraSensor3P9Base(__unused int sensorId) : Ex
     videoSizeLutHighSpeed60     = VIDEO_SIZE_LUT_60FPS_HIGH_SPEED_3P9;
     vtcallSizeLut               = VTCALL_SIZE_LUT_3P9;
     fastAeStableLut             = FAST_AE_STABLE_SIZE_LUT_3P9;
+    fastAeStableFps             = 112;
 
 #ifdef SUPPORT_PD_IMAGE
     pdImageSizeLut              = PD_IMAGE_SIZE_LUT_2L4;
@@ -3589,6 +3591,7 @@ ExynosCameraSensorGC5035Base::ExynosCameraSensorGC5035Base(__unused int sensorId
     videoSizeLut                = VIDEO_SIZE_LUT_GC5035;
     vtcallSizeLut               = VTCALL_SIZE_LUT_GC5035;
     fastAeStableLut             = FAST_AE_STABLE_SIZE_LUT_GC5035;
+    fastAeStableFps             = 60;
 
 #ifdef SUPPORT_REMOSAIC_CAPTURE
     previewHighResolutionSizeLutMax = sizeof(PREVIEW_SIZE_LUT_GC5035)                   / (sizeof(int) * SIZE_OF_LUT);

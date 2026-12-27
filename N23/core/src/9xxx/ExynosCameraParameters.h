@@ -310,6 +310,7 @@ public:
     status_t        getFastenAeStableSensorSize(int *hwSensorW, int *hwSensorH, int index);
     status_t        getFastenAeStableBcropSize(int *hwBcropW, int *hwBcropH, int index);
     status_t        getFastenAeStableBdsSize(int *hwBdsW, int *hwBdsH, int index);
+    int             getFastenAeStableFps(int defaultFps);
 
     status_t        calcPreviewBayerCropSize(ExynosRect *srcRect, ExynosRect *dstRect);
     status_t        calcPictureBayerCropSize(ExynosRect *srcRect, ExynosRect *dstRect);

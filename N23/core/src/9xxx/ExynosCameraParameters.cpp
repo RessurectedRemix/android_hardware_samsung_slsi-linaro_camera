@@ -3612,6 +3612,14 @@ status_t ExynosCameraParameters::getFastenAeStableBdsSize(int *hwBdsW, int *hwBd
     return NO_ERROR;
 }
 
+int ExynosCameraParameters::getFastenAeStableFps(int defaultFps)
+{
+    if (m_staticInfo->fastAeStableFps > 0)
+        return m_staticInfo->fastAeStableFps;
+
+    return defaultFps;
+}
+
 status_t ExynosCameraParameters::calcPictureBDSSize(ExynosRect *srcRect, ExynosRect *dstRect)
 {
     status_t ret = NO_ERROR;
