@@ -500,10 +500,10 @@ static int VTCALL_SIZE_LUT_3J1[][SIZE_OF_LUT] = {
     },
     /* 1:1 (VT_Call) */
     { SIZE_RATIO_1_1,
-      1824      ,  1824     ,   /* [sensor ] */
-      1824      ,  1824     ,   /* [bns    ] */
-      1824      ,  1824     ,   /* [bcrop  ] */
-      1824      ,  1824     ,   /* [bds    ] */
+      1824      ,  1368     ,   /* [sensor ] */
+      1824      ,  1368     ,   /* [bns    ] */
+      1368      ,  1368     ,   /* [bcrop  ] */
+      1368      ,  1368     ,   /* [bds    ] */
       1080      ,  1080     ,   /* [target ] */
     },
     /* 11:9 (VT_Call) */
@@ -524,10 +524,10 @@ static int DUAL_VIDEO_SIZE_LUT_3J1[][SIZE_OF_LUT] =
        BDS       = 1080p */
     /* 16:9 (Single, Dual) */
     { SIZE_RATIO_16_9,
-      3976      , 2232      ,   /* [sensor ] */
-      3976      , 2232      ,   /* [bns    ] */
-      3976      , 2232      ,   /* [bcrop  ] */
-      3976      , 2232      ,   /* [bds    ] */
+      3968      , 2232      ,   /* [sensor ] */
+      3968      , 2232      ,   /* [bns    ] */
+      3968      , 2232      ,   /* [bcrop  ] */
+      3968      , 2232      ,   /* [bds    ] */
       1920      , 1080      ,   /* [target ] */
     },
     /*  4:3 (Single, Dual) */
