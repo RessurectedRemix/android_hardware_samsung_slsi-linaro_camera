@@ -327,84 +327,20 @@ static int VIDEO_SIZE_LUT_3P9[][SIZE_OF_LUT] =
     }
 };
 
-static int VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_3P9[][SIZE_OF_LUT] =
+static int VIDEO_SIZE_LUT_60FPS_HIGH_SPEED_3P9[][SIZE_OF_LUT] =
 {
     /* Binning   = ON
        BNS ratio = 1.0
-       BDS       = ON */
+       BDS       = OFF */
 
-    /* HD_120 16:9 (Single) */
+    /* FHD_60 16:9 (Single) */
     { SIZE_RATIO_16_9,
-     (2016 + 0) ,(1134 + 0) ,   /* [sensor ] */
-      2016      , 1134      ,   /* [bns    ] */
-      2016      , 1134      ,   /* [bcrop  ] */
-      1280      ,  720      ,   /* [bds    ] */
-      1280      ,  720      ,   /* [target ] */
+     (2304 + 0) ,(1296 + 0) ,   /* [sensor ] */
+      2304      , 1296      ,   /* [bns    ] */
+      2304      , 1296      ,   /* [bcrop  ] */
+      2304      , 1296      ,   /* [bds    ] */
+      1920      , 1080      ,   /* [target ] */
     },
-    /* HD_120 4:3 (Single) */
-    { SIZE_RATIO_4_3,
-     (2016 + 0) ,(1134 + 0) ,   /* [sensor ] */
-      2016      , 1134      ,   /* [bns    ] */
-      1504      , 1128      ,   /* [bcrop  ] */
-       960      ,  720      ,   /* [bds    ] */
-       960      ,  720      ,   /* [target ] */
-    },
-    /* HD_120 1:1 (Single) */
-    { SIZE_RATIO_1_1,
-     (2016 + 0) ,(1134 + 0) ,   /* [sensor ] */
-      2016      , 1134      ,   /* [bns    ] */
-      1120      , 1120      ,   /* [bcrop  ] */
-       720      ,  720      ,   /* [bds    ] */
-       720      ,  720      ,   /* [target ] */
-    },
-    /* HD_120 3:2 (Single) */
-    { SIZE_RATIO_3_2,
-     (2016 + 0) ,(1134 + 0) ,   /* [sensor ] */
-      2016      , 1134      ,   /* [bns    ] */
-      1680      , 1120      ,   /* [bcrop  ] */
-      1056      ,  704      ,   /* [bds    ] */
-      1056      ,  704      ,   /* [target ] */
-    }
-};
-
-static int VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_3P9[][SIZE_OF_LUT] =
-{
-    /* Binning   = ON
-       BNS ratio = 1.0
-       BDS       = ON */
-
-    /* HD_240 16:9 (Single) */
-    { SIZE_RATIO_16_9,
-     (2016 + 0) ,(1134 + 0) ,   /* [sensor ] */
-      2016      , 1134      ,   /* [bns    ] */
-      2016      , 1134      ,   /* [bcrop  ] */
-      2016      , 1134      ,   /* [bds    ] *//* UHD (3840x2160) special handling in ExynosCameraParameters class */
-      1280      ,  720      ,   /* [target ] */
-    },
-    /* HD_240 4:3 (Single) */
-    { SIZE_RATIO_4_3,
-     (2016 + 0) ,(1134 + 0) ,   /* [sensor ] */
-      2016      , 1134      ,   /* [bns    ] */
-      1504      , 1128      ,   /* [bcrop  ] */
-      1504      , 1128      ,   /* [bds    ] *//* UHD (3840x2160) special handling in ExynosCameraParameters class */
-       960      ,  720      ,   /* [target ] */
-    },
-    /* HD_240 1:1 (Single) */
-    { SIZE_RATIO_1_1,
-     (2016 + 0) ,(1134 + 0) ,   /* [sensor ] */
-      2016      , 1134      ,   /* [bns    ] */
-      1120      , 1120      ,   /* [bcrop  ] */
-      1120      , 1120      ,   /* [bds    ] *//* UHD (3840x2160) special handling in ExynosCameraParameters class */
-       720      ,  720      ,   /* [target ] */
-    },
-    /* HD_240 3:2 (Single) */
-    { SIZE_RATIO_3_2,
-     (2016 + 0) ,(1134 + 0) ,   /* [sensor ] */
-      2016      , 1134      ,   /* [bns    ] */
-      1680      , 1120      ,   /* [bcrop  ] */
-      1680      , 1120      ,   /* [bds    ] *//* UHD (3840x2160) special handling in ExynosCameraParameters class */
-      1056      ,  704      ,   /* [target ] */
-    }
 };
 
 static int VIDEO_SIZE_LUT_SSM_3P9[][SIZE_OF_LUT] =
@@ -708,13 +644,6 @@ static int S5K3P9_HIDDEN_PICTURE_SIZE_LIST[][SIZE_OF_RESOLUTION] =
     { 4608, 2240, 50000000, SIZE_RATIO_18P5_9},
 };
 
-/* For HAL3 */
-static int S5K3P9_HIGH_SPEED_VIDEO_LIST[][SIZE_OF_RESOLUTION] =
-{
-    { 1920,  1080, 0, SIZE_RATIO_16_9},
-    { 1280,   720, 0, SIZE_RATIO_16_9},
-};
-
 static int S5K3P9_FPS_RANGE_LIST[][2] =
 {
     {  15000,  15000},
@@ -726,17 +655,6 @@ static int S5K3P9_FPS_RANGE_LIST[][2] =
     {  15000,  30000},
     {  30000,  30000},
 //    {  60000,  60000},
-};
-
-/* For HAL3 */
-static int S5K3P9_HIGH_SPEED_VIDEO_FPS_RANGE_LIST[][2] =
-{
-    {  30000, 120000},
-    {  60000, 120000},
-    { 120000, 120000},
-    {  30000, 240000},
-    {  60000, 240000},
-    { 240000, 240000},
 };
 
 /* vendor static info : width, height, min_fps, max_fps, vdis width, vdis height, recording limit time(sec) */
@@ -757,14 +675,6 @@ static int S5K3P9_AVAILABLE_VIDEO_LIST[][7] =
     {  640,  480, 30000, 30000, 0, 0, 0},
     {  320,  240, 30000, 30000, 0, 0, 0},    /* For support the CameraProvider lib of Message app*/
     {  176,  144, 30000, 30000, 0, 0, 0},    /* For support the CameraProvider lib of Message app*/
-};
-
-/*  vendor static info :  width, height, min_fps, max_fps, recording limit time(sec) */
-static int S5K3P9_AVAILABLE_HIGH_SPEED_VIDEO_LIST[][5] =
-{
-    { 1920, 1080, 240000, 240000, 0},
-    { 1280,  720, 240000, 240000, 0},
-    { 1280,  720, 120000, 120000, 0},
 };
 
 static camera_metadata_rational COLOR_MATRIX1_3P9_3X3[] =

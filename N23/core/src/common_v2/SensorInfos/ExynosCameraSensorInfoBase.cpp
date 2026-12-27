@@ -2140,9 +2140,7 @@ ExynosCameraSensor3P9Base::ExynosCameraSensor3P9Base(__unused int sensorId) : Ex
     pictureSizeLutMax           = sizeof(PICTURE_SIZE_LUT_3P9)                   / (sizeof(int) * SIZE_OF_LUT);
     pictureFullSizeLutMax       = sizeof(PICTURE_FULL_SIZE_LUT_3P9)              / (sizeof(int) * SIZE_OF_LUT);
     videoSizeLutMax             = sizeof(VIDEO_SIZE_LUT_3P9)                     / (sizeof(int) * SIZE_OF_LUT);
-    videoSizeLutHighSpeed60Max  = sizeof(VIDEO_SIZE_LUT_3P9)                      / (sizeof(int) * SIZE_OF_LUT);
-    videoSizeLutHighSpeed120Max = sizeof(VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_3P9)   / (sizeof(int) * SIZE_OF_LUT);
-    videoSizeLutHighSpeed240Max = sizeof(VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_3P9)   / (sizeof(int) * SIZE_OF_LUT);
+    videoSizeLutHighSpeed60Max  = sizeof(VIDEO_SIZE_LUT_60FPS_HIGH_SPEED_3P9)    / (sizeof(int) * SIZE_OF_LUT);
     vtcallSizeLutMax            = sizeof(VTCALL_SIZE_LUT_3P9)                    / (sizeof(int) * SIZE_OF_LUT);
     fastAeStableLutMax          = sizeof(FAST_AE_STABLE_SIZE_LUT_3P9)            / (sizeof(int) * SIZE_OF_LUT);
 
@@ -2152,9 +2150,7 @@ ExynosCameraSensor3P9Base::ExynosCameraSensor3P9Base(__unused int sensorId) : Ex
     pictureSizeLut              = PICTURE_SIZE_LUT_3P9;
     pictureFullSizeLut          = PICTURE_FULL_SIZE_LUT_3P9;
     videoSizeLut                = VIDEO_SIZE_LUT_3P9;
-    videoSizeLutHighSpeed60     = VIDEO_SIZE_LUT_3P9;
-    videoSizeLutHighSpeed120    = VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_3P9;
-    videoSizeLutHighSpeed240    = VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_3P9;
+    videoSizeLutHighSpeed60     = VIDEO_SIZE_LUT_60FPS_HIGH_SPEED_3P9;
     vtcallSizeLut               = VTCALL_SIZE_LUT_3P9;
     fastAeStableLut             = FAST_AE_STABLE_SIZE_LUT_3P9;
 
@@ -2166,16 +2162,12 @@ ExynosCameraSensor3P9Base::ExynosCameraSensor3P9Base(__unused int sensorId) : Ex
     /* Set the max of size/fps lists */
     yuvListMax                  = sizeof(S5K3P9_YUV_LIST)                           / (sizeof(int) * SIZE_OF_RESOLUTION);
     jpegListMax                 = sizeof(S5K3P9_JPEG_LIST)                          / (sizeof(int) * SIZE_OF_RESOLUTION);
-    highSpeedVideoListMax       = sizeof(S5K3P9_HIGH_SPEED_VIDEO_LIST)              / (sizeof(int) * SIZE_OF_RESOLUTION);
     fpsRangesListMax            = sizeof(S5K3P9_FPS_RANGE_LIST)                     / (sizeof(int) * 2);
-    highSpeedVideoFPSListMax    = sizeof(S5K3P9_HIGH_SPEED_VIDEO_FPS_RANGE_LIST)    / (sizeof(int) * 2);
 
     /* Set supported  size/fps lists */
     yuvList                     = S5K3P9_YUV_LIST;
     jpegList                    = S5K3P9_JPEG_LIST;
-    highSpeedVideoList          = S5K3P9_HIGH_SPEED_VIDEO_LIST;
     fpsRangesList               = S5K3P9_FPS_RANGE_LIST;
-    highSpeedVideoFPSList       = S5K3P9_HIGH_SPEED_VIDEO_FPS_RANGE_LIST;
 
     /*
      ** Camera HAL 3.2 Static Metadatas
