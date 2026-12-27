@@ -109,8 +109,8 @@ static int PREVIEW_SIZE_LUT_3J1[][SIZE_OF_LUT] =
     },
     /*	18.5:9 (Single) */
     { SIZE_RATIO_18P5_9,
-      3968      , 1928      ,	/* [sensor ] */
-      3968      , 1928      ,	/* [bns    ] */
+      3968      , 2232      ,	/* [sensor ] */
+      3968      , 2232      ,	/* [bns    ] */
       3968      , 1928      ,	/* [bcrop  ] */
       2644      , 1284      ,	/* [bds    ] *//* w=2224, Increased for 16 pixel align */
       2224      , 1080      ,	/* [target ] */
@@ -181,8 +181,8 @@ static int DUAL_PREVIEW_SIZE_LUT_3J1[][SIZE_OF_LUT] =
     },
     /*	18.5:9 (Single) */
     { SIZE_RATIO_18P5_9,
-      3968      , 1928      ,	/* [sensor ] */
-      3968      , 1928      ,	/* [bns    ] */
+      3968      , 2232      ,	/* [sensor ] */
+      3968      , 2232      ,	/* [bns    ] */
       3968      , 1928      ,	/* [bcrop  ] */
       2644      , 1284      ,	/* [bds    ] *//* w=2224, Increased for 16 pixel align */
       2224      , 1080      ,	/* [target ] */
@@ -248,8 +248,8 @@ static int PICTURE_SIZE_LUT_3J1[][SIZE_OF_LUT] =
     },
     /* 18.5:9 (Single) */
     { SIZE_RATIO_18P5_9,
-      3968      , 1928      ,	/* [sensor ] */
-      3968      , 1928      ,	/* [bns    ] */
+      3968      , 2232      ,	/* [sensor ] */
+      3968      , 2232      ,	/* [bns    ] */
       3968      , 1928      ,	/* [bcrop  ] */
       3968      , 1928      ,	/* [bds    ] */
       3648      , 1776      ,	/* [target ] */
@@ -316,8 +316,8 @@ static int VIDEO_SIZE_LUT_3J1[][SIZE_OF_LUT] =
     },
     /*	18.5:9 (Single) */
     { SIZE_RATIO_18P5_9,
-      3968      , 1928      ,	/* [sensor ] */
-      3968      , 1928      ,	/* [bns    ] */
+      3968      , 2232      ,	/* [sensor ] */
+      3968      , 2232      ,	/* [bns    ] */
       3968      , 1928      ,	/* [bcrop  ] */
       3968      , 1928      ,	/* [bds    ] *//* w=2224, Increased for 16 pixel align */
       2224      , 1080      ,	/* [target ] */
