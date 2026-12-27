@@ -551,7 +551,7 @@ static int DUAL_VIDEO_SIZE_LUT_3J1[][SIZE_OF_LUT] =
 static int S5K3J1_YUV_LIST[][SIZE_OF_RESOLUTION] =
 {
     /* { width, height, minFrameDuration, ratioId } */
-    { 3648, 2232, 16665880, SIZE_RATIO_16_9},
+    { 3648, 2052, 16665880, SIZE_RATIO_16_9},
     { 3648, 2736, 16665880, SIZE_RATIO_4_3},
     { 2736, 2736, 16665880, SIZE_RATIO_1_1},
     { 2560, 1440, 16665880, SIZE_RATIO_16_9},
