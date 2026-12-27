@@ -3334,9 +3334,7 @@ ExynosCameraSensor3L6Base::ExynosCameraSensor3L6Base(__unused int sensorId) : Ex
     pictureSizeLutMax           = sizeof(PICTURE_SIZE_LUT_3L6)                   / (sizeof(int) * SIZE_OF_LUT);
     pictureFullSizeLutMax       = sizeof(PICTURE_FULL_SIZE_LUT_3L6)              / (sizeof(int) * SIZE_OF_LUT);
     videoSizeLutMax             = sizeof(VIDEO_SIZE_LUT_3L6)                     / (sizeof(int) * SIZE_OF_LUT);
-    videoSizeLutHighSpeed60Max  = sizeof(VIDEO_SIZE_LUT_3L6) / (sizeof(int) * SIZE_OF_LUT);
     videoSizeLutHighSpeed120Max = sizeof(VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_3L6)   / (sizeof(int) * SIZE_OF_LUT);
-    videoSizeLutHighSpeed240Max = sizeof(VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_3L6)   / (sizeof(int) * SIZE_OF_LUT);
     vtcallSizeLutMax            = sizeof(VTCALL_SIZE_LUT_3L6)                    / (sizeof(int) * SIZE_OF_LUT);
     fastAeStableLutMax          = sizeof(FAST_AE_STABLE_SIZE_LUT_3L6)            / (sizeof(int) * SIZE_OF_LUT);
 
@@ -3346,9 +3344,7 @@ ExynosCameraSensor3L6Base::ExynosCameraSensor3L6Base(__unused int sensorId) : Ex
     pictureSizeLut              = PICTURE_SIZE_LUT_3L6;
     pictureFullSizeLut          = PICTURE_FULL_SIZE_LUT_3L6;
     videoSizeLut                = VIDEO_SIZE_LUT_3L6;
-    videoSizeLutHighSpeed60     = VIDEO_SIZE_LUT_3L6;
     videoSizeLutHighSpeed120    = VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_3L6;
-    videoSizeLutHighSpeed240    = VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_3L6;
     vtcallSizeLut               = VTCALL_SIZE_LUT_3L6;
     fastAeStableLut             = FAST_AE_STABLE_SIZE_LUT_3L6;
 
@@ -3582,9 +3578,6 @@ ExynosCameraSensorGC5035Base::ExynosCameraSensorGC5035Base(__unused int sensorId
     pictureSizeLutMax           = sizeof(PICTURE_SIZE_LUT_GC5035)                   / (sizeof(int) * SIZE_OF_LUT);
     pictureFullSizeLutMax       = sizeof(PICTURE_FULL_SIZE_LUT_GC5035)              / (sizeof(int) * SIZE_OF_LUT);
     videoSizeLutMax             = sizeof(VIDEO_SIZE_LUT_GC5035)                     / (sizeof(int) * SIZE_OF_LUT);
-    videoSizeLutHighSpeed60Max  = sizeof(VIDEO_SIZE_LUT_GC5035) / (sizeof(int) * SIZE_OF_LUT);
-    videoSizeLutHighSpeed120Max = sizeof(VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_GC5035)   / (sizeof(int) * SIZE_OF_LUT);
-    videoSizeLutHighSpeed240Max = sizeof(VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_GC5035)   / (sizeof(int) * SIZE_OF_LUT);
     vtcallSizeLutMax            = sizeof(VTCALL_SIZE_LUT_GC5035)                    / (sizeof(int) * SIZE_OF_LUT);
     fastAeStableLutMax          = sizeof(FAST_AE_STABLE_SIZE_LUT_GC5035)            / (sizeof(int) * SIZE_OF_LUT);
 
@@ -3594,9 +3587,6 @@ ExynosCameraSensorGC5035Base::ExynosCameraSensorGC5035Base(__unused int sensorId
     pictureSizeLut              = PICTURE_SIZE_LUT_GC5035;
     pictureFullSizeLut          = PICTURE_FULL_SIZE_LUT_GC5035;
     videoSizeLut                = VIDEO_SIZE_LUT_GC5035;
-    videoSizeLutHighSpeed60     = VIDEO_SIZE_LUT_GC5035;
-    videoSizeLutHighSpeed120    = VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_GC5035;
-    videoSizeLutHighSpeed240    = VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_GC5035;
     vtcallSizeLut               = VTCALL_SIZE_LUT_GC5035;
     fastAeStableLut             = FAST_AE_STABLE_SIZE_LUT_GC5035;
 
@@ -3610,16 +3600,12 @@ ExynosCameraSensorGC5035Base::ExynosCameraSensorGC5035Base(__unused int sensorId
     /* Set the max of size/fps lists */
     yuvListMax                  = sizeof(GC5035_YUV_LIST)                           / (sizeof(int) * SIZE_OF_RESOLUTION);
     jpegListMax                 = sizeof(GC5035_JPEG_LIST)                          / (sizeof(int) * SIZE_OF_RESOLUTION);
-    highSpeedVideoListMax       = sizeof(GC5035_HIGH_SPEED_VIDEO_LIST)              / (sizeof(int) * SIZE_OF_RESOLUTION);
     fpsRangesListMax            = sizeof(GC5035_FPS_RANGE_LIST)                     / (sizeof(int) * 2);
-    highSpeedVideoFPSListMax    = sizeof(GC5035_HIGH_SPEED_VIDEO_FPS_RANGE_LIST)    / (sizeof(int) * 2);
 
     /* Set supported size/fps lists */
     yuvList                 = GC5035_YUV_LIST;
     jpegList                = GC5035_JPEG_LIST;
-    highSpeedVideoList      = GC5035_HIGH_SPEED_VIDEO_LIST;
     fpsRangesList           = GC5035_FPS_RANGE_LIST;
-    highSpeedVideoFPSList   = GC5035_HIGH_SPEED_VIDEO_FPS_RANGE_LIST;
 
     /*
      ** Camera HAL 3.2 Static Metadatas

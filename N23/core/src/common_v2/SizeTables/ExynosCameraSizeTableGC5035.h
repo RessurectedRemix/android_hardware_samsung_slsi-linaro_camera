@@ -327,86 +327,6 @@ static int VIDEO_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
     },
 };
 
-static int VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_GC5035[][SIZE_OF_LUT] =
-{
-    /* Binning   = ON
-       BNS ratio = 1.0
-       BDS       = ON */
-
-    /* HD_120 16:9 (Single) */
-    { SIZE_RATIO_16_9,
-     (800 + 0) ,(600 + 0),   /* [sensor ] */
-      800       , 600       ,   /* [bns    ] */
-      800       , 450       ,   /* [bcrop  ] */
-      800       , 450       ,   /* [bds    ] */
-      800       , 450       ,   /* [target ] */
-    },
-    /* HD_120 4:3 (Single) */
-    { SIZE_RATIO_4_3,
-     (800 + 0) ,(600 + 0),   /* [sensor ] */
-      800       , 600       ,   /* [bns    ] */
-      800       , 600       ,   /* [bcrop  ] */
-      800       , 600       ,   /* [bds    ] */
-      800       , 600       ,   /* [target ] */
-    },
-    /* HD_120 1:1 (Single) */
-    { SIZE_RATIO_1_1,
-     (800 + 0) ,(600 + 0),   /* [sensor ] */
-      800       , 600       ,   /* [bns    ] */
-      600       , 600       ,   /* [bcrop  ] */
-      600       , 600       ,   /* [bds    ] */
-      600       , 600       ,   /* [target ] */
-    },
-    /* HD_120 3:2 (Single) */
-    { SIZE_RATIO_3_2,
-     (800 + 0) ,(600 + 0),   /* [sensor ] */
-      800       , 600       ,   /* [bns    ] */
-      800       , 532       ,   /* [bcrop  ] */
-      800       , 532       ,   /* [bds    ] */
-      800       , 532       ,   /* [target ] */
-    },
-};
-
-static int VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_GC5035[][SIZE_OF_LUT] =
-{
-    /* Binning   = ON
-       BNS ratio = 1.0
-       BDS       = ON */
-
-    /* HD_240 16:9 (Single) */
-    { SIZE_RATIO_16_9,
-     (800 + 0) ,(600 + 0),   /* [sensor ] */
-      800       , 600       ,   /* [bns    ] */
-      800       , 450       ,   /* [bcrop  ] */
-      800       , 450       ,   /* [bds    ] */
-      800       , 450       ,   /* [target ] */
-    },
-    /* HD_240 4:3 (Single) */
-    { SIZE_RATIO_4_3,
-     (800 + 0) ,(600 + 0),   /* [sensor ] */
-      800       , 600       ,   /* [bns    ] */
-      800       , 600       ,   /* [bcrop  ] */
-      800       , 600       ,   /* [bds    ] */
-      800       , 600       ,   /* [target ] */
-    },
-    /* HD_240 1:1 (Single) */
-    { SIZE_RATIO_1_1,
-     (800 + 0) ,(600 + 0),   /* [sensor ] */
-      800       , 600       ,   /* [bns    ] */
-      600       , 600       ,   /* [bcrop  ] */
-      600       , 600       ,   /* [bds    ] */
-      600       , 600       ,   /* [target ] */
-    },
-    /* HD_240 3:2 (Single) */
-    { SIZE_RATIO_3_2,
-     (800 + 0) ,(600 + 0),   /* [sensor ] */
-      800       , 600       ,   /* [bns    ] */
-      800       , 532       ,   /* [bcrop  ] */
-      800       , 532       ,   /* [bds    ] */
-      800       , 532       ,   /* [target ] */
-    },
-};
-
 static int VIDEO_SIZE_LUT_SSM_GC5035[][SIZE_OF_LUT] =
 {
     /* Binning   = ON
@@ -690,13 +610,6 @@ static int GC5035_HIDDEN_PICTURE_SIZE_LIST[][SIZE_OF_RESOLUTION] =
     { 4032, 1960, 50000000, SIZE_RATIO_18P5_9},
 };
 
-/* For HAL3 */
-static int GC5035_HIGH_SPEED_VIDEO_LIST[][SIZE_OF_RESOLUTION] =
-{
-    { 1920,  1080, 0, SIZE_RATIO_16_9},
-    { 1280,   720, 0, SIZE_RATIO_16_9},
-};
-
 static int GC5035_FPS_RANGE_LIST[][2] =
 {
     {  15000,  15000},
@@ -708,17 +621,6 @@ static int GC5035_FPS_RANGE_LIST[][2] =
     {  15000,  30000},
     {  30000,  30000},
 //    {  60000,  60000},
-};
-
-/* For HAL3 */
-static int GC5035_HIGH_SPEED_VIDEO_FPS_RANGE_LIST[][2] =
-{
-    {  30000, 120000},
-    {  60000, 120000},
-    { 120000, 120000},
-    {  30000, 240000},
-    {  60000, 240000},
-    { 240000, 240000},
 };
 
 /* vendor static info : width, height, min_fps, max_fps, vdis width, vdis height, recording limit time(sec) */
@@ -739,14 +641,6 @@ static int GC5035_AVAILABLE_VIDEO_LIST[][7] =
     {  640,  480, 30000, 30000, 0, 0, 0},
     {  320,  240, 30000, 30000, 0, 0, 0},    /* For support the CameraProvider lib of Message app*/
     {  176,  144, 30000, 30000, 0, 0, 0},    /* For support the CameraProvider lib of Message app*/
-};
-
-/*  vendor static info :  width, height, min_fps, max_fps, recording limit time(sec) */
-static int GC5035_AVAILABLE_HIGH_SPEED_VIDEO_LIST[][5] =
-{
-    { 1920, 1080, 240000, 240000, 0},
-    { 1280,  720, 240000, 240000, 0},
-    { 1280,  720, 120000, 120000, 0},
 };
 
 static camera_metadata_rational COLOR_MATRIX1_GC5035_3X3[] =

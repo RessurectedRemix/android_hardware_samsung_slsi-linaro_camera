@@ -367,46 +367,6 @@ static int VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_3L6[][SIZE_OF_LUT] =
     },
 };
 
-static int VIDEO_SIZE_LUT_240FPS_HIGH_SPEED_3L6[][SIZE_OF_LUT] =
-{
-    /* Binning   = ON
-       BNS ratio = 1.0
-       BDS       = ON */
-
-    /* HD_240 16:9 (Single) */
-    { SIZE_RATIO_16_9,
-     (992 + 0) ,(744 + 0),   /* [sensor ] */
-      992       , 744       ,   /* [bns    ] */
-      992       , 558       ,   /* [bcrop  ] */
-      992       , 558       ,   /* [bds    ] */
-      1280      , 720       ,   /* [target ] */
-    },
-    /* HD_240 4:3 (Single) */
-    { SIZE_RATIO_4_3,
-     (992 + 0) ,(744 + 0),   /* [sensor ] */
-      992       , 744       ,   /* [bns    ] */
-      992       , 744       ,   /* [bcrop  ] */
-      960       , 720       ,   /* [bds    ] */
-      960       , 720       ,   /* [target ] */
-    },
-    /* HD_240 1:1 (Single) */
-    { SIZE_RATIO_1_1,
-     (992 + 0) ,(744 + 0),   /* [sensor ] */
-      992       , 744       ,   /* [bns    ] */
-      744       , 744       ,   /* [bcrop  ] */
-      720       , 720       ,   /* [bds    ] */
-      720       , 720       ,   /* [target ] */
-    },
-    /* HD_240 3:2 (Single) */
-    { SIZE_RATIO_3_2,
-     (992 + 0) ,(744 + 0),   /* [sensor ] */
-      992       , 744       ,   /* [bns    ] */
-      992       , 660       ,   /* [bcrop  ] */
-      992       , 660       ,   /* [bds    ] */
-      1056      , 704       ,   /* [target ] */
-    },
-};
-
 static int VIDEO_SIZE_LUT_SSM_3L6[][SIZE_OF_LUT] =
 {
     /* Binning   = ON
@@ -711,7 +671,6 @@ static int S5K3L6_HIDDEN_PICTURE_SIZE_LIST[][SIZE_OF_RESOLUTION] =
 /* For HAL3 */
 static int S5K3L6_HIGH_SPEED_VIDEO_LIST[][SIZE_OF_RESOLUTION] =
 {
-    { 1920,  1080, 0, SIZE_RATIO_16_9},
     { 1280,   720, 0, SIZE_RATIO_16_9},
 };
 
@@ -734,9 +693,6 @@ static int S5K3L6_HIGH_SPEED_VIDEO_FPS_RANGE_LIST[][2] =
     {  30000, 120000},
     {  60000, 120000},
     { 120000, 120000},
-    {  30000, 240000},
-    {  60000, 240000},
-    { 240000, 240000},
 };
 
 /* vendor static info : width, height, min_fps, max_fps, vdis width, vdis height, recording limit time(sec) */
@@ -762,8 +718,6 @@ static int S5K3L6_AVAILABLE_VIDEO_LIST[][7] =
 /*  vendor static info :  width, height, min_fps, max_fps, recording limit time(sec) */
 static int S5K3L6_AVAILABLE_HIGH_SPEED_VIDEO_LIST[][5] =
 {
-    { 1920, 1080, 240000, 240000, 0},
-    { 1280,  720, 240000, 240000, 0},
     { 1280,  720, 120000, 120000, 0},
 };
 
