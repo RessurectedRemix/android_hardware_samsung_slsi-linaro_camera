@@ -477,6 +477,14 @@ static int PREVIEW_FULL_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
       2576      , 1932      ,   /* [bds    ] */
       1086      , 1932      ,   /* [target ] */
     },
+    /* 18.5:9 (Single, Dual) */
+    { SIZE_RATIO_18P5_9,
+     (2576 + 0) ,(1932 + 0),   /* [sensor ] */
+      2576      , 1932      ,   /* [bns    ] */
+      2576      , 1932      ,   /* [bcrop  ] */
+      2576      , 1932      ,   /* [bds    ] */
+      2224      , 1080      ,   /* [target ] */
+    }
 };
 
 static int PICTURE_FULL_SIZE_LUT_GC5035[][SIZE_OF_LUT] =
