@@ -351,10 +351,10 @@ static int VIDEO_SIZE_LUT_120FPS_HIGH_SPEED_3M3[][SIZE_OF_LUT] =
 
     /* HD_120 16:9 (Single) */
     { SIZE_RATIO_16_9,
-     (1376 + 0)  ,(774 + 0) ,   /* [sensor ] */
-      1376       , 774      ,   /* [bns    ] */
-      1376       , 774      ,   /* [bcrop  ] */
-      1376       , 774      ,   /* [bds    ] */
+     (1344 + 0)  ,(756 + 0) ,   /* [sensor ] */
+      1344       , 756      ,   /* [bns    ] */
+      1344       , 756      ,   /* [bcrop  ] */
+      1344       , 756      ,   /* [bds    ] */
       1280      ,  720      ,   /* [target ] */
     },
 };
