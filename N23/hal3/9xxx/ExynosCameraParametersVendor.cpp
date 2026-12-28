@@ -773,6 +773,8 @@ status_t ExynosCameraParameters::getPictureBayerCropSizeImpl(ExynosRect *srcRect
     int hwBcropH = 0;
     int hwSensorMarginW = 0;
     int hwSensorMarginH = 0;
+    int hwSensorW = 0;
+    int hwSensorH = 0;
     int sizeList[SIZE_LUT_INDEX_END];
 
     /* matched ratio LUT is not existed, use equation */
@@ -786,6 +788,16 @@ status_t ExynosCameraParameters::getPictureBayerCropSizeImpl(ExynosRect *srcRect
     hwBnsH   = sizeList[BNS_H];
     hwBcropW = sizeList[BCROP_W];
     hwBcropH = sizeList[BCROP_H];
+
+    /* The sensor mode comes from the preview LUT, which can select the full
+       size mode when the picture LUT expects a cropped one. The bayer to crop
+       has the size of the sensor mode, so center the crop in that size.
+     */
+    getSize(HW_INFO_HW_SENSOR_SIZE, (uint32_t *)&hwSensorW, (uint32_t *)&hwSensorH);
+    if (hwSensorW >= hwBnsW && hwSensorH >= hwBnsH) {
+        hwBnsW = hwSensorW;
+        hwBnsH = hwSensorH;
+    }
 
     /* Re-calculate the BNS size for removing Sensor Margin.
        On Capture Stream(3AA_M2M_Input), the BNS is not used.
